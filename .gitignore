@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Build outputs
+build/
+*.so
+*.o
+*.dll
+*.exe

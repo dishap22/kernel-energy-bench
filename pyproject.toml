@@ -1,0 +1,21 @@
+[project]
+name = "kernel-energy-bench"
+version = "0.1.0"
+description = "Energy and performance benchmarking of GPU kernels"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.2.6",
+    "nvidia-ml-py",
+    "torch==2.13.0",
+]
+
+# Same CUDA 13.0 build of PyTorch on every machine, so results come from the
+# same software stack. Needs an NVIDIA driver that supports CUDA >= 13.0.
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

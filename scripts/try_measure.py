@@ -30,7 +30,9 @@ if __name__ == "__main__":
     x = torch.randn(8192, 8192, device="cuda")
     fn = lambda: torch.softmax(x, dim=-1)
 
-    # Rough time per call, to pick how many calls fill the window.
+    # Rough time per call, to pick how many calls fill the window. The first
+    # calls include one-off setup (kernel loading, allocation), so skip them.
+    measure(fn, 20, meter)
     quick = measure(fn, 20, meter)
     n = max(1, int(WINDOW_S / quick["time_per_call_s"]))
 
