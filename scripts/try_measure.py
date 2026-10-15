@@ -19,6 +19,12 @@ def show(label, r):
         f"energy/call={r['energy_per_call_j'] * 1e3:7.3f} mJ  "
         f"power={r['avg_power_w']:6.1f} W"
     )
+    print(
+        f"{'':>6}  SM clock {r['sm_mhz_min']}-{r['sm_mhz_max']} MHz  "
+        f"mem clock {r['mem_mhz_mean']:.0f} MHz  "
+        f"temp {r['temp_c_start']}->{r['temp_c_max']} C  "
+        f"flags: {', '.join(r['flags']) or 'none'}"
+    )
 
 
 if __name__ == "__main__":
