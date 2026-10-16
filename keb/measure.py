@@ -24,6 +24,7 @@ def measure(fn, n, meter, sample=True):
     start = torch.cuda.Event(enable_timing=True)
     end = torch.cuda.Event(enable_timing=True)
     sampler = Sampler(meter) if sample else None
+    limit_before = meter.power_limit_w()
 
     if sampler:
         sampler.start()
@@ -40,6 +41,7 @@ def measure(fn, n, meter, sample=True):
     t1 = time.perf_counter()
     e1 = meter.energy_j()
     samples = sampler.stop() if sampler else None
+    limit_after = meter.power_limit_w()
 
     energy_j = e1 - e0
     gpu_s = start.elapsed_time(end) / 1000  # elapsed_time() is in ms
@@ -54,7 +56,12 @@ def measure(fn, n, meter, sample=True):
         "time_per_call_s": gpu_s / n,
         # The counter covers the wall-clock window, so divide by wall time.
         "avg_power_w": energy_j / wall_s,
+        # The power cap in force; None if the GPU doesn't report one.
+        "power_limit_w": limit_after,
     }
     if sampler:
         result.update(summarize(samples, sampler.error))
+    if limit_before != limit_after:
+        # Someone changed the cap mid-measurement; the result mixes two settings.
+        result.setdefault("flags", []).append("power_limit_changed")
     return result

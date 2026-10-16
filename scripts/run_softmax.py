@@ -31,6 +31,8 @@ def parse_args():
     p.add_argument("--window", type=float, default=10.0, help="seconds per measurement")
     p.add_argument("--warmup", type=float, default=2.0, help="seconds of warm-up before each measurement")
     p.add_argument("--repeats", type=int, default=3, help="measurements per variant and shape")
+    p.add_argument("--soak", type=float, default=120.0,
+                   help="max seconds to heat-soak the GPU before measuring (0 to skip)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--no-kernels", action="store_true", help="only measure the PyTorch baselines")
     p.add_argument("--out", help="CSV path (default: results/<gpu>/softmax_<run id>.csv)")
@@ -71,8 +73,10 @@ def main():
     out = args.out or f"results/{re.sub(r'[^A-Za-z0-9]+', '_', meter.name)}/softmax_{run_id}.csv"
 
     per_measurement = args.window + args.warmup
-    upper = len(shapes) * len(workload.variants) * args.repeats * per_measurement / 60
-    print(f"GPU: {meter.name}   code: {info['git']}")
+    upper = (len(shapes) * len(workload.variants) * args.repeats * per_measurement + args.soak) / 60
+    limit = meter.power_limit_w()
+    print(f"GPU: {meter.name}   code: {info['git']}   "
+          f"power limit: {f'{limit:.0f} W' if limit else 'not reported'}")
     print(f"{len(workload.variants)} variants x {len(shapes)} shapes x {args.repeats} repeats "
           f"-> at most ~{upper:.1f} min (less if some variants are skipped)")
     print(f"Writing {out}")
@@ -80,7 +84,7 @@ def main():
     writer = ResultsWriter(out)
     try:
         run_sweep(workload, shapes, meter, writer, info, window_s=args.window,
-                  warmup_s=args.warmup, repeats=args.repeats, seed=args.seed)
+                  warmup_s=args.warmup, repeats=args.repeats, seed=args.seed, soak_s=args.soak)
     finally:
         writer.close()
         print_summary(writer.rows)

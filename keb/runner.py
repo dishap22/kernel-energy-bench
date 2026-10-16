@@ -4,12 +4,15 @@ For each shape:
   1. Skip variants that say they can't run it (recorded with the reason).
   2. Check each remaining variant's output against the FP64 reference.
      Wrong or crashing variants are recorded as failed and never measured.
-  3. Measure the correct ones `repeats` times. Each round runs the variants in a
+  3. Before the first measurement of the sweep, heat-soak the GPU so every
+     variant is measured at about the same temperature.
+  4. Measure the correct ones `repeats` times. Each round runs the variants in a
      fresh random order, so slow drift (e.g. the GPU heating up) is spread over
      all of them instead of always hitting whichever runs last.
 """
 
 import random
+import time
 
 import torch
 
@@ -26,10 +29,38 @@ def calls_for(fn, meter, seconds):
         n *= 4
 
 
+def heat_soak(fn, meter, max_s, settle_s=30.0, settle_c=1.0):
+    """Keep the GPU busy until its temperature levels off, or for at most max_s.
+
+    A hotter GPU leaks more current, so the same work costs more energy. Without
+    a soak, whatever is measured first (on a cold GPU) looks cheaper. "Levelled
+    off" means it rose by at most settle_c over the last settle_s seconds.
+    """
+    if max_s <= 0:
+        return
+    n = calls_for(fn, meter, 1.0)  # work in ~1 s chunks
+    start = time.perf_counter()
+    temps = []  # (seconds since start, temperature)
+    while True:
+        measure(fn, n, meter, sample=False)
+        elapsed = time.perf_counter() - start
+        temps.append((elapsed, meter.temp_c()))
+        earlier = [c for t, c in temps if t <= elapsed - settle_s]
+        if earlier and temps[-1][1] - earlier[-1] <= settle_c:
+            why = "levelled off"
+            break
+        if elapsed >= max_s:
+            why = "time limit reached"
+            break
+    print(f"  heat soak: {temps[0][1]} -> {temps[-1][1]} C in {elapsed:.0f} s ({why})")
+
+
 def run_sweep(workload, shapes, meter, writer, info, window_s=10.0, warmup_s=2.0,
-              repeats=3, seed=0):
-    """info: columns shared by every row (run_id, gpu, git)."""
+              repeats=3, seed=0, soak_s=120.0):
+    """info: columns shared by every row (run_id, gpu, git).
+    soak_s: longest heat soak before the first measurement (0 to skip)."""
     rng = random.Random(seed)
+    soaked = False
 
     for shape in shapes:
         M, N = shape
@@ -68,6 +99,9 @@ def run_sweep(workload, shapes, meter, writer, info, window_s=10.0, warmup_s=2.0
 
         print(f"  {len(ready)} variants passed the correctness check; calibrating")
         plans = [(v, fn, row, calls_for(fn, meter, window_s)) for v, fn, row in ready]
+        if plans and not soaked:
+            heat_soak(plans[0][1], meter, soak_s)
+            soaked = True
 
         for rep in range(repeats):
             rng.shuffle(plans)

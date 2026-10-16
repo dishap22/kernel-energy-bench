@@ -21,6 +21,16 @@ class GpuEnergyMeter:
         """Current power draw in watts (NVML reports milliwatts)."""
         return pynvml.nvmlDeviceGetPowerUsage(self.handle) / 1000
 
+    def power_limit_w(self):
+        """The power cap currently enforced, in watts, or None if the GPU doesn't report one.
+
+        Admins can change it (nvidia-smi -pl), so it's recorded with every result.
+        """
+        try:
+            return pynvml.nvmlDeviceGetEnforcedPowerLimit(self.handle) / 1000
+        except pynvml.NVMLError:
+            return None
+
     def sm_clock_mhz(self):
         return pynvml.nvmlDeviceGetClockInfo(self.handle, pynvml.NVML_CLOCK_SM)
 

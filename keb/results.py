@@ -20,7 +20,7 @@ COLUMNS = [
     # correctness
     "max_rel_err", "max_sum_err",
     # GPU conditions during the window (from keb/sampler.py)
-    "n_samples", "sm_mhz_mean", "sm_mhz_min", "sm_mhz_max",
+    "power_limit_w", "n_samples", "sm_mhz_mean", "sm_mhz_min", "sm_mhz_max",
     "mem_mhz_mean", "mem_mhz_min", "mem_mhz_max",
     "temp_c_start", "temp_c_max", "power_w_max",
     "reasons_seen", "reason_frac", "flags",
@@ -45,6 +45,11 @@ class ResultsWriter:
         self.path = pathlib.Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         new = not self.path.exists()
+        if not new:
+            with open(self.path, newline="") as f:
+                header = next(csv.reader(f), None)
+            if header != COLUMNS:
+                raise ValueError(f"{self.path} was written with different columns; use a new file")
         self._file = open(self.path, "a", newline="")
         self._csv = csv.DictWriter(self._file, COLUMNS, extrasaction="ignore")
         if new:
