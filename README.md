@@ -67,13 +67,46 @@ heat-soaked until its temperature levels off, then each variant is measured
 | `--window` | `10` | Seconds per measurement |
 | `--warmup` | `2` | Seconds of warm-up before each measurement |
 | `--repeats` | `3` | Measurements per variant and shape |
-| `--soak` | `120` | Max seconds of heat-soak before measuring (`0` to skip) |
+| `--soak` | `120` | Max seconds of heat-soak before measuring, per GPU setting (`0` to skip) |
 | `--no-kernels` | off | Only measure the PyTorch baselines |
+| `--sm-clocks` | `default` | SM clocks to lock to, in MHz, e.g. `default,1800,1200` (see below) |
+| `--power-limits` | `default` | Power limits in W, e.g. `350,250,150` (see below) |
 | `--out` | `results/<gpu>/softmax_<run id>.csv` | Where to write results |
 
 The start of the output shows the GPU, the git commit being run and the power
 limit. Check the power limit: if it isn't the usual value (350 W on the L40S),
 someone has changed the GPU's settings.
+
+### Clock and power-limit sweeps
+
+`--sm-clocks` and `--power-limits` rerun the whole sweep at each GPU setting
+(every combination of the two lists; `default` means unlocked clocks / the GPU's
+default power limit):
+
+```bash
+uv run python -m scripts.run_softmax --sm-clocks default,2100,1800,1500,1200,900
+uv run python -m scripts.run_softmax --power-limits 350,300,250,200,150
+```
+
+These need **passwordless sudo for `nvidia-smi`** (`sudo -n -l` should list
+`NOPASSWD: /usr/bin/nvidia-smi`). Settings are changed with `sudo -n nvidia-smi`
+on the exact GPU being measured, and **always put back to defaults** when the run
+ends, including on an error, Ctrl+C or a dropped SSH connection. Values outside
+the GPU's range are refused before anything runs. Without these options, the GPU
+is left as it is and no sudo is needed.
+
+Each setting gets its own correctness check and heat soak, so a sweep takes
+(number of settings) × the normal run time. A locked clock is a ceiling: the
+power cap or heat can still pull the clock below it, which the `sm_mhz_*` columns
+and flags show. While a clock is locked NVML may also report the clock-event
+reason `ApplicationsClocksSetting/UserDefinedClocks`, which is expected.
+
+If a run is killed so hard that it can't clean up (e.g. `kill -9`), reset by hand:
+
+```bash
+sudo nvidia-smi -rgc
+sudo nvidia-smi -pl 350
+```
 
 ### Long runs on a server
 
@@ -100,6 +133,7 @@ Main columns:
 - `status`: `ok`, `skipped` (variant can't run this shape) or `failed` (wrong output or error), with `reason`
 - `time_per_call_s`, `energy_per_call_j`, `avg_power_w`, `achieved_gbps`
 - `max_rel_err`, `max_sum_err`: error against the FP64 reference
+- `sm_lock_mhz`: SM clock locked with `--sm-clocks` (empty = unlocked)
 - `power_limit_w`, `sm_mhz_*`, `mem_mhz_*`, `temp_c_*`: GPU state during the window
 - `flags`: anything that might make the measurement unrepresentative. Throttle reasons use NVML's names (`SwPowerCap`, `SwThermalSlowdown`, ...), plus `sm_clock_drift`, `mem_clock_drift`, `power_limit_changed`
 - `git`: commit that produced the row (`-dirty` = uncommitted changes)
@@ -114,6 +148,7 @@ csrc/softmax/        CUDA softmax kernels (S0–S8) and softmax_api.cu, the plai
 keb/energy.py        NVML readings: energy counter, power, clocks, temperature, power limit
 keb/measure.py       measure(fn, n): energy and time per call over a window
 keb/sampler.py       background sampler and flags
+keb/gpu_settings.py  lock SM clock / set power limit via sudo nvidia-smi, reset on exit
 keb/workload.py      Workload / Variant interfaces the runner uses
 keb/workloads/       one file per workload (softmax.py)
 keb/softmax_lib.py   loads the built kernels with ctypes

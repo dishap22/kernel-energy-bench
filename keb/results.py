@@ -19,8 +19,11 @@ COLUMNS = [
     "energy_j", "gpu_s", "wall_s",
     # correctness
     "max_rel_err", "max_sum_err",
+    # GPU settings for the window: SM clock lock requested with --sm-clocks
+    # (empty = unlocked) and the power limit actually enforced
+    "sm_lock_mhz", "power_limit_w",
     # GPU conditions during the window (from keb/sampler.py)
-    "power_limit_w", "n_samples", "sm_mhz_mean", "sm_mhz_min", "sm_mhz_max",
+    "n_samples", "sm_mhz_mean", "sm_mhz_min", "sm_mhz_max",
     "mem_mhz_mean", "mem_mhz_min", "mem_mhz_max",
     "temp_c_start", "temp_c_max", "power_w_max",
     "reasons_seen", "reason_frac", "flags",
