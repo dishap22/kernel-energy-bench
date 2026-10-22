@@ -1,4 +1,4 @@
-"""Compile the softmax kernels in csrc/softmax into a shared library for Python.
+"""Compile the CUDA kernels in csrc/<op> into one shared library per op, for Python.
 
 Run from the repo root:  python -m scripts.build_kernels
 Extra arguments are passed straight to nvcc, e.g.
@@ -12,23 +12,24 @@ import sys
 
 import torch
 
-from keb.softmax_lib import LIB_PATH, REPO_ROOT
-
-SOURCES = ["csrc/softmax/kernels.cu", "csrc/softmax/softmax_api.cu"]
+from keb.kernel_lib import OPS, REPO_ROOT, lib_path
 
 
 def main():
     major, minor = torch.cuda.get_device_capability()
-    LIB_PATH.parent.mkdir(exist_ok=True)
+    for op in OPS:
+        path = lib_path(op)
+        path.parent.mkdir(exist_ok=True)
+        sources = [f"csrc/{op}/kernels.cu", f"csrc/{op}/{op}_api.cu"]
 
-    cmd = ["nvcc", "-O3", f"-arch=sm_{major}{minor}", "-shared", "-o", str(LIB_PATH), *SOURCES]
-    if sys.platform != "win32":
-        cmd += ["-Xcompiler", "-fPIC"]  # required for shared libraries on Linux
-    cmd += sys.argv[1:]
+        cmd = ["nvcc", "-O3", f"-arch=sm_{major}{minor}", "-shared", "-o", str(path), *sources]
+        if sys.platform != "win32":
+            cmd += ["-Xcompiler", "-fPIC"]  # required for shared libraries on Linux
+        cmd += sys.argv[1:]
 
-    print(" ".join(cmd))
-    subprocess.run(cmd, cwd=REPO_ROOT, check=True)
-    print(f"Built {LIB_PATH.relative_to(REPO_ROOT)} for sm_{major}{minor}")
+        print(" ".join(cmd))
+        subprocess.run(cmd, cwd=REPO_ROOT, check=True)
+        print(f"Built {path.relative_to(REPO_ROOT)} for sm_{major}{minor}")
 
 
 if __name__ == "__main__":

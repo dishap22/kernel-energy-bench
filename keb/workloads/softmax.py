@@ -62,9 +62,9 @@ class SoftmaxWorkload(Workload):
         """kernels=False leaves out the CUDA kernels (e.g. before they're built)."""
         self.variants = [TorchVariant(torch.float32), TorchVariant(torch.float16)]
         if kernels:
-            from keb.softmax_lib import SoftmaxLib
+            from keb.kernel_lib import KernelLib
 
-            lib = SoftmaxLib()
+            lib = KernelLib("softmax")
             self.variants += [KernelVariant(lib, k, b) for k in lib.variants for b in blocks]
 
     def make_input(self, shape, seed):

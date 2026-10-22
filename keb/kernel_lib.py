@@ -1,9 +1,9 @@
-"""Call the CUDA softmax kernels in csrc/softmax from Python.
+"""Call the CUDA kernels in csrc/<op> (softmax, layernorm) from Python.
 
-The kernels are compiled into a shared library (python -m scripts.build_kernels)
-and loaded with ctypes. Tensors are passed as raw GPU addresses, and launches
-go on PyTorch's current CUDA stream, so they are timed and ordered exactly like
-PyTorch's own kernels.
+Each op is compiled into its own shared library (python -m scripts.build_kernels)
+exporting the same keb_<op>_* functions, loaded with ctypes. Tensors are passed as
+raw GPU addresses, and launches go on PyTorch's current CUDA stream, so they
+are timed and ordered exactly like PyTorch's own kernels.
 """
 
 import ctypes
@@ -13,47 +13,54 @@ import sys
 import torch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-LIB_PATH = REPO_ROOT / "build" / ("keb_softmax.dll" if sys.platform == "win32" else "libkeb_softmax.so")
+OPS = ["softmax", "layernorm"]
 
 _LAUNCH_ERRORS = {1: "variant can't run this config", 2: "kernel launch failed"}
 
 
-class SoftmaxLib:
-    def __init__(self, path=LIB_PATH):
-        if not pathlib.Path(path).exists():
+def lib_path(op):
+    return REPO_ROOT / "build" / (f"keb_{op}.dll" if sys.platform == "win32" else f"libkeb_{op}.so")
+
+
+class KernelLib:
+    def __init__(self, op):
+        path = lib_path(op)
+        if not path.exists():
             raise FileNotFoundError(f"{path} not found; build it with: python -m scripts.build_kernels")
         lib = ctypes.CDLL(str(path))
+        self.op = op
+        fn = lambda name: getattr(lib, f"keb_{op}_{name}")
 
         # Tell ctypes the C signatures, so arguments are converted correctly.
-        lib.keb_softmax_variant_count.restype = ctypes.c_int
-        lib.keb_softmax_variant_name.argtypes = [ctypes.c_int]
-        lib.keb_softmax_variant_name.restype = ctypes.c_char_p
-        lib.keb_softmax_variant_is_fp16.argtypes = [ctypes.c_int]
-        lib.keb_softmax_supported.argtypes = [ctypes.c_int] * 4
-        lib.keb_softmax_launch.argtypes = [
+        fn("variant_count").restype = ctypes.c_int
+        fn("variant_name").argtypes = [ctypes.c_int]
+        fn("variant_name").restype = ctypes.c_char_p
+        fn("variant_is_fp16").argtypes = [ctypes.c_int]
+        fn("supported").argtypes = [ctypes.c_int] * 4
+        fn("launch").argtypes = [
             ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
             ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
         ]
-        self._lib = lib
+        self._fn = fn
 
         # Variant names from kernels.cu, e.g. "S3_block_shfl" -> 3.
         self.variants = {
-            lib.keb_softmax_variant_name(v).decode(): v
-            for v in range(lib.keb_softmax_variant_count())
+            fn("variant_name")(v).decode(): v
+            for v in range(fn("variant_count")())
         }
 
     def is_fp16(self, variant):
-        return bool(self._lib.keb_softmax_variant_is_fp16(self.variants[variant]))
+        return bool(self._fn("variant_is_fp16")(self.variants[variant]))
 
     def dtype(self, variant):
         """The tensor dtype this variant reads and writes."""
         return torch.float16 if self.is_fp16(variant) else torch.float32
 
     def supported(self, variant, M, N, block=256):
-        return bool(self._lib.keb_softmax_supported(self.variants[variant], M, N, block))
+        return bool(self._fn("supported")(self.variants[variant], M, N, block))
 
     def launch(self, variant, x, out, block=256):
-        """Softmax over the last dimension of the 2-D tensor x, written into out.
+        """Run the op over the last dimension of the 2-D tensor x, written into out.
 
         Asynchronous, like any kernel launch: it returns before the GPU finishes.
         """
@@ -70,7 +77,7 @@ class SoftmaxLib:
 
         M, N = x.shape
         stream = torch.cuda.current_stream(x.device).cuda_stream
-        rc = self._lib.keb_softmax_launch(
+        rc = self._fn("launch")(
             self.variants[variant], x.data_ptr(), out.data_ptr(), M, N, block, stream
         )
         if rc:

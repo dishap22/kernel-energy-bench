@@ -17,8 +17,8 @@ COLUMNS = [
     # results
     "n", "time_per_call_s", "energy_per_call_j", "avg_power_w", "achieved_gbps",
     "energy_j", "gpu_s", "wall_s",
-    # correctness
-    "max_rel_err", "max_sum_err",
+    # correctness (each workload fills its own; see its check())
+    "max_rel_err", "max_sum_err", "max_abs_err", "max_row_mean",
     # GPU settings for the window: SM clock lock requested with --sm-clocks
     # (empty = unlocked) and the power limit actually enforced
     "sm_lock_mhz", "power_limit_w",

@@ -8,7 +8,7 @@ Run from the repo root after building:  python -m scripts.check_softmax_kernels
 
 import torch
 
-from keb.softmax_lib import SoftmaxLib
+from keb.kernel_lib import KernelLib
 from keb.workloads.softmax import SoftmaxWorkload
 
 # (M rows, N columns). N=1001 is odd: the float4 (S4) and half2 (S8) variants
@@ -18,7 +18,7 @@ BLOCKS = [32, 256, 1024]
 
 
 def main():
-    lib = SoftmaxLib()
+    lib = KernelLib("softmax")
     check = SoftmaxWorkload(kernels=False).check
     torch.manual_seed(0)
     failures = 0
