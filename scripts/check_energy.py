@@ -1,9 +1,9 @@
-"""Sanity-check the GPU energy counter while the GPU is idle.
+"""sanity check the gpu energy counter while the gpu is idle.
 
-Run from the repo root:  python -m scripts.check_energy
+run from the repo root:  python -m scripts.check_energy
 
-1. How often does the energy counter actually change?
-2. Does energy / time from the counter agree with the power readings?
+1. how often does the energy counter actually change?
+2. does energy / time from the counter agree with the power readings?
 """
 
 import statistics
@@ -13,7 +13,7 @@ from keb.energy import GpuEnergyMeter
 
 
 def counter_update_interval(meter, seconds=2.0):
-    """Poll the counter as fast as possible and time the gaps between changes."""
+    """poll the counter as fast as possible and time the gaps between changes."""
     change_times = []
     last = meter.energy_j()
     end = time.perf_counter() + seconds
@@ -27,7 +27,7 @@ def counter_update_interval(meter, seconds=2.0):
 
 
 def counter_vs_power(meter, seconds=5.0, sample_every=0.05):
-    """Average power two ways over the same window: counter difference, and polled power."""
+    """average power two ways over the same window: from the counter, and from polled power."""
     power_samples = []
     e0, t0 = meter.energy_j(), time.perf_counter()
     while time.perf_counter() - t0 < seconds:

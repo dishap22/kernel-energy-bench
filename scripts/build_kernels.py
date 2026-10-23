@@ -1,10 +1,10 @@
-"""Compile the CUDA kernels in csrc/<op> into one shared library per op, for Python.
+"""compile the cuda kernels in csrc/<op> into one shared library per op, for python.
 
-Run from the repo root:  python -m scripts.build_kernels
-Extra arguments are passed straight to nvcc, e.g.
+run from the repo root:  python -m scripts.build_kernels
+extra arguments go straight to nvcc, e.g.
     python -m scripts.build_kernels -allow-unsupported-compiler
 
-Builds for the GPU in this machine, so rebuild on each machine you run on.
+builds for the gpu in this machine, so rebuild on each machine you run on.
 """
 
 import subprocess
@@ -24,7 +24,7 @@ def main():
 
         cmd = ["nvcc", "-O3", f"-arch=sm_{major}{minor}", "-shared", "-o", str(path), *sources]
         if sys.platform != "win32":
-            cmd += ["-Xcompiler", "-fPIC"]  # required for shared libraries on Linux
+            cmd += ["-Xcompiler", "-fPIC"]  # linux needs this for shared libraries
         cmd += sys.argv[1:]
 
         print(" ".join(cmd))

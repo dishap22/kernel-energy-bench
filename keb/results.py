@@ -1,8 +1,8 @@
-"""Write benchmark results to CSV, one row per measurement.
+"""write results to csv, one row per measurement.
 
-Rows are written and flushed immediately, so a crash or a stopped run keeps
-everything measured so far. Skipped and failed variants get rows too, with the
-reason, so the CSV shows what was *not* measured as well as what was.
+rows are flushed as they're written, so a crash or a stopped run keeps everything
+so far. skipped and failed variants get rows too, with the reason, so the csv shows
+what wasn't measured as well as what was.
 """
 
 import csv
@@ -11,33 +11,34 @@ import pathlib
 import subprocess
 
 COLUMNS = [
-    # what was run
-    "run_id", "gpu", "git", "workload", "variant", "dtype", "M", "N",
+    # what was run, and the code / compiled kernels / software that ran it
+    "run_id", "gpu", "git", "kernel_build", "driver", "torch",
+    "workload", "variant", "dtype", "M", "N",
     "status", "reason", "repeat",
+    # cpu seconds to launch one call, and calls per cuda graph replay (empty = no graph)
+    "host_s_per_call", "graph_calls",
     # results
     "n", "time_per_call_s", "energy_per_call_j", "avg_power_w", "achieved_gbps",
     "energy_j", "gpu_s", "wall_s",
-    # correctness (each workload fills its own; see its check())
-    "max_rel_err", "max_sum_err", "max_abs_err", "max_row_mean",
-    # GPU settings for the window: SM clock lock requested with --sm-clocks
-    # (empty = unlocked) and the power limit actually enforced
+    # worst errors against the fp64 reference, as json (each workload has its own, see its errors())
+    "errors",
+    # sm clock locked with --sm-clocks (empty = unlocked) and the power limit in force
     "sm_lock_mhz", "power_limit_w",
-    # GPU conditions during the window (from keb/sampler.py)
+    # what the gpu was doing during the window (keb/sampler.py)
     "n_samples", "sm_mhz_mean", "sm_mhz_min", "sm_mhz_max",
     "mem_mhz_mean", "mem_mhz_min", "mem_mhz_max",
     "temp_c_start", "temp_c_max", "power_w_max",
-    "reasons_seen", "reason_frac", "flags",
+    "reasons_seen", "reason_frac", "other_pids", "flags",
 ]
 
 
 def git_version():
-    """Short commit hash of the code being run, with "-dirty" if there are uncommitted changes."""
+    """short hash of the commit being run, with "-dirty" if there are uncommitted changes."""
     root = pathlib.Path(__file__).resolve().parent.parent
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
                              capture_output=True, text=True, check=True).stdout.strip()
-        # Only modified tracked files count: untracked ones (like the results
-        # CSV this run is writing) don't change the code being run.
+        # only changes to tracked files count, untracked ones (like the csv being written) aren't code
         dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,
                                capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
@@ -59,7 +60,7 @@ class ResultsWriter:
         self._csv = csv.DictWriter(self._file, COLUMNS, extrasaction="ignore")
         if new:
             self._csv.writeheader()
-        self.rows = []  # everything written this run, for printing a summary
+        self.rows = []  # everything written this run, for the summary at the end
 
     def write(self, row):
         self.rows.append(row)

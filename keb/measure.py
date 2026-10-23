@@ -1,4 +1,4 @@
-"""Measure the energy and time of a GPU function by running it many times."""
+"""measure the energy and time of a gpu function by running it many times."""
 
 import time
 
@@ -7,18 +7,14 @@ import torch
 from keb.sampler import Sampler, summarize
 
 
-def measure(fn, n, meter, sample=True):
-    """Run fn() n times back to back and return energy and time per call.
+def measure(fn, n, meter, sample=True, calls=1):
+    """run fn() n times back to back and return energy and time per call.
 
-    fn must launch GPU work and take no arguments, e.g.
-    lambda: torch.softmax(x, dim=-1). A single call is far shorter than the
-    energy counter's ~100 ms update, so we measure the whole loop and divide.
-
-    The result also says what the GPU was doing during the window (clocks,
-    temperature, throttling) and lists anything suspicious under "flags".
-    sample=False skips that, e.g. to check the sampler doesn't affect results.
+    fn launches gpu work and takes no arguments, e.g. lambda: torch.softmax(x, dim=-1).
+    calls is how many calls one fn() makes (a cuda graph replays many).
+    sample=False skips the background sampler (clocks, temperature, flags).
     """
-    # Start from an empty GPU queue so earlier work isn't counted.
+    # start from an empty gpu queue so earlier work isn't counted
     torch.cuda.synchronize()
 
     start = torch.cuda.Event(enable_timing=True)
@@ -36,7 +32,7 @@ def measure(fn, n, meter, sample=True):
         fn()
 
     end.record()
-    # Launches return immediately; wait until the GPU has actually finished.
+    # launches return straight away, so wait for the gpu to actually finish
     torch.cuda.synchronize()
     t1 = time.perf_counter()
     e1 = meter.energy_j()
@@ -48,20 +44,39 @@ def measure(fn, n, meter, sample=True):
     wall_s = t1 - t0
 
     result = {
-        "n": n,
+        "n": n * calls,
         "energy_j": energy_j,
         "gpu_s": gpu_s,
         "wall_s": wall_s,
-        "energy_per_call_j": energy_j / n,
-        "time_per_call_s": gpu_s / n,
-        # The counter covers the wall-clock window, so divide by wall time.
+        "energy_per_call_j": energy_j / (n * calls),
+        "time_per_call_s": gpu_s / (n * calls),
+        # the counter covers the wall clock window, so divide by wall time
         "avg_power_w": energy_j / wall_s,
-        # The power cap in force; None if the GPU doesn't report one.
-        "power_limit_w": limit_after,
+        "power_limit_w": limit_after,  # None if the gpu doesn't report one
     }
     if sampler:
         result.update(summarize(samples, sampler.error))
     if limit_before != limit_after:
-        # Someone changed the cap mid-measurement; the result mixes two settings.
+        # someone changed the power limit mid-window, so the result mixes two settings
         result.setdefault("flags", []).append("power_limit_changed")
     return result
+
+
+def host_time_per_call(fn, n=200, trials=3):
+    """seconds of cpu time it takes to launch one fn() call (median of trials).
+
+    if this gets close to the gpu time per call, the gpu finishes each call before
+    python launches the next and sits idle in between.
+    """
+    times = []
+    for _ in range(trials):
+        torch.cuda.synchronize()
+        # a dummy kernel keeps the gpu busy (~0.1-0.2 s) so the launches below never wait
+        # for it and we time only the launching. n stays under the ~1000 launches cuda can queue
+        torch.cuda._sleep(200_000_000)
+        t0 = time.perf_counter()
+        for _ in range(n):
+            fn()
+        times.append((time.perf_counter() - t0) / n)
+    torch.cuda.synchronize()
+    return sorted(times)[len(times) // 2]

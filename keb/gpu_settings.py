@@ -1,33 +1,28 @@
-"""Lock the SM clock and set the power limit for a sweep, and always put them back.
+"""lock the sm clock and set the power limit for a sweep, and always put them back.
 
-Changing these needs root, so every change goes through `sudo -n nvidia-smi`
-(passwordless sudo for nvidia-smi only; -n makes sudo fail instead of waiting
-for a password nobody will type). Without that access, run sweeps without
---sm-clocks / --power-limits and nothing here is used.
-
-Use it as a with-block:
+changing these needs root, so every change goes through `sudo -n nvidia-smi`
+(-n makes sudo fail straight away instead of waiting for a password). use it as
+a with-block:
 
     with GpuSettings(meter) as gpu:
         gpu.apply(sm_clock=1500, power_limit=250)
         ...measure...
 
-Leaving the block for any reason (finished, an error, Ctrl+C, the process being
-told to stop) unlocks the clocks and restores the default power limit. A GPU
-left locked would silently change every later measurement, by anyone.
+leaving the block for any reason (finished, an error, ctrl+c, being killed with
+SIGTERM / SIGHUP) unlocks the clock and restores the default power limit. a gpu
+left locked would quietly change every later measurement, by anyone.
 """
 
 import signal
 import subprocess
 
-# Signals that normally kill the process without running cleanup code:
-# SIGTERM (kill, job schedulers) and SIGHUP (the SSH connection dropped while
-# the run wasn't inside tmux). SIGHUP doesn't exist on Windows.
+# signals that normally kill the process without running cleanup: SIGTERM (kill, job
+# schedulers) and SIGHUP (ssh dropped outside tmux). windows has no SIGHUP
 _STOP_SIGNALS = [s for s in ("SIGTERM", "SIGHUP") if hasattr(signal, s)]
 
 
 def _raise_exit(signum, frame):
-    # Turn the signal into an ordinary exception, so with-blocks and finally:
-    # clauses run on the way out.
+    # turn the signal into a normal exception so with-blocks and finally: still run
     raise SystemExit(128 + signum)
 
 
@@ -40,7 +35,7 @@ def describe(sm_clock, power_limit):
 class GpuSettings:
     def __init__(self, meter):
         self.meter = meter
-        self.bus_id = meter.pci_bus_id()  # so nvidia-smi changes the GPU we measure
+        self.bus_id = meter.pci_bus_id()  # so nvidia-smi changes the gpu we're measuring
         self.default_limit_w = meter.default_power_limit_w()
         self._changed = False
         self._old_handlers = {}
@@ -52,7 +47,7 @@ class GpuSettings:
             raise RuntimeError(f"`{' '.join(cmd)}` failed: {(r.stderr or r.stdout).strip()}")
 
     def check(self, sm_clocks, power_limits):
-        """Refuse values the GPU won't accept, before any time is spent measuring."""
+        """refuse values the gpu won't accept, before any time is spent measuring."""
         lo, hi = self.meter.power_limit_range_w()
         for w in power_limits:
             if w is not None and not lo <= w <= hi:
@@ -64,17 +59,12 @@ class GpuSettings:
                                  f"{clock_range[0]}-{clock_range[1]} MHz")
 
     def apply(self, sm_clock=None, power_limit=None):
-        """Set both knobs. None means the default: clocks unlocked, default power limit.
-
-        Both are always set (not just the one that changed), so each setting
-        starts from a known state whatever ran before.
-        """
+        """set both knobs (None = default). both are always set so we start from a known state."""
         self._changed = True
         if sm_clock is None:
             self._nvidia_smi("-rgc")
         else:
-            # min = max = the same value, so the clock can't float up or down
-            # (it can still drop below it if the power cap or heat forces it).
+            # min = max so the clock can't float (the cap or heat can still pull it lower)
             self._nvidia_smi("-lgc", f"{sm_clock},{sm_clock}")
         self._nvidia_smi("-pl", f"{power_limit or self.default_limit_w:g}")
 
@@ -85,7 +75,7 @@ class GpuSettings:
                 self._nvidia_smi(*args)
             except RuntimeError as e:
                 failed.append(str(e))
-        # Print after resetting: if the terminal is gone (SSH dropped), printing can fail.
+        # print after resetting, since printing can fail if the terminal is gone
         if failed:
             print("\n!!! Could not restore GPU defaults. Run these by hand:")
             print(f"    sudo nvidia-smi -i {self.bus_id} -rgc")
@@ -108,4 +98,4 @@ class GpuSettings:
         finally:
             for sig, handler in self._old_handlers.items():
                 signal.signal(sig, handler)
-        return False  # don't swallow the error that ended the block, if any
+        return False  # don't swallow the error that ended the block

@@ -1,11 +1,8 @@
-"""Record GPU clocks, temperature, power and throttling in the background.
+"""record gpu clocks, temperature, power and throttling in the background during a window.
 
-measure() runs a Sampler during each window so we can tell afterwards whether
-the GPU stayed in the same state the whole time (same clocks, no throttling).
-
-Clock-event reasons are checked with an allowlist: during a measurement no
-reason should be active, so every reason that shows up is flagged under its
-own name, including ones this code doesn't know about yet.
+afterwards summarize() says whether the gpu stayed in one state the whole time.
+every clock-event reason that shows up gets flagged under its own name (during a
+measurement none should be active), including ones this code doesn't know about.
 """
 
 import statistics
@@ -18,18 +15,16 @@ _PREFIX = "nvmlClocksEventReason"
 
 
 def _reason_names():
-    """Map each single-bit clock-event reason to its name, read from pynvml.
+    """map each clock-event reason bit to its name, read from pynvml so new reasons get names too.
 
-    Reading the names from pynvml (instead of listing them here) means reasons
-    added in newer NVML versions get named automatically. Two names can share
-    a bit (ApplicationsClocksSetting / UserDefinedClocks), so they're joined.
+    two names can share a bit (ApplicationsClocksSetting / UserDefinedClocks), so they're joined.
     """
     names = {}
     for attr in sorted(dir(pynvml)):
         if not attr.startswith(_PREFIX):
             continue
         bit = getattr(pynvml, attr)
-        if bit and bit & (bit - 1) == 0:  # single bits only; skips None and All
+        if bit and bit & (bit - 1) == 0:  # single bits only, skips None and All
             name = attr[len(_PREFIX):]
             names[bit] = f"{names[bit]}/{name}" if bit in names else name
     return names
@@ -44,7 +39,6 @@ def reason_name(bit):
 
 
 def _bits(mask):
-    """Split a bitmask into its individual set bits."""
     while mask:
         bit = mask & -mask
         yield bit
@@ -85,19 +79,19 @@ class Sampler:
                     "reasons": m.clock_event_reasons(),
                 })
             except pynvml.NVMLError as e:
-                # Stop sampling rather than die silently in the background;
-                # summarize() turns this into a flag.
+                # stop instead of dying silently in the background, summarize() flags it
                 self.error = str(e)
                 return
+            # separate from the readings above since some gpus can't list processes
+            self.samples[-1]["other_pids"] = m.other_processes()
             time.sleep(self.interval_s)
 
 
 def summarize(samples, error=None, clock_drift_limit=0.05, idle_allowed_frac=0.1):
-    """Condense the samples from one window into a few numbers and flags.
+    """condense one window's samples into a few numbers and flags.
 
     clock_drift_limit: flag a clock that moved by more than this fraction of its mean.
-    idle_allowed_frac: GPU-idle samples tolerated before flagging. A sample can
-        land in the moment before the first kernel starts, so a few are normal.
+    idle_allowed_frac: share of gpu-idle samples allowed, since one can land just before the first kernel.
     """
     flags = []
     if error:
@@ -113,17 +107,20 @@ def summarize(samples, error=None, clock_drift_limit=0.05, idle_allowed_frac=0.1
     for s in samples:
         reasons_seen |= s["reasons"]
 
-    # Fraction of samples in which each reason was active.
+    # share of samples each reason was active in
     reason_frac = {
         reason_name(bit): sum(1 for s in samples if s["reasons"] & bit) / len(samples)
         for bit in _bits(reasons_seen)
     }
-
     for bit in _bits(reasons_seen):
         name = reason_name(bit)
         if bit == GPU_IDLE and reason_frac[name] <= idle_allowed_frac:
             continue
         flags.append(name)
+
+    other_pids = sorted({pid for s in samples for pid in s.get("other_pids") or []})
+    if other_pids:
+        flags.append("other_gpu_processes")
 
     def drifted(values):
         return max(values) - min(values) > clock_drift_limit * statistics.mean(values)
@@ -144,7 +141,8 @@ def summarize(samples, error=None, clock_drift_limit=0.05, idle_allowed_frac=0.1
         "temp_c_start": temps[0],
         "temp_c_max": max(temps),
         "power_w_max": max(s["power_w"] for s in samples),
-        "reasons_seen": reasons_seen,  # raw bitmask, kept so nothing is lost
+        "reasons_seen": reasons_seen,  # raw bitmask so nothing is lost
         "reason_frac": reason_frac,
+        "other_pids": [str(pid) for pid in other_pids],
         "flags": flags,
     }

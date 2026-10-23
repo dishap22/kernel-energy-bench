@@ -3,19 +3,23 @@
 Measures the **energy and time** of GPU kernels, to study whether the fastest
 kernel is also the most energy-efficient. Currently: softmax (PyTorch baselines
 plus the CUDA optimisation ladder S0–S8 in `csrc/softmax`) and LayerNorm
-(PyTorch baselines plus the ladder L0–L3 in `csrc/layernorm`).
+(PyTorch baselines plus the ladder L0–L3 in `csrc/layernorm`), on DRAM-bound and
+L2-resident shapes, at default and locked SM clocks.
 
 Energy comes from the GPU's hardware energy counter (NVML). A single kernel call
-is far shorter than the counter's ~100 ms update, so each measurement runs the
-kernel back to back for ~10 s and divides by the number of calls. While it runs,
-a background sampler records clocks, temperature and throttling, and anything
-suspicious (power cap, thermal slowdown, clock drift, ...) is flagged in the results.
+is far shorter than the counter's ~100 ms update, so each measurement replays the
+kernel back to back (from a CUDA graph) for 5–10 s and divides by the number of
+calls. A background sampler records clocks, temperature and throttling, and
+anything that could make a measurement unrepresentative is flagged.
+
+Results: [`results/NVIDIA_L40S/README.md`](results/NVIDIA_L40S/README.md) (every table, generated from the CSVs).
 
 ## Requirements
 
 - An NVIDIA GPU with a driver supporting **CUDA 13.0 or newer** (`nvidia-smi` shows the version)
 - [uv](https://docs.astral.sh/uv/) for Python packages
 - `nvcc` (CUDA toolkit) to build the CUDA kernels; not needed for PyTorch-only runs
+- For the clock sweeps: passwordless sudo for `nvidia-smi` (`sudo -n -l` should list `NOPASSWD: /usr/bin/nvidia-smi`)
 
 ## Setup
 
@@ -30,7 +34,8 @@ uv sync
 of PyTorch, so every machine runs the same software stack.
 
 Build the CUDA kernels into shared libraries (one per op). This builds for the GPU in the
-current machine, so run it on each machine (output goes to `build/`, which is not committed):
+current machine, so run it on each machine (output goes to `build/`, which is not committed).
+The harness refuses to load a library older than its sources, so rebuild after every pull:
 
 ```bash
 uv run python -m scripts.build_kernels
@@ -39,31 +44,58 @@ uv run python -m scripts.build_kernels
 Extra arguments are passed to `nvcc`. On Windows with a CUDA toolkit older than
 your Visual Studio, add `-allow-unsupported-compiler`.
 
+## Reproducing the study
+
+Commit first: `run_all` refuses uncommitted code, so every result row names the
+code that produced it. Then, inside `tmux` (it takes ~6 hours on the L40S):
+
+```bash
+tmux new -s bench
+uv run python -m scripts.run_all     # every experiment, into results/<gpu>/
+uv run python -m scripts.report      # rebuild results/<gpu>/README.md from the CSVs
+# detach: Ctrl+B, then D. Reattach later with: tmux attach -t bench
+```
+
+Don't press Ctrl+C while attached; that stops the run. Nobody else should use the
+GPU meanwhile (their energy would be counted as ours; such windows are flagged
+`other_gpu_processes`). Finished experiments are skipped, so after a crash just run
+`run_all` again; to redo one, delete its CSV. The experiments, defined in
+`scripts/run_all.py`:
+
+| Experiment | What |
+|---|---|
+| `linearity` | Energy at n vs 2n calls, for the method's validity |
+| `softmax_dram`, `layernorm_dram` | Every variant on four 256 MB shapes (row lengths 1024–32768) at default settings |
+| `softmax_l2`, `layernorm_l2` | The same row lengths with 16 MB tensors, which stay in L2 |
+| `softmax_clocks`, `layernorm_clocks` | One DRAM and one L2 shape at SM clocks default, 2100, 1800, 1500, 1200, 900 MHz |
+
+To compare two variants round by round (temperature-corrected ratio, 95% confidence
+interval, sign test):
+
+```bash
+uv run python -m scripts.compare results/NVIDIA_L40S/softmax_clocks.csv S8_fp16_io torch_fp16
+```
+
 ## Checks (run these first on a new machine)
 
 | Command | What it checks | Expect |
 |---|---|---|
 | `uv run python -m scripts.check_energy` | Energy counter update rate; counter vs. power readings (GPU idle) | Updates every ~100 ms |
-| `uv run python -m scripts.try_measure` | Energy of PyTorch softmax at n and 2n calls | Ratio close to 2.0, `flags: none` |
+| `uv run python -m scripts.check_linearity` | After a heat soak, energy at n vs 2n calls (alternating, 4 rounds), long and short kernel | Ratio close to 2.0, offset near 0 J |
 | `uv run python -m scripts.check_sampler_overhead` | Background sampler on vs. off | Differences well under 1%, either sign |
-| `uv run python -m scripts.check_softmax_kernels` | Every softmax CUDA kernel against an FP64 reference | `All variants correct.` |
-| `uv run python -m scripts.check_layernorm_kernels` | Every LayerNorm CUDA kernel against an FP64 reference | `All variants correct.` |
+| `uv run python -m scripts.check_kernels` | Every CUDA kernel of every workload against an FP64 reference, on awkward shapes and block sizes | `All variants correct.` |
 
-## Running the benchmark
+## Running single experiments
+
+`run_all` calls these; use them directly to try something new:
 
 ```bash
-uv run python -m scripts.run_softmax                          # full run (~35 min)
-uv run python -m scripts.run_softmax --window 2 --repeats 1   # quick trial (~5 min)
-uv run python -m scripts.run_softmax --no-kernels             # PyTorch only, no build needed
-uv run python -m scripts.run_layernorm                        # LayerNorm: same options, same default shapes
+uv run python -m scripts.run softmax --window 2 --repeats 1   # quick trial (~5 min)
+uv run python -m scripts.run softmax --no-kernels             # PyTorch only, no build needed
+uv run python -m scripts.run layernorm --shapes 128x32768 --variants torch,L3*
 ```
 
-`run_softmax` and `run_layernorm` take the same options (below).
-
-For each shape, every variant is checked against the FP64 reference first
-(wrong or unsupported variants are recorded but not measured), the GPU is
-heat-soaked until its temperature levels off, then each variant is measured
-`--repeats` times in a shuffled order.
+The first argument is the workload (`softmax` or `layernorm`).
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -71,103 +103,83 @@ heat-soaked until its temperature levels off, then each variant is measured
 | `--blocks` | `256` | Block sizes for the CUDA kernels, e.g. `128,256,512` |
 | `--window` | `10` | Seconds per measurement |
 | `--warmup` | `2` | Seconds of warm-up before each measurement |
-| `--repeats` | `3` | Measurements per variant and shape |
-| `--soak` | `120` | Max seconds of heat-soak before measuring, per GPU setting (`0` to skip) |
+| `--repeats` | `3` | Rounds (each measures every variant once, in a shuffled order) |
+| `--soak` | `120` | Max seconds of heat soak before each shape, per GPU setting (`0` to skip) |
 | `--no-kernels` | off | Only measure the PyTorch baselines |
-| `--sm-clocks` | `default` | SM clocks to lock to, in MHz, e.g. `default,1800,1200` (see below) |
-| `--power-limits` | `default` | Power limits in W, e.g. `350,250,150` (see below) |
+| `--variants` | all | Only these variants, e.g. `torch_fp16,S8*` |
+| `--no-graph` | off | Launch calls one by one from Python instead of from CUDA graphs |
+| `--sm-clocks` | `default` | SM clocks to lock to, in MHz, e.g. `default,1800,1200` |
+| `--power-limits` | `default` | Power limits in W, e.g. `350,250,150` |
 | `--out` | `results/<gpu>/<workload>_<run id>.csv` | Where to write results |
 
-The start of the output shows the GPU, the git commit being run and the power
-limit. Check the power limit: if it isn't the usual value (350 W on the L40S),
-someone has changed the GPU's settings.
-
-### Clock and power-limit sweeps
-
-`--sm-clocks` and `--power-limits` rerun the whole sweep at each GPU setting
-(every combination of the two lists; `default` means unlocked clocks / the GPU's
-default power limit):
-
-```bash
-uv run python -m scripts.run_softmax --sm-clocks default,2100,1800,1500,1200,900
-uv run python -m scripts.run_softmax --power-limits 350,300,250,200,150
-```
-
-These need **passwordless sudo for `nvidia-smi`** (`sudo -n -l` should list
-`NOPASSWD: /usr/bin/nvidia-smi`). Settings are changed with `sudo -n nvidia-smi`
-on the exact GPU being measured, and **always put back to defaults** when the run
-ends, including on an error, Ctrl+C or a dropped SSH connection. Values outside
-the GPU's range are refused before anything runs. Without these options, the GPU
-is left as it is and no sudo is needed.
-
-Each setting gets its own correctness check and heat soak, so a sweep takes
-(number of settings) × the normal run time. A locked clock is a ceiling: the
-power cap or heat can still pull the clock below it, which the `sm_mhz_*` columns
-and flags show. While a clock is locked NVML may also report the clock-event
-reason `ApplicationsClocksSetting/UserDefinedClocks`, which is expected.
-
-If a run is killed so hard that it can't clean up (e.g. `kill -9`), reset by hand:
+`--sm-clocks` and `--power-limits` rerun the whole sweep at each GPU setting (every
+combination of the two lists). Settings are changed with `sudo -n nvidia-smi` on the
+exact GPU being measured and **always put back to defaults** when the run ends,
+including on an error, Ctrl+C or a dropped SSH connection. If a run is killed so hard
+that it can't clean up (e.g. `kill -9`), reset by hand:
 
 ```bash
 sudo nvidia-smi -rgc
 sudo nvidia-smi -pl 350
 ```
 
-### Long runs on a server
+## Result CSVs
 
-Run inside `tmux` so the run survives a dropped SSH connection:
+One row per measurement, written as it goes. Main columns:
 
-```bash
-tmux new -s bench                         # start a session
-uv run python -m scripts.run_softmax      # run inside it
-# detach: Ctrl+B, then D. The run keeps going.
-tmux attach -t bench                      # reattach later
-```
-
-Don't press Ctrl+C while attached; that stops the run.
-
-## Results
-
-Each run writes one CSV to `results/<gpu>/`, one row per measurement, written
-as it goes (stopping a run keeps everything measured so far). Commit result
-CSVs so the whole team has them.
-
-Main columns:
-
-- `variant`, `dtype`, `M`, `N`, `repeat`: what was measured
+- `variant`, `dtype`, `M`, `N`, `repeat` (the round): what was measured
 - `status`: `ok`, `skipped` (variant can't run this shape) or `failed` (wrong output or error), with `reason`
 - `time_per_call_s`, `energy_per_call_j`, `avg_power_w`, `achieved_gbps`
-- `max_rel_err`, `max_sum_err`, `max_abs_err`, `max_row_mean`: error against the FP64 reference.
-  Softmax fills `max_rel_err` (pass/fail) and `max_sum_err` (worst |row sum − 1|). LayerNorm
-  outputs cross zero, so it passes/fails on `max_abs_err` and fills `max_rel_err` (|ref| ≥ 0.01
-  only) and `max_row_mean` (worst |row mean|)
-- `sm_lock_mhz`: SM clock locked with `--sm-clocks` (empty = unlocked)
-- `power_limit_w`, `sm_mhz_*`, `mem_mhz_*`, `temp_c_*`: GPU state during the window
-- `flags`: anything that might make the measurement unrepresentative. Throttle reasons use NVML's names (`SwPowerCap`, `SwThermalSlowdown`, ...), plus `sm_clock_drift`, `mem_clock_drift`, `power_limit_changed`
-- `git`: commit that produced the row (`-dirty` = uncommitted changes)
+- `errors`: worst errors against the FP64 reference, as JSON. Each workload has its own
+  (softmax: `max_rel_err` decides pass/fail, plus `max_sum_err`; LayerNorm: `max_abs_err` decides, plus
+  `max_rel_err` and `max_row_mean`)
+- `sm_lock_mhz` (empty = unlocked), `power_limit_w`, `sm_mhz_*`, `mem_mhz_*`, `temp_c_*`: GPU settings and state during the window
+- `host_s_per_call`, `graph_calls`: CPU cost of launching one call; calls per CUDA-graph replay
+- `flags`: anything that might make the measurement unrepresentative (below)
+- `git`, `kernel_build`, `driver`, `torch`: the code, compiled kernels and software that produced the row
+
+Flags:
+
+| Flag | Meaning |
+|---|---|
+| `SwPowerCap`, `SwThermalSlowdown`, ... | an NVML clock-event reason was active during the window (NVML's own names) |
+| `sm_clock_drift`, `mem_clock_drift` | a clock moved by more than 5% within the window (usually the power cap at work) |
+| `sm_clock_off_lock` | a locked SM clock didn't hold |
+| `sm_clock_below_max` | unlocked and nothing throttling, yet below the max clock: probably locked by someone else |
+| `other_gpu_processes` | another process used the GPU during the window, so its energy is in ours |
+| `power_limit_changed` | the power limit changed during the window |
+| `launch_bound` | launching a call took ≥ 75% of its GPU time, so the GPU may have waited on Python |
+| `GpuIdle` | the GPU was idle in more than 10% of samples |
 
 Flagged rows are kept, not dropped; deciding what to exclude is part of the analysis.
 
 ## Layout
 
 ```
-csrc/softmax/        CUDA softmax kernels (S0–S8) and softmax_api.cu, the plain-C
-                     wrapper Python calls. main.cu is the earlier standalone C++ harness.
-csrc/layernorm/      CUDA LayerNorm kernels (L0–L3), same layout (layernorm_api.cu, main.cu)
-keb/energy.py        NVML readings: energy counter, power, clocks, temperature, power limit
+csrc/<op>/           CUDA kernels (kernels.cu) and <op>_api.cu, the plain-C wrapper Python
+                     calls. main.cu is the earlier standalone C++ harness, not used here.
+keb/workload.py      Workload / Variant: everything shared by all workloads
+keb/workloads/       one short file per workload, and WORKLOADS, the list of them
+keb/kernel_lib.py    loads the built kernels with ctypes
+keb/runner.py        a sweep: correctness check, CUDA graphs, heat soak, rounds
 keb/measure.py       measure(fn, n): energy and time per call over a window
 keb/sampler.py       background sampler and flags
+keb/energy.py        NVML readings: energy counter, power, clocks, temperature, processes
 keb/gpu_settings.py  lock SM clock / set power limit via sudo nvidia-smi, reset on exit
-keb/workload.py      Workload / Variant interfaces the runner uses
-keb/workloads/       one file per workload (softmax.py, layernorm.py)
-keb/kernel_lib.py    loads the built kernels with ctypes (any csrc/<op> with a <op>_api.cu)
-keb/runner.py        sweep: skip, correctness check, heat-soak, measure
 keb/results.py       CSV writer
-keb/cli.py           the command line shared by scripts/run_<workload>.py
-scripts/             commands listed above
+keb/cli.py           the command line behind scripts/run.py
+scripts/             run_all, run, report, compare, check_*, build_kernels
+results/<gpu>/       one CSV per experiment + the generated README.md
 ```
 
-To add a workload, write a `Workload` and its `Variant`s in `keb/workloads/`
-(see `softmax.py`) and a script like `scripts/run_softmax.py`. CUDA kernels need a
-plain-C wrapper like `csrc/softmax/softmax_api.cu`, and the op added to `OPS` in
-`keb/kernel_lib.py`.
+## Adding a workload
+
+1. Kernels: `csrc/<name>/kernels.cu`, plus a `<name>_api.cu` wrapper (copy
+   `csrc/softmax/softmax_api.cu` and rename). `build_kernels` finds it automatically.
+2. A file `keb/workloads/<name>.py` with a `Workload` subclass. It needs a `name`,
+   `torch_op` (the PyTorch baseline), `errors` (how far an output is from the FP64
+   reference) and `pass_metric` (which error decides pass/fail). `softmax.py` is a
+   complete example in about 20 lines.
+3. Add the class to `WORKLOADS` in `keb/workloads/__init__.py`.
+
+Then `run <name>`, `check_kernels`, `run_all` and `report` all include it.

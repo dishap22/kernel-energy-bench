@@ -1,4 +1,6 @@
-"""Read GPU energy and power through NVML."""
+"""read gpu energy, power, clocks and settings through NVML."""
+
+import os
 
 import pynvml
 
@@ -10,38 +12,29 @@ class GpuEnergyMeter:
         self.name = pynvml.nvmlDeviceGetName(self.handle)
 
     def energy_j(self):
-        """Total energy used by the GPU since the driver loaded, in joules.
-
-        NVML reports millijoules. Only the difference between two readings
-        is meaningful.
-        """
-        return pynvml.nvmlDeviceGetTotalEnergyConsumption(self.handle) / 1000
+        """energy used since the driver loaded. only the difference between two readings means anything."""
+        return pynvml.nvmlDeviceGetTotalEnergyConsumption(self.handle) / 1000  # NVML gives mJ
 
     def power_w(self):
-        """Current power draw in watts (NVML reports milliwatts)."""
-        return pynvml.nvmlDeviceGetPowerUsage(self.handle) / 1000
+        return pynvml.nvmlDeviceGetPowerUsage(self.handle) / 1000  # NVML gives mW
 
     def power_limit_w(self):
-        """The power cap currently enforced, in watts, or None if the GPU doesn't report one.
-
-        Admins can change it (nvidia-smi -pl), so it's recorded with every result.
-        """
+        """the power cap in force, or None if the gpu doesn't report one."""
         try:
             return pynvml.nvmlDeviceGetEnforcedPowerLimit(self.handle) / 1000
         except pynvml.NVMLError:
             return None
 
     def default_power_limit_w(self):
-        """The power limit the GPU ships with, which is what 'reset' means."""
         return pynvml.nvmlDeviceGetPowerManagementDefaultLimit(self.handle) / 1000
 
     def power_limit_range_w(self):
-        """(min, max) power limit that nvidia-smi -pl accepts, in watts."""
+        """(min, max) power limit nvidia-smi -pl accepts."""
         lo, hi = pynvml.nvmlDeviceGetPowerManagementLimitConstraints(self.handle)
         return lo / 1000, hi / 1000
 
     def sm_clock_range_mhz(self):
-        """(min, max) SM clock the GPU supports, or None if it won't say (e.g. some laptops)."""
+        """(min, max) sm clock the gpu supports, or None if it won't say (some laptops)."""
         try:
             mem = pynvml.nvmlDeviceGetSupportedMemoryClocks(self.handle)
             sm = pynvml.nvmlDeviceGetSupportedGraphicsClocks(self.handle, max(mem))
@@ -49,17 +42,32 @@ class GpuEnergyMeter:
             return None
         return min(sm), max(sm)
 
+    def driver_version(self):
+        v = pynvml.nvmlSystemGetDriverVersion()
+        return v.decode() if isinstance(v, bytes) else v
+
     def pci_bus_id(self):
-        """e.g. '00000000:B1:00.0'. nvidia-smi -i accepts this, so settings go to exactly this GPU."""
+        """e.g. '00000000:B1:00.0'. nvidia-smi -i takes this, so settings go to exactly this gpu."""
         bus_id = pynvml.nvmlDeviceGetPciInfo(self.handle).busId
         return bus_id.decode() if isinstance(bus_id, bytes) else bus_id
 
-    def check_matches_torch(self, torch_device=0):
-        """Raise if NVML's GPU and PyTorch's cuda:<torch_device> are different cards.
+    def other_processes(self):
+        """pids of other processes using this gpu, or None if NVML won't say.
 
-        They number GPUs independently (NVML by PCI slot, CUDA fastest-first by
-        default), so on a multi-GPU machine the energy counter could be reading a
-        different GPU from the one running the kernels.
+        the energy counter covers the whole board, so anyone else's job on the gpu
+        (a teammate's run, ncu) gets added to our numbers.
+        """
+        try:
+            procs = pynvml.nvmlDeviceGetComputeRunningProcesses(self.handle)
+        except pynvml.NVMLError:
+            return None
+        return sorted(p.pid for p in procs if p.pid != os.getpid())
+
+    def check_matches_torch(self, torch_device=0):
+        """raise if NVML's gpu and pytorch's cuda:<torch_device> are different cards.
+
+        they number gpus differently (NVML by pci slot, cuda fastest first), so on a
+        multi-gpu machine we could be reading energy from a gpu that isn't running the kernels.
         """
         import torch
 
@@ -81,6 +89,5 @@ class GpuEnergyMeter:
         return pynvml.nvmlDeviceGetTemperature(self.handle, pynvml.NVML_TEMPERATURE_GPU)
 
     def clock_event_reasons(self):
-        """Bitmask of reasons the GPU is currently holding its clocks down
-        (power cap, thermal slowdown, ...). See keb/sampler.py for the bits we use."""
+        """bitmask of why the gpu is holding its clocks down (power cap, heat, ...)."""
         return pynvml.nvmlDeviceGetCurrentClocksEventReasons(self.handle)
