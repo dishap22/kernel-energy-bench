@@ -80,8 +80,10 @@ def provenance(name, rows):
 def not_measured(rows, shape):
     out = []
     for r in rows:
-        if (int(r["M"]), int(r["N"])) == shape and r["status"] != "ok":
-            out.append(f"{r['variant']} {r['status']} ({r['reason']})")
+        line = f"{r['variant']} {r['status']} ({r['reason']})"
+        # clock sweeps repeat the same skip at every setting, so list it once
+        if (int(r["M"]), int(r["N"])) == shape and r["status"] != "ok" and line not in out:
+            out.append(line)
     return f"\nNot measured: {'; '.join(out)}.\n" if out else ""
 
 
@@ -112,7 +114,11 @@ def pivot(rows, settings, key, scale, label, bold_min=False):
     for r in rows:
         groups[r["variant"]].setdefault(setting(r), []).append(r)
     lines = [f"**{label}**", "", f"| Variant | {' | '.join(settings)} |", "|---|" + "---:|" * len(settings)]
-    for v, by_setting in groups.items():
+    # same order in every grid: fastest first at the first setting
+    order = sorted(groups, key=lambda v: med(groups[v][settings[0]], "time_per_call_s")
+                   if settings[0] in groups[v] else float("inf"))
+    for v in order:
+        by_setting = groups[v]
         values = {s: med(rs, key) * scale for s, rs in by_setting.items()}
         best = min(values.values())
         cells = []
