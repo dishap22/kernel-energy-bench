@@ -101,4 +101,7 @@ class KernelLib:
             if rc:
                 raise RuntimeError(f"{variant} (M={M}, N={N}, block={block}): {_LAUNCH_ERRORS.get(rc, rc)}")
 
+        # fn only has the raw addresses, so hold on to the tensors too. otherwise pytorch can free
+        # them (e.g. an fp16 copy nobody else keeps) and the kernel reads memory that's gone
+        fn.tensors = (x, out)
         return fn
