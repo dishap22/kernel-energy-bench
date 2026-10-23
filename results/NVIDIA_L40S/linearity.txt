@@ -1,0 +1,18 @@
+code: 488f9d5
+
+GPU: NVIDIA L40S
+
+  heat soak: 34 -> 67 C in 120 s (time limit reached)
+  round 0: E(n)  1642.23 J  E(2n)  3310.47 J  ratio 2.0158  temp 67/68 C  
+  round 1: E(n)  1680.71 J  E(2n)  3341.69 J  ratio 1.9883  temp 71/70 C  
+  round 2: E(n)  1690.88 J  E(2n)  3433.78 J  ratio 2.0308  temp 72/73 C  
+  round 3: E(n)  1703.97 J  E(2n)  3418.39 J  ratio 2.0061  temp 74/74 C  
+long call (8192 x 8192): n = 7035 calls (5 s), energy(2n) / energy(n) median 2.0110 (range 1.9883-2.0308); fixed offset per window -18.23 J = -1.07% of E(n)
+
+  heat soak: 77 -> 75 C in 42 s (levelled off)
+  round 0: E(n)  1780.47 J  E(2n)  3514.61 J  ratio 1.9740  temp 75/75 C  SwPowerCap, sm_clock_drift
+  round 1: E(n)  1740.04 J  E(2n)  3493.19 J  ratio 2.0075  temp 75/75 C  SwPowerCap, sm_clock_drift
+  round 2: E(n)  1769.44 J  E(2n)  3509.62 J  ratio 1.9835  temp 68/69 C  SwPowerCap, sm_clock_drift
+  round 3: E(n)  1738.64 J  E(2n)  3494.08 J  ratio 2.0097  temp 75/75 C  SwPowerCap, sm_clock_drift
+short call (1024 x 4096): n = 289714 calls (5 s), energy(2n) / energy(n) median 1.9955 (range 1.9740-2.0097); fixed offset per window +8.07 J = +0.46% of E(n)
+
