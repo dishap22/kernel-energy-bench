@@ -123,6 +123,45 @@ sudo nvidia-smi -rgc
 sudo nvidia-smi -pl 350
 ```
 
+## Profiling (Nsight Compute)
+
+`scripts/profile.py` runs every variant of both workloads under `ncu`. Each profile
+collects the full metric set, plus the counters that should explain the energy
+results: DRAM, L2, L1 and shared-memory traffic, instructions per pipe (FMA, and XU,
+which runs `exp` and `rsqrt`), FLOPs, warp execution efficiency, occupancy, SMs with
+work, stall reasons, and the SM, L2 and DRAM clocks. From these it computes roofline
+positions for DRAM, L2 and L1, plus an instruction roofline. It doesn't measure energy.
+
+```bash
+uv run python -m scripts.profile smoke     # 2 configs (~1 min): check ncu and the metric list first
+uv run python -m scripts.profile           # everything (~5 h, resumable; clocks needs sudo nvidia-smi)
+uv run python -m scripts.profile main --workloads layernorm
+uv run python -m scripts.profile_report    # join with the energy CSVs, fit and correlate
+```
+
+| Experiment | What |
+|---|---|
+| `main` | DRAM and L2 shapes, every variant, block 256 |
+| `rows` | N = 32768 with 128–512 rows (when do all 142 SMs get work?) |
+| `wss` | N = 4096, working set 8 MB – 2 GB (where does L2 stop helping?) |
+| `blocks` | DRAM and L2 shapes, our kernels at block 32, 64, 128, 512, 1024 |
+| `clocks` | the clock-sweep shapes at every clock of the energy clock sweep |
+
+The script never flushes caches between replays (`--cache-control none`), so
+L2-resident shapes stay in L2, and it never changes clocks (`--clock-control none`).
+A profiled kernel runs alone, so it never hits the power cap. At default settings it
+runs at full clock, even where the same kernel ran capped in the energy runs. Counts
+(bytes, instructions) don't depend on the clock; times, rates, throughput % and
+stalls do, so compare those at locked clocks. Raw reports, which you can open in the
+Nsight Compute GUI for the roofline charts, go to `profiles/<gpu>/` (not in git). The
+tables go to `results/<gpu>/profile_<workload>_<experiment>.csv`, one row per config,
+in base SI units.
+
+`profile_report` writes `results/<gpu>/profile_energy.csv`, with each energy setting next
+to its counters. For uncapped rows, it fits
+`energy = P_static·time + e_DRAM·DRAM bytes + e_L2·L2 bytes + e_inst·instructions`
+and prints rank correlations of power and energy with each counter.
+
 ## Result CSVs
 
 One row per measurement, written as it goes. Main columns:
@@ -168,7 +207,8 @@ keb/energy.py        NVML readings: energy counter, power, clocks, temperature, 
 keb/gpu_settings.py  lock SM clock / set power limit via sudo nvidia-smi, reset on exit
 keb/results.py       CSV writer
 keb/cli.py           the command line behind scripts/run.py
-scripts/             run_all, run, report, compare, check_*, build_kernels
+scripts/             run_all, run, report, compare, check_*, build_kernels, profile, profile_report
+profiles/<gpu>/      raw ncu reports from scripts/profile.py (not in git)
 results/<gpu>/       one CSV per experiment + the generated README.md
 ```
 

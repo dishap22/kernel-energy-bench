@@ -9,3 +9,6 @@ build/
 *.o
 *.dll
 *.exe
+
+# Nsight Compute reports (scripts/profile.py)
+profiles/
