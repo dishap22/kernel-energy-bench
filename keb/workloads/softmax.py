@@ -13,9 +13,8 @@ class SoftmaxWorkload(Workload):
         return torch.softmax(x, dim=-1)
 
     def errors(self, got, ref, dtype):
-        # relative error only counts elements >= 1e-3 of 1/N (same rule as pragnya's c++ check),
-        # otherwise tiny probabilities dominate. it also skips fp16 subnormals (below 6.1e-5):
-        # they have fewer digits, so big relative errors there are just rounding
+        # relative error only counts elements >= 1e-3 of 1/N otherwise tiny probabilities dominate. 
+        # it also skips fp16 below 6.1e-5 as they have fewer digits, so big relative errors there are just rounding
         big = ref >= max(1e-3 / ref.shape[1], torch.finfo(dtype).tiny)
         return {
             "max_rel_err": ((got - ref).abs()[big] / ref[big]).max().item(),

@@ -65,8 +65,7 @@ def measure(fn, n, meter, sample=True, calls=1):
 def host_time_per_call(fn, n=200, trials=3):
     """seconds of cpu time it takes to launch one fn() call (median of trials).
 
-    if this gets close to the gpu time per call, the gpu finishes each call before
-    python launches the next and sits idle in between.
+    if this gets close to the gpu time per call, the gpu finishes each call before python launches the next and sits idle in between.
     """
     times = []
     for _ in range(trials):

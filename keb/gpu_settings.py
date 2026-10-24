@@ -16,8 +16,7 @@ left locked would quietly change every later measurement, by anyone.
 import signal
 import subprocess
 
-# signals that normally kill the process without running cleanup: SIGTERM (kill, job
-# schedulers) and SIGHUP (ssh dropped outside tmux). windows has no SIGHUP
+# signals that normally kill the process without running cleanup: SIGTERM (kill, job schedulers) and SIGHUP (ssh dropped outside tmux).
 _STOP_SIGNALS = [s for s in ("SIGTERM", "SIGHUP") if hasattr(signal, s)]
 
 

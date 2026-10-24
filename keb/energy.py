@@ -54,8 +54,7 @@ class GpuEnergyMeter:
     def other_processes(self):
         """pids of other processes using this gpu, or None if NVML won't say.
 
-        the energy counter covers the whole board, so anyone else's job on the gpu
-        (a teammate's run, ncu) gets added to our numbers.
+        the energy counter covers the whole board, so anyone else's job on the gpu gets added to our numbers.
         """
         try:
             procs = pynvml.nvmlDeviceGetComputeRunningProcesses(self.handle)
@@ -66,8 +65,7 @@ class GpuEnergyMeter:
     def check_matches_torch(self, torch_device=0):
         """raise if NVML's gpu and pytorch's cuda:<torch_device> are different cards.
 
-        they number gpus differently (NVML by pci slot, cuda fastest first), so on a
-        multi-gpu machine we could be reading energy from a gpu that isn't running the kernels.
+        they number gpus differently (NVML by pci slot, cuda fastest first), so on a multi-gpu machine we could be reading energy from a gpu that isn't running the kernels.
         """
         import torch
 
