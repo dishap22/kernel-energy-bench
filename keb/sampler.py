@@ -1,8 +1,6 @@
 """record gpu clocks, temperature, power and throttling in the background during a window.
 
-afterwards summarize() says whether the gpu stayed in one state the whole time.
-every clock-event reason that shows up gets flagged under its own name (during a
-measurement none should be active), including ones this code doesn't know about.
+afterwards summarize() says whether the gpu stayed in one state the whole time. every clock-event reason that shows up gets flagged under its own name (during a measurement none should be active).
 """
 
 import statistics

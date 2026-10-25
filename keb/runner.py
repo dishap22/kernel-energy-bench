@@ -17,8 +17,7 @@ import torch
 
 from keb.measure import host_time_per_call, measure
 
-# flag a window if launching a call takes at least this much of the call's gpu time,
-# since the gpu then waits on python between calls
+# flag a window if launching a call takes at least this much of the call's gpu time since the gpu then waits on python between calls
 LAUNCH_BOUND_FRAC = 0.75
 
 # a cuda graph holds about this much gpu work, capped at MAX_GRAPH_CALLS calls
