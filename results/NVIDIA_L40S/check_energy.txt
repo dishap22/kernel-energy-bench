@@ -1,0 +1,5 @@
+code: 93b4d34
+GPU: NVIDIA L40S
+Energy counter updates about every 100 ms
+Average power from energy counter: 52.26 W
+Average of power readings:         63.85 W

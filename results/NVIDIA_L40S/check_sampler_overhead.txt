@@ -1,0 +1,10 @@
+code: 93b4d34
+GPU: NVIDIA L40S
+
+long kernel: (8192, 8192), n=4207 calls per window
+  time_per_call_s    sampler on     712.85 us   off     713.01 us   difference -0.02%
+  energy_per_call_j  sampler on  204143.09 uJ   off  205718.33 uJ   difference -0.77%
+
+short kernel: (32, 1024), n=792814 calls per window
+  time_per_call_s    sampler on       3.78 us   off       3.78 us   difference +0.00%
+  energy_per_call_j  sampler on     419.20 uJ   off     418.88 uJ   difference +0.08%

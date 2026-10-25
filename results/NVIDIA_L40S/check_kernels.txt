@@ -1,0 +1,24 @@
+code: 93b4d34
+
+== softmax
+variant            checked skipped   max_rel_err   max_sum_err  result
+S0_naive                12       0      5.56e-06      5.18e-06  ok
+S1_online               12       0      1.10e-05      1.07e-05  ok
+S2_block_smem           12       0      6.78e-07      1.88e-07  ok
+S3_block_shfl           12       0      6.20e-07      1.89e-07  ok
+S4_block_vec4            9       3      5.78e-07      1.68e-07  ok
+S5_warp_per_row         12       0      7.43e-07      2.06e-07  ok
+S6_smem_cache            9       3      5.96e-07      2.74e-07  ok
+S7_fastmath             12       0      9.34e-07      2.85e-07  ok
+S8_fp16_io               9       3      2.25e-03      6.14e-05  ok
+pytorch                  4       0      5.33e-07      1.12e-07  reference point
+
+== layernorm
+variant            checked skipped   max_abs_err   max_rel_err  max_row_mean  result
+L0_naive                12       0      1.22e-05      6.38e-06      7.96e-08  ok
+L1_block_smem           12       0      8.60e-07      1.15e-06      2.80e-08  ok
+L2_block_shfl           12       0      9.07e-07      1.33e-06      2.60e-08  ok
+L3_block_vec4            9       3      6.33e-07      1.30e-06      3.00e-08  ok
+pytorch                  4       0      6.69e-07      1.25e-06      2.25e-08  reference point
+
+All variants correct.
