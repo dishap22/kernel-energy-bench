@@ -1,0 +1,159 @@
+
+======== results/NVIDIA_L40S
+results/NVIDIA_L40S/profile_energy.csv: 330 rows (63 capped)
+
+##### SM clock default: 102 uncapped rows
+energy fit over 102 rows: R^2 = 0.982, worst error 189%
+  P_static (W)                134.461
+  DRAM (pJ/B)                  62.381
+  L2 (pJ/B)                   185.417
+  instr (pJ/thread inst)       -7.854
+
+  counter                       rho(power)  rho(energy)   n
+  sm_active_pct                       0.81        -0.16   102
+  sms_with_work                       0.81        -0.18   102
+  dram_gbps_energy                    0.78         0.15   102
+  l2_x_min                           -0.70         0.45   102
+  ginst_per_s_energy                  0.67        -0.67   102
+  achieved_occupancy_pct              0.61         0.15   102
+  thread_inst                         0.56         0.50   102
+  l2_gbps_energy                      0.54        -0.73   102
+  smem_bank_conflicts                 0.53        -0.05   102
+  flops                               0.44         0.59   102
+  xu_warp_inst                        0.40         0.55   102
+  dram_x_min                          0.27         0.71   102
+  issue_active_pct                    0.25        -0.66   102
+  dram_bytes                          0.24         0.80   102
+  l1_bytes                            0.18         0.81   102
+  l2_bytes                            0.17         0.81   102
+  warp_exec_eff_pct                  -0.05         0.09   102
+
+##### SM clock 1200 MHz: 33 uncapped rows
+energy fit over 33 rows: R^2 = 0.998, worst error 288%
+  P_static (W)                 70.137
+  DRAM (pJ/B)                 -76.138
+  L2 (pJ/B)                   199.882
+  instr (pJ/thread inst)        7.440
+
+  counter                       rho(power)  rho(energy)   n
+  dram_gbps_energy                    0.91         0.20   33
+  thread_inst                         0.85         0.50   33
+  sms_with_work                       0.85        -0.04   33
+  achieved_occupancy_pct              0.82         0.15   33
+  flops                               0.81         0.54   33
+  xu_warp_inst                        0.80         0.57   33
+  sm_active_pct                       0.76         0.01   33
+  smem_bank_conflicts                 0.69         0.27   33
+  ginst_per_s_energy                  0.67        -0.40   33
+  dram_x_min                          0.61         0.61   33
+  l2_x_min                           -0.61         0.29   33
+  l2_bytes                            0.57         0.77   33
+  dram_bytes                          0.56         0.77   33
+  issue_active_pct                    0.56        -0.41   33
+  l1_bytes                            0.51         0.81   33
+  l2_gbps_energy                      0.46        -0.44   33
+  warp_exec_eff_pct                  -0.16        -0.10   33
+
+##### SM clock 1500 MHz: 33 uncapped rows
+energy fit over 33 rows: R^2 = 0.997, worst error 253%
+  P_static (W)                 74.045
+  DRAM (pJ/B)                 -41.330
+  L2 (pJ/B)                   177.213
+  instr (pJ/thread inst)        6.810
+
+  counter                       rho(power)  rho(energy)   n
+  dram_gbps_energy                    0.90         0.20   33
+  sms_with_work                       0.85        -0.04   33
+  thread_inst                         0.85         0.50   33
+  flops                               0.81         0.53   33
+  achieved_occupancy_pct              0.80         0.11   33
+  xu_warp_inst                        0.79         0.56   33
+  sm_active_pct                       0.74         0.00   33
+  ginst_per_s_energy                  0.69        -0.42   33
+  smem_bank_conflicts                 0.67         0.26   33
+  l2_x_min                           -0.65         0.29   33
+  dram_x_min                          0.64         0.61   33
+  dram_bytes                          0.57         0.72   33
+  l2_bytes                            0.52         0.77   33
+  issue_active_pct                    0.52        -0.46   33
+  l1_bytes                            0.47         0.81   33
+  l2_gbps_energy                      0.27        -0.62   33
+  warp_exec_eff_pct                  -0.15        -0.09   33
+
+##### SM clock 1800 MHz: 33 uncapped rows
+energy fit over 33 rows: R^2 = 0.996, worst error 272%
+  P_static (W)                 76.765
+  DRAM (pJ/B)                 -53.716
+  L2 (pJ/B)                   181.427
+  instr (pJ/thread inst)        8.236
+
+  counter                       rho(power)  rho(energy)   n
+  dram_gbps_energy                    0.88         0.21   33
+  thread_inst                         0.84         0.51   33
+  sms_with_work                       0.84        -0.04   33
+  flops                               0.80         0.54   33
+  achieved_occupancy_pct              0.79         0.12   33
+  xu_warp_inst                        0.77         0.57   33
+  sm_active_pct                       0.72         0.01   33
+  ginst_per_s_energy                  0.66        -0.47   33
+  smem_bank_conflicts                 0.66         0.25   33
+  l2_x_min                           -0.64         0.30   33
+  dram_x_min                          0.62         0.61   33
+  dram_bytes                          0.55         0.70   33
+  l2_bytes                            0.50         0.78   33
+  issue_active_pct                    0.49        -0.50   33
+  l1_bytes                            0.45         0.82   33
+  l2_gbps_energy                      0.19        -0.68   33
+  warp_exec_eff_pct                  -0.14        -0.08   33
+
+##### SM clock 2100 MHz: 33 uncapped rows
+energy fit over 33 rows: R^2 = 0.996, worst error 264%
+  P_static (W)                 80.818
+  DRAM (pJ/B)                 -40.234
+  L2 (pJ/B)                   174.470
+  instr (pJ/thread inst)        7.879
+
+  counter                       rho(power)  rho(energy)   n
+  dram_gbps_energy                    0.85         0.19   33
+  thread_inst                         0.80         0.53   33
+  sms_with_work                       0.79        -0.03   33
+  flops                               0.78         0.57   33
+  achieved_occupancy_pct              0.76         0.11   33
+  xu_warp_inst                        0.74         0.61   33
+  sm_active_pct                       0.68         0.02   33
+  ginst_per_s_energy                  0.66        -0.49   33
+  l2_x_min                           -0.63         0.30   33
+  smem_bank_conflicts                 0.62         0.25   33
+  dram_x_min                          0.55         0.53   33
+  dram_bytes                          0.47         0.63   33
+  issue_active_pct                    0.45        -0.52   33
+  l2_bytes                            0.44         0.80   33
+  l1_bytes                            0.38         0.84   33
+  warp_exec_eff_pct                  -0.13        -0.10   33
+  l2_gbps_energy                      0.12        -0.72   33
+
+##### SM clock 900 MHz: 33 uncapped rows
+energy fit over 33 rows: R^2 = 0.998, worst error 333%
+  P_static (W)                 67.425
+  DRAM (pJ/B)                -118.418
+  L2 (pJ/B)                   242.069
+  instr (pJ/thread inst)        5.619
+
+  counter                       rho(power)  rho(energy)   n
+  dram_gbps_energy                    0.92         0.20   33
+  sms_with_work                       0.84        -0.04   33
+  thread_inst                         0.83         0.49   33
+  achieved_occupancy_pct              0.83         0.18   33
+  xu_warp_inst                        0.81         0.56   33
+  flops                               0.81         0.53   33
+  sm_active_pct                       0.76         0.00   33
+  ginst_per_s_energy                  0.69        -0.31   33
+  smem_bank_conflicts                 0.68         0.26   33
+  dram_x_min                          0.63         0.60   33
+  dram_bytes                          0.61         0.73   33
+  l2_bytes                            0.61         0.77   33
+  l2_x_min                           -0.58         0.29   33
+  l2_gbps_energy                      0.57        -0.38   33
+  l1_bytes                            0.56         0.81   33
+  issue_active_pct                    0.55        -0.39   33
+  warp_exec_eff_pct                  -0.19        -0.09   33
