@@ -69,13 +69,6 @@ GPU meanwhile (their energy would be counted as ours; such windows are flagged
 | `softmax_l2`, `layernorm_l2` | The same row lengths with 16 MB tensors, which stay in L2 |
 | `softmax_clocks`, `layernorm_clocks` | One DRAM and one L2 shape at SM clocks default, 2100, 1800, 1500, 1200, 900 MHz |
 
-To compare two variants round by round (temperature-corrected ratio, 95% confidence
-interval, sign test):
-
-```bash
-uv run python -m scripts.compare results/NVIDIA_L40S/softmax_clocks.csv S8_fp16_io torch_fp16
-```
-
 ## Checks (run these first on a new machine)
 
 | Command | What it checks | Expect |
@@ -208,7 +201,7 @@ keb/energy.py        NVML readings: energy counter, power, clocks, temperature, 
 keb/gpu_settings.py  lock SM clock / set power limit via sudo nvidia-smi, reset on exit
 keb/results.py       CSV writer
 keb/cli.py           the command line behind scripts/run.py
-scripts/             run_all, run, report, compare, check_*, build_kernels, profile, profile_report
+scripts/             run_all, run, report, check_*, build_kernels, profile, profile_report
 profiles/<gpu>/      raw ncu reports from scripts/profile.py (not in git)
 results/<gpu>/       one CSV per experiment + the generated README.md
 ```

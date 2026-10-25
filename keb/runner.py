@@ -7,7 +7,7 @@ for each shape:
   3. heat soak the gpu until its temperature levels off.
   4. measure in rounds: each round measures every variant once, in a new random order.
      two variants in the same round ran minutes apart at about the same temperature,
-     so comparing them round by round (scripts/compare.py) cancels slow drift.
+     so slow drift hits every variant about equally.
 """
 
 import random
