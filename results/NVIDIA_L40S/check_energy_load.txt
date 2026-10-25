@@ -1,0 +1,4 @@
+GPU: NVIDIA L40S
+Energy counter updates about every 100 ms
+Average power from energy counter: 289.34 W
+Average of power readings:         285.13 W
