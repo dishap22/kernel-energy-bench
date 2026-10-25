@@ -2,8 +2,7 @@
 
 import ctypes
 
-import torch.nn.functional as F
-
+from baseline.reference_impl import torch_reference
 from keb.workload import Workload
 
 # the kernels' epsilon (pytorch's default is 1e-5)
@@ -19,7 +18,7 @@ class LayerNormWorkload(Workload):
     pass_metric = "max_abs_err"
 
     def torch_op(self, x):
-        return F.layer_norm(x, x.shape[-1:], eps=EPS)
+        return torch_reference.layer_norm(x, EPS)
 
     def errors(self, got, ref, dtype):
         diff = (got - ref).abs()
