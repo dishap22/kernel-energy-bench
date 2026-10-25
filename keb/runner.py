@@ -41,7 +41,7 @@ def calls_for(fn, meter, seconds, calls=1):
 def heat_soak(fn, meter, max_s, settle_s=30.0, settle_c=1.0):
     """keep the gpu busy until its temperature stops moving, or for at most max_s.
 
-    a hotter gpu leaks more current, so the same work costs more energy (~0.4-0.6% per degree).
+    a hotter gpu leaks more current, so the same work costs more energy (~0.4% per degree on the L40S, from scripts/check_temperature).
     "stopped moving" means it changed by at most settle_c, up or down, over the last settle_s.
     """
     if max_s <= 0:
