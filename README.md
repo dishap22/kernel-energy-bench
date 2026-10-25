@@ -83,6 +83,7 @@ uv run python -m scripts.compare results/NVIDIA_L40S/softmax_clocks.csv S8_fp16_
 | `uv run python -m scripts.check_energy` | Energy counter update rate; counter vs. power readings (GPU idle) | Updates every ~100 ms |
 | `uv run python -m scripts.check_linearity` | After a heat soak, energy at n vs 2n calls (alternating, 4 rounds), long and short kernel | Ratio close to 2.0, offset near 0 J |
 | `uv run python -m scripts.check_sampler_overhead` | Background sampler on vs. off | Differences well under 1%, either sign |
+| `uv run python -m scripts.check_temperature` | SM clock locked at 1500 MHz, GPU cooled idle, then one DRAM-bound softmax run in 2 s windows while it heats up: power, time and energy per call vs. temperature (needs `sudo nvidia-smi`; `--sm-clock 0` to skip the lock) | Power rises with temperature, time per call stays flat |
 | `uv run python -m scripts.check_kernels` | Every CUDA kernel of every workload against an FP64 reference, on awkward shapes and block sizes | `All variants correct.` |
 
 ## Running single experiments

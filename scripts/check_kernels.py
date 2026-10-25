@@ -14,8 +14,7 @@ import torch
 from keb.kernel_lib import KernelLib
 from keb.workloads import WORKLOADS
 
-# N=1001 is odd, so the vectorised variants (float4, half2) must refuse it, and the rest
-# get tested on a row length that isn't a power of two
+# N=1001 is odd, so the vectorised variants (float4, half2) must refuse it, and the rest get tested on a row length that isn't a power of two
 SHAPES = [(64, 256), (64, 1001), (32, 4096), (8, 32768)]
 BLOCKS = [32, 256, 1024]
 
