@@ -1,5 +1,12 @@
-code: 93b4d34
-GPU: NVIDIA L40S
+GPU: NVIDIA L40S   code: e090d5d-dirty
 Energy counter updates about every 100 ms
-Average power from energy counter: 52.26 W
-Average of power readings:         63.85 W
+
+idle:
+  Average power from energy counter: 49.35 W
+  Average of power readings:         60.38 W
+  difference -18.3%
+
+under load (torch.softmax 16384 x 4096 fp32, back to back):
+  Average power from energy counter: 287.01 W
+  Average of power readings:         283.90 W
+  difference +1.1%
