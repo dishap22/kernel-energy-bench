@@ -73,7 +73,7 @@ GPU meanwhile (their energy would be counted as ours; such windows are flagged
 
 | Command | What it checks | Expect |
 |---|---|---|
-| `uv run python -m scripts.check_energy` | Energy counter update rate; counter vs. power readings (GPU idle) | Updates every ~100 ms |
+| `uv run python -m scripts.check_energy` | Energy counter update rate; counter vs. power readings, with the GPU idle and under a DRAM-bound softmax | Updates every ~100 ms; under load the two agree within a few % |
 | `uv run python -m scripts.check_linearity` | After a heat soak, energy at n vs 2n calls (alternating, 4 rounds), long and short kernel | Ratio close to 2.0, offset near 0 J |
 | `uv run python -m scripts.check_sampler_overhead` | Background sampler on vs. off | Differences well under 1%, either sign |
 | `uv run python -m scripts.check_temperature` | SM clock locked at 1500 MHz, GPU cooled idle, then one DRAM-bound softmax run in 2 s windows while it heats up: power, time and energy per call vs. temperature (needs `sudo nvidia-smi`; `--sm-clock 0` to skip the lock) | Power rises with temperature, time per call stays flat |
