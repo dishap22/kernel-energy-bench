@@ -1,0 +1,86 @@
+# Softmax profiling run on the L40S
+
+> **Update (24 Oct):** the team repo now has `scripts/profile.py` and `scripts/profile_report.py`, which cover everything `profile_l40s.sh` does and more, keyed to the energy CSVs. Use those instead. `predict_clock.py` still applies, and it reads their `results/NVIDIA_L40S/profile_softmax_main.csv` directly.
+
+The goal is to turn the L40S energy results into explanations for Eval 1. The energy runs show *what* happened. This run adds Nsight Compute counters for *why*: bytes actually moved, L2 traffic, instructions, occupancy, stall reasons, and which kernel PyTorch launches.
+
+Nothing in kernel-energy-bench changes. The scripts only import its built kernels (`build/libkeb_softmax.so`).
+
+## Files
+
+| File | What it does |
+|---|---|
+| `ncu_one.py` | Launches one variant at one shape. It warms up 20 calls, then profiles exactly one call (cudaProfilerStart/Stop), using the same `randn` seed-0 input as the energy runs |
+| `profile_l40s.sh` | Runs `ncu --set full` over every case below and exports one CSV per case. Re-running skips finished cases |
+| `summarize_ncu.py` | Merges the CSVs into `reports/summary.csv` and prints one table per shape |
+
+## Running it (one slot, ~45 min)
+
+```bash
+# on the server, with nothing else on the GPU and no energy run going
+mkdir -p ~/prof && cp ncu_one.py profile_l40s.sh summarize_ncu.py ~/prof/
+cd ~/kernel-energy-bench && git pull && uv run python -m scripts.build_kernels   # library must match the code
+tmux new -s prof
+cd ~/prof && QUICK=1 ./profile_l40s.sh      # ~2 min smoke test; check reports/summary.txt looks sane
+rm -rf reports && ./profile_l40s.sh         # full run: phase A, then phase B
+```
+
+- `KEB_REPO` defaults to `~/kernel-energy-bench`, and `PY` defaults to its `.venv/bin/python`. Set them if your paths differ.
+- Phase B locks the SM clock using the same passwordless `sudo nvidia-smi` rule as the clock sweep, and resets it on exit or Ctrl+C. After a `kill -9`, reset by hand with `sudo nvidia-smi -rgc`. `PHASES=A` skips phase B.
+- If a column comes out `-`, the metric name differs on your ncu version. Check it with `ncu --query-metrics | grep -i <name>`. The `.ncu-rep` files hold everything, so you can also open them in the Nsight Compute GUI.
+- The summary's `sm_mhz` column shows the clock each launch actually ran at. Check that the phase B rows equal the requested lock.
+
+## What gets profiled
+
+**Phase A, default clocks:** all 11 variants (torch, torch_fp16, S0 to S8) × the 8 shapes of the DRAM and L2 runs. That is 84 launches, with S6 skipped at N ≥ 16384.
+
+**Phase B, SM clock locked at 2100 and 900 MHz:** torch, torch_fp16, S2, S3, S7 and S8 at 16384×4096 and 128×32768. These are the cases behind claims D3 to D6.
+
+## What each result answers
+
+| Open question (guide claim) | Look at | Reading |
+|---|---|---|
+| **P1.** Why is S8 cheaper than torch_fp16 at 128×32768, even at equal clocks? (C, D5) | phase A and B at 128×32768: `l2_x`, `inst_M`, `grid`, `occ_%` | If `l2_x` is higher for torch, it makes more passes. If `inst_M` is higher, it does more arithmetic. If torch's grid uses more SMs, the cause is parallelism. Check 256×16384 as the contrast, since that shape has no swap |
+| **D3.** Why does torch_fp16 need the clock when S8 doesn't? | phase B at 16384×4096: `sm_%`, `dram_%`, `inst_M` | If torch_fp16's `sm_%` climbs and `dram_%` falls at 900 MHz, it has become SM-bound, which would explain the slowdown |
+| **P1b / D4.** Why is S2 4% cheaper than S3 at the same speed? | phase B at 16384×4096: `inst_M`, `stalls`, `sm_%` | More instructions or shuffle work in S3 means more dynamic power for the same time |
+| **P2.** Which kernel does PyTorch actually run? | "PyTorch kernels" list at the end of `summary.txt` | Kernel name, grid and block for every shape. You need this to describe the baseline honestly |
+| **P3 / A6.** Do the block kernels lose 20 to 30% bandwidth on long DRAM rows because they read twice? | phase A at 4096×16384 and 2048×32768: `dram_x` for S2/S3/S4 vs torch | About 1.5× or more for S2 to S4 against about 1.0× for torch confirms the double read. The RTX PRO 5000 showed 1.43× at N=32768 |
+| **P4 / B5.** Where is S3's second read served from? | phase A at 65536×1024 and 1024×4096: `dram_x`, `l2_x`, `l2_hit` for S3 vs S6 | S3 should show `dram_x` ≈ 1 but `l2_x` ≈ 2 (second pass hits L2). S6 should show both ≈ 1 |
+| **Eval 1 slide 4 (profiler column)** | `dram_%` vs `sm_%` for each variant at one DRAM shape and one L2 shape, plus `stalls` | This is the roofline position. Optimised kernels should sit near the DRAM roof (about 90%) in the DRAM regime. S0/S1 should be stall-bound (long_scoreboard, uncoalesced). L2 shapes should be closer to the SM roof |
+
+## Caveats
+
+- Each profiled launch is replayed about 40 times under ncu. **Time and energy from this run are meaningless.** Use `time_us` only to compare variants within the same phase.
+- `--clock-control none` profiles at the real clock, matching the energy runs. A single launch never hits the power cap, though, so phase A clocks may be higher than in the capped energy windows.
+- `--cache-control none` keeps L2 shapes in L2 between replay passes, as in the energy windows. For 256 MB shapes it makes no difference.
+- I couldn't run this here, because this machine has no GPU or ncu. I syntax-checked the scripts and tested the summarizer on a mock ncu CSV. Use `QUICK=1` first.
+
+## Stretch goal: predict the energy-optimal clock from one profile
+
+`predict_clock.py` tests one idea. A single ncu profile at the default clock says how much of a kernel's time scales with the SM clock and how much doesn't. If that's right, it predicts the clock where energy is lowest, with no clock sweep needed.
+
+**The model:**
+- From one phase A profile, `d = dram_%` is the part that ignores the SM clock, and `c = max(sm_%, l2_%)` is the part that scales with it (L2 runs on the core clock).
+- Predicted time at clock f is `max(d, c·f0/f)` (roofline: the two overlap) or `d + c·f0/f` (serial: they don't).
+- The knee `f* = f0·c/d` is the clock below which slowing down starts to cost time.
+- Power vs clock comes from one calibration kernel (torch at 16384×4096 by default). Energy is power × time, and the predicted optimum is the cheapest of the five locked clocks.
+- The calibration kernel is left out of the score.
+
+**The test:** the L40S clock sweep (`results/NVIDIA_L40S/softmax_clocks.csv`) already measured every variant at 16384×4096 and 128×32768 at 2100, 1800, 1500, 1200 and 900 MHz. That gives about 20 (shape, variant) cases to score. For each case the script reports:
+- whether the predicted optimum matches the measured one
+- the energy you'd lose by trusting the prediction (regret)
+- how well it predicts the whole time-vs-clock curve
+
+```bash
+python3 predict_clock.py reports/summary.csv ~/kernel-energy-bench/results/NVIDIA_L40S/softmax_clocks.csv
+```
+
+**What the sweep already shows (measured optimum among the locked clocks):**
+- 16384×4096: S2 to S8 and torch are lowest at 900 MHz (time flat), torch_fp16 at 2100, S0/S1 at 2100.
+- 128×32768: every variant is lowest at 2100.
+
+So the model has to tell these groups apart from counters alone. That is the claim: *energy-optimal DVFS for a kernel can be read off one profile*.
+
+**A free extra check:** phase B profiles the same kernels at 2100 and 900 MHz. If the model is right, `sm_%` there should scale as `c·f0/f`, up to the knee.
+
+The script was tested only on made-up profile numbers against the real sweep, to check the plumbing. It has no real result yet.
