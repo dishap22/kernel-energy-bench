@@ -1,0 +1,1368 @@
+name, driver_version, power.limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA L40S, 610.57.04, 350.00 W, 2520 MHz, 9001 MHz
+### default clocks
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 78.4 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      158.4     50.774    320.6   2516    1.000    1.000
+  ln1            gctx     96      176.1     54.735    310.9   2519    1.112    1.078
+  ln1            gctx     64      191.7     61.429    320.5   2448    1.210    1.210
+  ln1            gctx     48      167.1     50.969    305.1   2512    1.055    1.004
+  ln1            gctx     32      196.4     61.249    311.9   2504    1.240    1.206
+  ln1            pad      96      163.0     50.690    311.0   2515    1.029    0.998
+  ln1            pad      64      163.4     52.648    322.1   2520    1.032    1.037
+  ln1            pad      48      170.6     52.785    309.3   2519    1.077    1.040
+  ln1            pad      32      171.2     52.820    308.5   2520    1.081    1.040
+  qkv_gemm       native  142     5613.0   1942.311    346.0   1172    1.000    1.000
+  qkv_gemm       gctx     96     5708.5   1948.205    341.3   1592    1.017    1.003
+  qkv_gemm       gctx     64     6698.0   2304.306    344.0   2224    1.193    1.186
+  qkv_gemm       gctx     48     8349.0   2855.856    342.1   2413    1.487    1.470
+  qkv_gemm       gctx     32    10484.0   3298.918    314.7   2520    1.868    1.698
+  split_heads    native  142      606.2    182.085    300.4   2514    1.000    1.000
+  split_heads    gctx     96      551.8    168.725    305.7   2520    0.910    0.927
+  split_heads    gctx     64      513.8    154.792    301.3   2519    0.848    0.850
+  split_heads    gctx     48      514.1    155.662    302.8   2518    0.848    0.855
+  split_heads    gctx     32      509.0    154.389    303.3   2501    0.840    0.848
+  split_heads    pad      96      539.4    151.129    280.2   2517    0.890    0.830
+  split_heads    pad      64      530.1    150.769    284.4   2520    0.875    0.828
+  split_heads    pad      48      627.0    175.383    279.7   2507    1.034    0.963
+  split_heads    pad      32      535.3    154.388    288.4   2520    0.883    0.848
+  attention_A9   native  142     1231.1    432.812    351.6   1420    1.000    1.000
+  attention_A9   gctx     96     1231.0    433.574    352.2   2029    1.000    1.002
+  attention_A9   gctx     64     1528.3    527.202    345.0   2371    1.241    1.218
+  attention_A9   gctx     48     1908.0    640.254    335.6   2483    1.550    1.479
+  attention_A9   gctx     32     2810.0    758.568    270.0   2514    2.283    1.753
+  merge_heads    native  142      160.3     47.984    299.4   2520    1.000    1.000
+  merge_heads    gctx     96      160.7     48.886    304.2   2512    1.003    1.019
+  merge_heads    gctx     64      161.9     48.008    296.5   2520    1.010    1.001
+  merge_heads    gctx     48      162.8     48.142    295.8   2517    1.016    1.003
+  merge_heads    gctx     32      187.5     56.975    303.9   2513    1.170    1.187
+  merge_heads    pad      96      178.6     53.088    297.3   2502    1.114    1.106
+  merge_heads    pad      64      161.7     47.181    291.7   2520    1.009    0.983
+  merge_heads    pad      48      191.1     54.078    283.0   2520    1.192    1.127
+  merge_heads    pad      32      176.3     50.787    288.0   2519    1.100    1.058
+  o_gemm         native  142     1800.6    611.982    339.9   1695    1.000    1.000
+  o_gemm         gctx     96     1658.3    578.699    349.0   1992    0.921    0.946
+  o_gemm         gctx     64     2154.6    741.180    344.0   2323    1.197    1.211
+  o_gemm         gctx     48     2610.6    887.493    340.0   2493    1.450    1.450
+  o_gemm         gctx     32     3436.1    982.414    285.9   2520    1.908    1.605
+  add_ln2        native  142      395.1    112.895    285.7   2516    1.000    1.000
+  add_ln2        gctx     96      364.6    108.894    298.7   2516    0.923    0.965
+  add_ln2        gctx     64      358.7    102.102    284.6   2518    0.908    0.904
+  add_ln2        gctx     48      415.0    125.685    302.8   2511    1.050    1.113
+  add_ln2        gctx     32      355.3     99.855    281.0   2519    0.899    0.884
+  add_ln2        pad      96      362.6    102.625    283.0   2519    0.918    0.909
+  add_ln2        pad      64      417.2    122.968    294.8   2515    1.056    1.089
+  add_ln2        pad      48      362.4    105.490    291.1   2519    0.917    0.934
+  add_ln2        pad      32      474.0    145.332    306.6   2483    1.200    1.287
+  up_gemm        native  142     4963.2   1738.226    350.2   1145    1.000    1.000
+  up_gemm        gctx     96     5039.9   1765.402    350.3   1642    1.015    1.016
+  up_gemm        gctx     64     5467.8   1859.958    340.2   2182    1.102    1.070
+  up_gemm        gctx     48     6684.4   2323.063    347.5   2375    1.347    1.336
+  up_gemm        gctx     32     9398.2   3015.869    320.9   2518    1.894    1.735
+  gelu           native  142      569.7    182.709    320.7   2487    1.000    1.000
+  gelu           gctx     96      479.2    152.511    318.3   2520    0.841    0.835
+  gelu           gctx     64      497.6    156.449    314.4   2520    0.874    0.856
+  gelu           gctx     48      491.7    157.621    320.5   2519    0.863    0.863
+  gelu           gctx     32      556.0    176.690    317.8   2501    0.976    0.967
+  gelu           pad      96      485.8    151.013    310.9   2520    0.853    0.827
+  gelu           pad      64      473.4    148.328    313.3   2520    0.831    0.812
+  gelu           pad      48      484.4    148.365    306.3   2517    0.850    0.812
+  gelu           pad      32      471.8    144.396    306.0   2514    0.828    0.790
+  down_gemm      native  142     5088.6   1748.742    343.7   1281    1.000    1.000
+  down_gemm      gctx     96     4759.2   1648.790    346.4   1723    0.935    0.943
+  down_gemm      gctx     64     5231.8   1790.467    342.2   2209    1.028    1.024
+  down_gemm      gctx     48     6452.1   2245.611    348.0   2394    1.268    1.284
+  down_gemm      gctx     32     9104.1   2801.196    307.7   2515    1.789    1.602
+  add_out        native  142      335.4    100.059    298.3   2496    1.000    1.000
+  add_out        gctx     96      297.5     82.847    278.5   2508    0.887    0.828
+  add_out        gctx     64      253.8     67.817    267.2   2519    0.757    0.678
+  add_out        gctx     48      253.2     67.234    265.6   2520    0.755    0.672
+  add_out        gctx     32      252.1     69.288    274.8   2520    0.752    0.692
+  add_out        pad      96      255.5     69.186    270.8   2520    0.762    0.691
+  add_out        pad      64      253.9     68.497    269.8   2518    0.757    0.685
+  add_out        pad      48      255.1     68.128    267.0   2520    0.761    0.681
+  add_out        pad      32      311.6     88.595    284.3   2483    0.929    0.885
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              19889.0   6987.843    351.3   1194    1.000    1.000
+  uniform_96          20177.4   6958.391    344.9   1659    1.014    0.996
+  uniform_64          22198.1   7791.189    351.0   2186    1.116    1.115
+  uniform_48          26835.4   9380.271    349.5   2372    1.349    1.342
+  uniform_32          36986.9  11663.567    315.3   2515    1.860    1.669
+  best_tol1.02        20041.7   6878.151    343.2   1370    1.008    0.984
+      plan: ln1=native qkv_gemm=native split_heads=pad64 attention_A9=native merge_heads=pad64 o_gemm=gctx96 add_ln2=gctx32 up_gemm=native gelu=pad32 down_gemm=gctx96 add_out=gctx48
+  best_tol1.10        20091.9   6968.144    346.8   1384    1.010    0.997
+      plan: ln1=pad96 qkv_gemm=native split_heads=pad64 attention_A9=native merge_heads=pad64 o_gemm=gctx96 add_ln2=gctx32 up_gemm=native gelu=pad32 down_gemm=gctx96 add_out=gctx48
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142        7.9      0.934    118.9   2520    1.000    1.000
+  ln1            gctx     96        7.9      0.970    123.5   2520    0.999    1.038
+  ln1            gctx     64        7.9      0.958    121.9   2520    1.000    1.026
+  ln1            gctx     48        7.8      0.904    115.5   2520    0.996    0.968
+  ln1            gctx     32        7.9      0.971    123.6   2520    0.999    1.039
+  ln1            pad      96        7.8      0.931    119.9   2520    0.988    0.997
+  ln1            pad      64        7.8      0.901    116.0   2520    0.988    0.965
+  ln1            pad      48        7.8      0.959    123.4   2520    0.989    1.027
+  ln1            pad      32        7.8      0.944    121.4   2520    0.989    1.010
+  qkv_gemm       native  142      123.3     38.569    312.9   2520    1.000    1.000
+  qkv_gemm       gctx     96      123.2     39.025    316.7   2520    1.000    1.012
+  qkv_gemm       gctx     64      133.1     40.687    305.7   2520    1.080    1.055
+  qkv_gemm       gctx     48      133.4     40.943    306.9   2520    1.082    1.062
+  qkv_gemm       gctx     32      144.0     42.950    298.3   2520    1.168    1.114
+  kv_append      native  142        2.1      0.304    146.0   2520    1.000    1.000
+  kv_append      gctx     96        2.1      0.301    143.0   2520    1.010    0.989
+  kv_append      gctx     64        2.3      0.329    144.8   2520    1.093    1.084
+  kv_append      gctx     48        2.2      0.323    148.6   2520    1.046    1.064
+  kv_append      gctx     32        2.4      0.343    143.1   2520    1.151    1.128
+  kv_append      pad      96        2.7      0.380    143.3   2520    1.274    1.251
+  kv_append      pad      64        2.7      0.376    141.6   2520    1.274    1.236
+  kv_append      pad      48        2.7      0.374    140.9   2520    1.275    1.230
+  kv_append      pad      32        2.7      0.372    140.1   2520    1.274    1.223
+  attention_D4   native  142     1274.3    349.420    274.2   2520    1.000    1.000
+  attention_D4   gctx     96     1274.7    343.921    269.8   2520    1.000    0.984
+  attention_D4   gctx     64     1274.4    340.712    267.3   2520    1.000    0.975
+  attention_D4   gctx     48     1341.9    355.326    264.8   2520    1.053    1.017
+  attention_D4   gctx     32     1275.4    345.335    270.8   2520    1.001    0.988
+  attention_D4   pad      96     1278.4    342.536    267.9   2520    1.003    0.980
+  attention_D4   pad      64     1277.6    347.853    272.3   2520    1.003    0.996
+  attention_D4   pad      48     1284.2    350.020    272.6   2520    1.008    1.002
+  attention_D4   pad      32     1309.9    353.806    270.1   2520    1.028    1.013
+  o_gemm         native  142       43.3     12.038    278.2   2520    1.000    1.000
+  o_gemm         gctx     96       43.2     11.884    274.8   2520    0.999    0.987
+  o_gemm         gctx     64       43.3     11.927    275.6   2520    1.000    0.991
+  o_gemm         gctx     48       43.4     12.102    278.7   2520    1.004    1.005
+  o_gemm         gctx     32       43.3     11.845    273.9   2520    1.000    0.984
+  add_ln2        native  142       13.4      1.579    118.2   2520    1.000    1.000
+  add_ln2        gctx     96       13.2      1.595    120.8   2520    0.989    1.010
+  add_ln2        gctx     64       13.4      1.630    122.0   2520    1.000    1.033
+  add_ln2        gctx     48       13.2      1.545    117.1   2520    0.987    0.978
+  add_ln2        gctx     32       13.4      1.670    125.1   2520    1.000    1.058
+  add_ln2        pad      96       13.9      1.669    120.1   2520    1.040    1.057
+  add_ln2        pad      64       13.9      1.679    120.8   2520    1.041    1.063
+  add_ln2        pad      48       13.9      1.594    114.6   2520    1.041    1.009
+  add_ln2        pad      32       13.9      1.693    121.7   2520    1.041    1.072
+  up_gemm        native  142      109.7     34.938    318.4   2520    1.000    1.000
+  up_gemm        gctx     96      109.7     34.919    318.3   2520    1.000    0.999
+  up_gemm        gctx     64      121.4     36.257    298.7   2520    1.106    1.038
+  up_gemm        gctx     48      112.3     35.003    311.7   2520    1.023    1.002
+  up_gemm        gctx     32      124.1     37.244    300.0   2520    1.131    1.066
+  gelu           native  142       15.1      1.835    121.6   2520    1.000    1.000
+  gelu           gctx     96       15.1      1.804    119.5   2520    1.001    0.983
+  gelu           gctx     64       15.1      1.826    121.0   2520    1.000    0.995
+  gelu           gctx     48       15.1      1.812    120.1   2520    0.999    0.987
+  gelu           gctx     32       15.1      1.847    122.4   2520    1.000    1.006
+  gelu           pad      96       21.8      2.634    120.8   2520    1.445    1.435
+  gelu           pad      64       21.8      2.605    119.5   2520    1.445    1.420
+  gelu           pad      48       21.8      2.652    121.6   2520    1.445    1.445
+  gelu           pad      32       21.8      2.628    120.6   2520    1.445    1.433
+  down_gemm      native  142      113.5     35.282    310.9   2520    1.000    1.000
+  down_gemm      gctx     96      112.5     34.457    306.4   2520    0.991    0.977
+  down_gemm      gctx     64      112.1     34.341    306.3   2520    0.988    0.973
+  down_gemm      gctx     48      112.6     33.785    300.1   2520    0.992    0.958
+  down_gemm      gctx     32      114.0     33.735    295.9   2520    1.005    0.956
+  add_out        native  142        4.7      0.564    121.1   2520    1.000    1.000
+  add_out        gctx     96        4.7      0.555    118.7   2520    1.004    0.984
+  add_out        gctx     64        4.7      0.577    124.0   2520    1.000    1.024
+  add_out        gctx     48        4.7      0.559    120.0   2520    1.001    0.991
+  add_out        gctx     32        4.7      0.564    121.2   2520    0.999    1.000
+  add_out        pad      96        5.1      0.623    122.1   2520    1.096    1.105
+  add_out        pad      64        5.1      0.628    123.0   2520    1.097    1.114
+  add_out        pad      48        5.1      0.637    124.7   2520    1.097    1.129
+  add_out        pad      32        5.1      0.617    120.8   2520    1.096    1.093
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1731.3    487.519    281.6   2520    1.000    1.000
+  uniform_96           1730.6    488.879    282.5   2520    1.000    1.003
+  uniform_64           1750.5    488.271    278.9   2520    1.011    1.002
+  uniform_48           1811.7    490.485    270.7   2520    1.046    1.006
+  uniform_32           1767.7    489.690    277.0   2520    1.021    1.004
+  best_tol1.02         1762.0    488.021    277.0   2520    1.018    1.001
+      plan: ln1=pad64 qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=gctx32 add_ln2=gctx48 up_gemm=gctx96 gelu=gctx96 down_gemm=gctx32 add_out=gctx96
+  best_tol1.10         1762.7    488.579    277.2   2520    1.018    1.002
+      plan: ln1=pad64 qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=gctx32 add_ln2=gctx48 up_gemm=gctx96 gelu=gctx96 down_gemm=gctx32 add_out=gctx96
+
+Done -> results_block_kernels.csv, results_block.csv
+### SM clock locked at 2100 MHz
+GPU clocks set to "(gpuClkMin 2100, gpuClkMax 2100)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 2100 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 79.8 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      158.5     40.384    254.9   2090    1.000    1.000
+  ln1            gctx     96      161.6     41.255    255.2   2100    1.020    1.022
+  ln1            gctx     64      164.4     41.148    250.2   2100    1.038    1.019
+  ln1            gctx     48      168.8     42.388    251.2   2100    1.065    1.050
+  ln1            gctx     32      172.9     42.655    246.6   2100    1.091    1.056
+  ln1            pad      96      163.8     41.471    253.2   2100    1.034    1.027
+  ln1            pad      64      164.6     42.041    255.4   2100    1.039    1.041
+  ln1            pad      48      172.6     43.236    250.5   2100    1.089    1.071
+  ln1            pad      32      172.4     42.889    248.7   2100    1.088    1.062
+  qkv_gemm       native  142     5623.4   1942.622    345.5   1141    1.000    1.000
+  qkv_gemm       gctx     96     5675.9   1938.183    341.5   1581    1.009    0.998
+  qkv_gemm       gctx     64     6288.5   2041.391    324.6   2100    1.118    1.051
+  qkv_gemm       gctx     48     8373.8   2253.203    269.1   2100    1.489    1.160
+  qkv_gemm       gctx     32    12554.3   2658.378    211.8   2100    2.233    1.368
+  split_heads    native  142      518.9    129.038    248.7   2100    1.000    1.000
+  split_heads    gctx     96      517.4    125.525    242.6   2100    0.997    0.973
+  split_heads    gctx     64      513.8    125.597    244.4   2100    0.990    0.973
+  split_heads    gctx     48      514.0    121.366    236.1   2100    0.991    0.941
+  split_heads    gctx     32      504.6    122.419    242.6   2100    0.972    0.949
+  split_heads    pad      96      542.4    126.990    234.1   2100    1.045    0.984
+  split_heads    pad      64      533.3    124.819    234.0   2100    1.028    0.967
+  split_heads    pad      48      541.6    124.728    230.3   2100    1.044    0.967
+  split_heads    pad      32      536.1    122.223    228.0   2100    1.033    0.947
+  attention_A9   native  142     1216.1    427.758    351.8   1415    1.000    1.000
+  attention_A9   gctx     96     1247.4    426.649    342.0   1971    1.026    0.997
+  attention_A9   gctx     64     1709.9    468.274    273.9   2100    1.406    1.095
+  attention_A9   gctx     48     2250.5    537.905    239.0   2100    1.851    1.257
+  attention_A9   gctx     32     3351.3    649.470    193.8   2100    2.756    1.518
+  merge_heads    native  142      160.7     39.670    246.9   2100    1.000    1.000
+  merge_heads    gctx     96      161.2     39.248    243.5   2100    1.003    0.989
+  merge_heads    gctx     64      162.5     40.137    247.0   2100    1.011    1.012
+  merge_heads    gctx     48      163.1     40.018    245.4   2100    1.015    1.009
+  merge_heads    gctx     32      165.3     40.037    242.1   2100    1.029    1.009
+  merge_heads    pad      96      155.6     36.927    237.3   2100    0.968    0.931
+  merge_heads    pad      64      162.9     38.779    238.0   2100    1.014    0.978
+  merge_heads    pad      48      165.7     38.571    232.7   2100    1.031    0.972
+  merge_heads    pad      32      169.3     39.747    234.7   2100    1.054    1.002
+  o_gemm         native  142     1554.5    536.868    345.4   1446    1.000    1.000
+  o_gemm         gctx     96     1579.8    546.553    346.0   1892    1.016    1.018
+  o_gemm         gctx     64     2064.1    607.739    294.4   2100    1.328    1.132
+  o_gemm         gctx     48     2832.6    686.713    242.4   2100    1.822    1.279
+  o_gemm         gctx     32     4120.9    805.280    195.4   2100    2.651    1.500
+  add_ln2        native  142      398.9     95.849    240.3   2100    1.000    1.000
+  add_ln2        gctx     96      367.6     86.987    236.6   2098    0.921    0.908
+  add_ln2        gctx     64      360.4     84.426    234.2   2100    0.904    0.881
+  add_ln2        gctx     48      362.5     83.796    231.2   2100    0.909    0.874
+  add_ln2        gctx     32      356.2     83.004    233.0   2100    0.893    0.866
+  add_ln2        pad      96      365.6     86.965    237.9   2100    0.917    0.907
+  add_ln2        pad      64      362.4     84.468    233.1   2100    0.908    0.881
+  add_ln2        pad      48      365.0     84.774    232.3   2100    0.915    0.884
+  add_ln2        pad      32      358.6     84.533    235.7   2100    0.899    0.882
+  up_gemm        native  142     5023.1   1760.255    350.4   1102    1.000    1.000
+  up_gemm        gctx     96     5086.1   1782.733    350.5   1592    1.013    1.013
+  up_gemm        gctx     64     5636.0   1854.633    329.1   2099    1.122    1.054
+  up_gemm        gctx     48     7524.5   2008.193    266.9   2100    1.498    1.141
+  up_gemm        gctx     32    11250.4   2405.684    213.8   2100    2.240    1.367
+  gelu           native  142      482.9    124.172    257.2   2100    1.000    1.000
+  gelu           gctx     96      482.2    124.102    257.4   2100    0.999    0.999
+  gelu           gctx     64      475.0    120.648    254.0   2100    0.984    0.972
+  gelu           gctx     48      472.7    119.775    253.4   2100    0.979    0.965
+  gelu           gctx     32      468.7    119.906    255.8   2100    0.971    0.966
+  gelu           pad      96      490.9    123.652    251.9   2100    1.017    0.996
+  gelu           pad      64      476.4    120.992    254.0   2100    0.987    0.974
+  gelu           pad      48      492.9    124.475    252.5   2100    1.021    1.002
+  gelu           pad      32      473.4    118.652    250.6   2100    0.980    0.956
+  down_gemm      native  142     4787.6   1690.888    353.2   1175    1.000    1.000
+  down_gemm      gctx     96     4867.4   1654.661    339.9   1650    1.017    0.979
+  down_gemm      gctx     64     5460.3   1729.669    316.8   2100    1.141    1.023
+  down_gemm      gctx     48     7331.4   1987.675    271.1   2100    1.531    1.176
+  down_gemm      gctx     32    10909.4   2328.324    213.4   2100    2.279    1.377
+  add_out        native  142      256.5     57.977    226.1   2100    1.000    1.000
+  add_out        gctx     96      255.8     58.536    228.9   2100    0.997    1.010
+  add_out        gctx     64      254.3     57.774    227.2   2100    0.992    0.996
+  add_out        gctx     48      253.9     55.980    220.5   2100    0.990    0.966
+  add_out        gctx     32      252.6     55.427    219.4   2100    0.985    0.956
+  add_out        pad      96      256.1     57.120    223.0   2100    0.999    0.985
+  add_out        pad      64      254.5     57.264    225.0   2100    0.992    0.988
+  add_out        pad      48      254.9     56.621    222.1   2100    0.994    0.977
+  add_out        pad      32      253.9     55.511    218.7   2100    0.990    0.957
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              19931.0   6912.094    346.8   1169    1.000    1.000
+  uniform_96          20282.9   7076.351    348.9   1638    1.018    1.024
+  uniform_64          22928.4   7369.438    321.4   2100    1.150    1.066
+  uniform_48          30084.9   8075.337    268.4   2100    1.509    1.168
+  uniform_32          43968.0   9422.529    214.3   2100    2.206    1.363
+  best_tol1.02        19921.6   6965.033    349.6   1479    1.000    1.008
+      plan: ln1=native qkv_gemm=gctx96 split_heads=gctx48 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=gctx32 up_gemm=native gelu=pad32 down_gemm=gctx96 add_out=gctx32
+  best_tol1.10        19902.7   6861.477    344.8   1530    0.999    0.993
+      plan: ln1=native qkv_gemm=gctx96 split_heads=gctx48 attention_A9=gctx96 merge_heads=pad96 o_gemm=native add_ln2=gctx32 up_gemm=native gelu=pad32 down_gemm=gctx96 add_out=gctx32
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142        9.2      0.841     91.2   2100    1.000    1.000
+  ln1            gctx     96        9.2      0.844     91.6   2100    1.000    1.003
+  ln1            gctx     64        9.2      0.853     92.5   2100    1.001    1.015
+  ln1            gctx     48        9.2      0.805     87.6   2100    0.997    0.957
+  ln1            gctx     32        9.2      0.854     92.5   2100    1.001    1.015
+  ln1            pad      96        9.2      0.846     92.3   2100    0.994    1.006
+  ln1            pad      64        9.1      0.786     85.9   2100    0.993    0.935
+  ln1            pad      48        9.2      0.840     91.7   2100    0.994    0.999
+  ln1            pad      32        9.1      0.795     86.9   2100    0.992    0.945
+  qkv_gemm       native  142      124.0     30.577    246.7   2100    1.000    1.000
+  qkv_gemm       gctx     96      123.9     31.167    251.5   2100    1.000    1.019
+  qkv_gemm       gctx     64      133.9     32.120    239.8   2100    1.080    1.050
+  qkv_gemm       gctx     48      134.6     32.492    241.4   2100    1.086    1.063
+  qkv_gemm       gctx     32      145.2     34.071    234.7   2100    1.171    1.114
+  kv_append      native  142        2.4      0.258    105.9   2100    1.000    1.000
+  kv_append      gctx     96        2.5      0.257    104.0   2100    1.013    0.995
+  kv_append      gctx     64        2.5      0.267    105.0   2100    1.042    1.034
+  kv_append      gctx     48        2.6      0.275    105.9   2100    1.066    1.067
+  kv_append      gctx     32        2.7      0.281    103.3   2100    1.114    1.087
+  kv_append      pad      96        3.0      0.327    108.0   2100    1.242    1.267
+  kv_append      pad      64        3.0      0.306    102.4   2100    1.227    1.186
+  kv_append      pad      48        3.0      0.307    102.6   2100    1.230    1.191
+  kv_append      pad      32        3.0      0.316    105.4   2100    1.230    1.224
+  attention_D4   native  142     1275.3    278.980    218.8   2100    1.000    1.000
+  attention_D4   gctx     96     1275.7    278.361    218.2   2100    1.000    0.998
+  attention_D4   gctx     64     1275.4    273.016    214.1   2100    1.000    0.979
+  attention_D4   gctx     48     1375.3    288.229    209.6   2100    1.078    1.033
+  attention_D4   gctx     32     1277.8    281.968    220.7   2100    1.002    1.011
+  attention_D4   pad      96     1282.4    278.323    217.0   2100    1.006    0.998
+  attention_D4   pad      64     1279.9    281.618    220.0   2100    1.004    1.009
+  attention_D4   pad      48     1290.8    280.172    217.1   2100    1.012    1.004
+  attention_D4   pad      32     1354.6    289.015    213.4   2100    1.062    1.036
+  o_gemm         native  142       44.1      9.586    217.5   2100    1.000    1.000
+  o_gemm         gctx     96       44.1      9.557    216.9   2100    0.999    0.997
+  o_gemm         gctx     64       44.1      9.587    217.5   2100    1.000    1.000
+  o_gemm         gctx     48       44.2      9.706    219.7   2100    1.002    1.013
+  o_gemm         gctx     32       44.0      9.356    212.4   2100    0.999    0.976
+  add_ln2        native  142       15.6      1.413     90.6   2100    1.000    1.000
+  add_ln2        gctx     96       15.4      1.351     87.9   2100    0.986    0.956
+  add_ln2        gctx     64       15.6      1.428     91.4   2100    1.001    1.010
+  add_ln2        gctx     48       15.4      1.323     86.1   2100    0.985    0.936
+  add_ln2        gctx     32       15.6      1.449     92.8   2100    1.001    1.025
+  add_ln2        pad      96       16.3      1.448     88.8   2100    1.045    1.025
+  add_ln2        pad      64       16.3      1.463     89.8   2100    1.045    1.036
+  add_ln2        pad      48       16.3      1.415     86.8   2100    1.045    1.001
+  add_ln2        pad      32       16.3      1.448     88.8   2100    1.046    1.025
+  up_gemm        native  142      110.2     28.023    254.2   2100    1.000    1.000
+  up_gemm        gctx     96      110.2     27.295    247.7   2100    1.000    0.974
+  up_gemm        gctx     64      128.8     30.252    234.9   2100    1.168    1.080
+  up_gemm        gctx     48      113.3     27.835    245.7   2100    1.028    0.993
+  up_gemm        gctx     32      139.9     31.895    228.0   2100    1.269    1.138
+  gelu           native  142       17.8      1.621     91.0   2100    1.000    1.000
+  gelu           gctx     96       17.8      1.548     86.8   2100    1.002    0.955
+  gelu           gctx     64       17.8      1.628     91.4   2100    1.001    1.005
+  gelu           gctx     48       17.8      1.580     88.7   2100    1.001    0.975
+  gelu           gctx     32       17.8      1.656     93.0   2100    1.001    1.022
+  gelu           pad      96       25.9      2.315     89.4   2100    1.455    1.429
+  gelu           pad      64       25.9      2.357     90.9   2100    1.456    1.454
+  gelu           pad      48       25.9      2.401     92.6   2100    1.456    1.482
+  gelu           pad      32       25.9      2.303     88.9   2100    1.455    1.421
+  down_gemm      native  142      114.6     28.309    247.1   2100    1.000    1.000
+  down_gemm      gctx     96      113.5     27.481    242.2   2100    0.990    0.971
+  down_gemm      gctx     64      113.1     27.420    242.5   2100    0.987    0.969
+  down_gemm      gctx     48      113.7     27.066    238.0   2100    0.992    0.956
+  down_gemm      gctx     32      115.4     27.069    234.6   2100    1.007    0.956
+  add_out        native  142        5.4      0.484     89.3   2100    1.000    1.000
+  add_out        gctx     96        5.4      0.489     90.2   2100    1.002    1.011
+  add_out        gctx     64        5.4      0.490     90.4   2100    1.002    1.014
+  add_out        gctx     48        5.4      0.489     90.6   2100    0.997    1.011
+  add_out        gctx     32        5.4      0.491     90.7   2100    1.000    1.015
+  add_out        pad      96        6.0      0.559     93.3   2100    1.107    1.156
+  add_out        pad      64        6.0      0.563     93.9   2100    1.107    1.164
+  add_out        pad      48        6.0      0.555     92.6   2100    1.108    1.148
+  add_out        pad      32        6.0      0.539     89.9   2100    1.108    1.114
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1743.3    382.634    219.5   2100    1.000    1.000
+  uniform_96           1742.4    383.175    219.9   2100    0.999    1.001
+  uniform_64           1769.0    386.929    218.7   2100    1.015    1.011
+  uniform_48           1858.0    396.721    213.5   2100    1.066    1.037
+  uniform_32           1797.2    388.149    216.0   2100    1.031    1.014
+  best_tol1.02         1778.4    391.433    220.1   2100    1.020    1.023
+      plan: ln1=pad64 qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=gctx32 add_ln2=gctx48 up_gemm=gctx96 gelu=gctx96 down_gemm=gctx48 add_out=native
+  best_tol1.10         1776.4    387.251    218.0   2100    1.019    1.012
+      plan: ln1=pad64 qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=gctx32 add_ln2=gctx48 up_gemm=gctx96 gelu=gctx96 down_gemm=gctx48 add_out=native
+
+Done -> results_block_kernels.csv, results_block.csv
+### SM clock locked at 1800 MHz
+GPU clocks set to "(gpuClkMin 1800, gpuClkMax 1800)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 1800 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 72.7 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      159.5     39.138    245.4   1799    1.000    1.000
+  ln1            gctx     96      162.7     39.967    245.6   1800    1.020    1.021
+  ln1            gctx     64      167.3     40.215    240.4   1800    1.049    1.028
+  ln1            gctx     48      169.4     40.744    240.5   1800    1.062    1.041
+  ln1            gctx     32      176.2     41.714    236.8   1800    1.104    1.066
+  ln1            pad      96      164.6     41.240    250.6   1800    1.032    1.054
+  ln1            pad      64      166.0     40.192    242.1   1800    1.041    1.027
+  ln1            pad      48      174.5     41.417    237.3   1800    1.094    1.058
+  ln1            pad      32      178.1     42.015    235.9   1800    1.117    1.074
+  qkv_gemm       native  142     5523.9   1913.760    346.5   1129    1.000    1.000
+  qkv_gemm       gctx     96     5594.7   1935.520    346.0   1584    1.013    1.011
+  qkv_gemm       gctx     64     7326.8   2088.972    285.1   1800    1.326    1.092
+  qkv_gemm       gctx     48     9762.2   2295.351    235.1   1800    1.767    1.199
+  qkv_gemm       gctx     32    14636.9   2803.644    191.5   1800    2.650    1.465
+  split_heads    native  142      519.5    123.768    238.2   1800    1.000    1.000
+  split_heads    gctx     96      517.5    121.011    233.8   1800    0.996    0.978
+  split_heads    gctx     64      513.5    119.721    233.1   1800    0.988    0.967
+  split_heads    gctx     48      514.9    120.692    234.4   1800    0.991    0.975
+  split_heads    gctx     32      542.9    124.010    228.4   1800    1.045    1.002
+  split_heads    pad      96      545.8    119.970    219.8   1800    1.051    0.969
+  split_heads    pad      64      537.4    120.122    223.5   1800    1.034    0.971
+  split_heads    pad      48      549.9    121.810    221.5   1800    1.058    0.984
+  split_heads    pad      32      530.1    117.267    221.2   1800    1.020    0.947
+  attention_A9   native  142     1197.0    418.769    349.8   1436    1.000    1.000
+  attention_A9   gctx     96     1360.4    431.344    317.1   1800    1.136    1.030
+  attention_A9   gctx     64     1984.3    486.079    245.0   1800    1.658    1.161
+  attention_A9   gctx     48     2612.8    551.789    211.2   1800    2.183    1.318
+  attention_A9   gctx     32     3893.1    678.649    174.3   1800    3.252    1.621
+  merge_heads    native  142      161.1     37.600    233.4   1800    1.000    1.000
+  merge_heads    gctx     96      161.7     38.072    235.5   1800    1.004    1.013
+  merge_heads    gctx     64      163.1     38.390    235.4   1800    1.012    1.021
+  merge_heads    gctx     48      163.4     38.339    234.7   1800    1.014    1.020
+  merge_heads    gctx     32      172.7     39.681    229.7   1800    1.072    1.055
+  merge_heads    pad      96      156.8     36.732    234.3   1800    0.973    0.977
+  merge_heads    pad      64      164.2     37.052    225.6   1800    1.019    0.985
+  merge_heads    pad      48      167.3     37.052    221.4   1800    1.039    0.985
+  merge_heads    pad      32      171.0     38.480    225.0   1800    1.061    1.023
+  o_gemm         native  142     1518.7    515.988    339.8   1454    1.000    1.000
+  o_gemm         gctx     96     1656.4    537.763    324.7   1800    1.091    1.042
+  o_gemm         gctx     64     2407.2    604.386    251.1   1800    1.585    1.171
+  o_gemm         gctx     48     3303.1    689.528    208.8   1800    2.175    1.336
+  o_gemm         gctx     32     4806.3    846.394    176.1   1800    3.165    1.640
+  add_ln2        native  142      403.5     91.935    227.9   1800    1.000    1.000
+  add_ln2        gctx     96      374.1     83.571    223.4   1800    0.927    0.909
+  add_ln2        gctx     64      363.6     81.393    223.8   1800    0.901    0.885
+  add_ln2        gctx     48      363.8     81.547    224.2   1800    0.902    0.887
+  add_ln2        gctx     32      357.7     81.734    228.5   1800    0.886    0.889
+  add_ln2        pad      96      369.8     84.281    227.9   1800    0.917    0.917
+  add_ln2        pad      64      366.1     83.236    227.4   1800    0.907    0.905
+  add_ln2        pad      48      367.5     83.770    227.9   1800    0.911    0.911
+  add_ln2        pad      32      359.9     81.058    225.2   1800    0.892    0.882
+  up_gemm        native  142     4898.4   1692.671    345.6   1134    1.000    1.000
+  up_gemm        gctx     96     4993.1   1731.039    346.7   1610    1.019    1.023
+  up_gemm        gctx     64     6566.4   1874.652    285.5   1800    1.341    1.108
+  up_gemm        gctx     48     8772.1   2079.794    237.1   1800    1.791    1.229
+  up_gemm        gctx     32    13116.3   2491.538    190.0   1800    2.678    1.472
+  gelu           native  142      488.0    119.313    244.5   1800    1.000    1.000
+  gelu           gctx     96      485.9    122.052    251.2   1800    0.996    1.023
+  gelu           gctx     64      477.1    115.335    241.7   1800    0.978    0.967
+  gelu           gctx     48      475.3    116.600    245.3   1800    0.974    0.977
+  gelu           gctx     32      468.2    114.861    245.3   1800    0.959    0.963
+  gelu           pad      96      499.4    121.604    243.5   1800    1.023    1.019
+  gelu           pad      64      479.9    117.196    244.2   1800    0.983    0.982
+  gelu           pad      48      501.5    119.935    239.2   1800    1.028    1.005
+  gelu           pad      32      464.7    115.351    248.2   1800    0.952    0.967
+  down_gemm      native  142     4682.5   1594.665    340.6   1178    1.000    1.000
+  down_gemm      gctx     96     4742.2   1668.898    351.9   1671    1.013    1.047
+  down_gemm      gctx     64     6367.6   1778.779    279.3   1800    1.360    1.115
+  down_gemm      gctx     48     8550.5   1981.270    231.7   1800    1.826    1.242
+  down_gemm      gctx     32    12724.8   2415.846    189.9   1800    2.718    1.515
+  add_out        native  142      257.7     56.153    217.9   1800    1.000    1.000
+  add_out        gctx     96      256.8     55.845    217.5   1800    0.996    0.995
+  add_out        gctx     64      255.0     54.715    214.6   1800    0.989    0.974
+  add_out        gctx     48      254.3     54.240    213.3   1800    0.987    0.966
+  add_out        gctx     32      253.0     53.049    209.7   1800    0.982    0.945
+  add_out        pad      96      257.0     56.795    221.0   1800    0.997    1.011
+  add_out        pad      64      255.1     55.090    216.0   1800    0.990    0.981
+  add_out        pad      48      255.5     54.666    214.0   1800    0.991    0.974
+  add_out        pad      32      254.1     54.484    214.5   1800    0.986    0.970
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              19765.4   6825.268    345.3   1176    1.000    1.000
+  uniform_96          20108.9   6916.885    344.0   1644    1.017    1.013
+  uniform_64          26404.1   7630.617    289.0   1800    1.336    1.118
+  uniform_48          34756.3   8428.039    242.5   1800    1.758    1.235
+  uniform_32          51019.0   9819.385    192.5   1800    2.581    1.439
+  best_tol1.02        19742.8   6876.613    348.3   1182    0.999    1.008
+      plan: ln1=native qkv_gemm=native split_heads=gctx64 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad32 up_gemm=native gelu=gctx32 down_gemm=native add_out=gctx32
+  best_tol1.10        19672.6   6846.901    348.0   1186    0.995    1.003
+      plan: ln1=native qkv_gemm=native split_heads=pad32 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad32 up_gemm=native gelu=gctx32 down_gemm=native add_out=gctx32
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142       10.6      0.878     82.8   1800    1.000    1.000
+  ln1            gctx     96       10.6      0.928     87.6   1800    0.999    1.057
+  ln1            gctx     64       10.6      0.931     87.9   1800    0.999    1.061
+  ln1            gctx     48       10.6      0.895     84.7   1800    0.996    1.019
+  ln1            gctx     32       10.6      0.940     88.6   1800    0.999    1.070
+  ln1            pad      96       10.6      0.944     89.4   1800    0.995    1.075
+  ln1            pad      64       10.5      0.874     82.9   1800    0.995    0.995
+  ln1            pad      48       10.6      0.912     86.4   1800    0.995    1.038
+  ln1            pad      32       10.5      0.924     87.6   1800    0.994    1.052
+  qkv_gemm       native  142      124.7     30.058    241.1   1800    1.000    1.000
+  qkv_gemm       gctx     96      124.6     30.337    243.5   1800    1.000    1.009
+  qkv_gemm       gctx     64      140.0     32.496    232.2   1800    1.123    1.081
+  qkv_gemm       gctx     48      135.9     31.872    234.6   1800    1.090    1.060
+  qkv_gemm       gctx     32      161.7     35.329    218.5   1800    1.297    1.175
+  kv_append      native  142        2.7      0.264     96.9   1800    1.000    1.000
+  kv_append      gctx     96        2.8      0.267     96.9   1800    1.014    1.014
+  kv_append      gctx     64        2.9      0.284     97.3   1800    1.075    1.080
+  kv_append      gctx     48        2.9      0.295    101.6   1800    1.067    1.119
+  kv_append      gctx     32        3.2      0.305     96.2   1800    1.165    1.157
+  kv_append      pad      96        3.5      0.342     97.7   1800    1.285    1.296
+  kv_append      pad      64        3.5      0.350    100.1   1800    1.285    1.328
+  kv_append      pad      48        3.5      0.335     96.1   1800    1.281    1.270
+  kv_append      pad      32        3.5      0.337     96.7   1800    1.281    1.278
+  attention_D4   native  142     1275.4    271.819    213.1   1800    1.000    1.000
+  attention_D4   gctx     96     1276.0    275.624    216.0   1800    1.000    1.014
+  attention_D4   gctx     64     1275.5    266.974    209.3   1800    1.000    0.982
+  attention_D4   gctx     48     1411.8    287.328    203.5   1800    1.107    1.057
+  attention_D4   gctx     32     1280.9    274.167    214.0   1800    1.004    1.009
+  attention_D4   pad      96     1287.6    269.164    209.0   1800    1.010    0.990
+  attention_D4   pad      64     1281.9    270.691    211.2   1800    1.005    0.996
+  attention_D4   pad      48     1299.9    275.927    212.3   1800    1.019    1.015
+  attention_D4   pad      32     1427.9    294.739    206.4   1800    1.120    1.084
+  o_gemm         native  142       44.8      9.442    210.6   1800    1.000    1.000
+  o_gemm         gctx     96       44.8      9.510    212.2   1800    1.000    1.007
+  o_gemm         gctx     64       44.8      9.370    208.9   1800    1.000    0.992
+  o_gemm         gctx     48       44.9      9.554    212.6   1800    1.002    1.012
+  o_gemm         gctx     32       44.8      9.501    211.9   1800    1.000    1.006
+  add_ln2        native  142       17.9      1.527     85.5   1800    1.000    1.000
+  add_ln2        gctx     96       17.6      1.441     81.8   1800    0.986    0.943
+  add_ln2        gctx     64       17.9      1.553     86.8   1800    1.001    1.017
+  add_ln2        gctx     48       17.6      1.469     83.5   1800    0.985    0.962
+  add_ln2        gctx     32       17.9      1.550     86.7   1800    1.001    1.015
+  add_ln2        pad      96       18.7      1.610     86.0   1800    1.047    1.054
+  add_ln2        pad      64       18.7      1.629     87.1   1800    1.047    1.066
+  add_ln2        pad      48       18.7      1.541     82.4   1800    1.047    1.009
+  add_ln2        pad      32       18.7      1.639     87.5   1800    1.048    1.073
+  up_gemm        native  142      110.8     26.626    240.4   1800    1.000    1.000
+  up_gemm        gctx     96      110.7     26.651    240.7   1800    1.000    1.001
+  up_gemm        gctx     64      136.7     30.648    224.1   1800    1.234    1.151
+  up_gemm        gctx     48      118.2     27.551    233.1   1800    1.067    1.035
+  up_gemm        gctx     32      161.0     34.196    212.4   1800    1.454    1.284
+  gelu           native  142       20.6      1.729     84.0   1800    1.000    1.000
+  gelu           gctx     96       20.6      1.770     86.1   1800    1.000    1.024
+  gelu           gctx     64       20.6      1.777     86.4   1800    0.999    1.028
+  gelu           gctx     48       20.6      1.730     84.2   1800    0.999    1.001
+  gelu           gctx     32       20.6      1.817     88.3   1800    1.000    1.051
+  gelu           pad      96       30.0      2.560     85.2   1800    1.460    1.481
+  gelu           pad      64       30.0      2.489     82.8   1800    1.460    1.440
+  gelu           pad      48       30.1      2.590     86.2   1800    1.461    1.498
+  gelu           pad      32       30.0      2.482     82.6   1800    1.460    1.436
+  down_gemm      native  142      115.6     27.435    237.2   1800    1.000    1.000
+  down_gemm      gctx     96      114.7     27.189    237.0   1800    0.992    0.991
+  down_gemm      gctx     64      114.5     26.695    233.1   1800    0.990    0.973
+  down_gemm      gctx     48      114.8     26.320    229.2   1800    0.993    0.959
+  down_gemm      gctx     32      116.6     26.661    228.6   1800    1.009    0.972
+  add_out        native  142        6.2      0.537     86.5   1800    1.000    1.000
+  add_out        gctx     96        6.2      0.536     86.4   1800    1.000    0.999
+  add_out        gctx     64        6.2      0.534     86.0   1800    1.001    0.995
+  add_out        gctx     48        6.2      0.540     87.4   1800    0.996    1.006
+  add_out        gctx     32        6.2      0.519     83.8   1800    0.999    0.968
+  add_out        pad      96        6.9      0.595     85.9   1800    1.117    1.108
+  add_out        pad      64        6.9      0.599     86.5   1800    1.117    1.116
+  add_out        pad      48        6.9      0.592     85.4   1800    1.118    1.103
+  add_out        pad      32        6.9      0.609     87.9   1800    1.118    1.135
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1754.8    376.372    214.5   1800    1.000    1.000
+  uniform_96           1753.2    379.741    216.6   1800    0.999    1.009
+  uniform_64           1791.6    381.641    213.0   1800    1.021    1.014
+  uniform_48           1910.4    394.863    206.7   1800    1.089    1.049
+  uniform_32           1844.4    385.612    209.1   1800    1.051    1.025
+  best_tol1.02         1800.1    380.710    211.5   1800    1.026    1.012
+      plan: ln1=pad64 qkv_gemm=native kv_append=native attention_D4=gctx64 o_gemm=gctx64 add_ln2=gctx96 up_gemm=native gelu=native down_gemm=gctx48 add_out=gctx32
+  best_tol1.10         1799.9    380.427    211.4   1800    1.026    1.011
+      plan: ln1=pad64 qkv_gemm=native kv_append=native attention_D4=gctx64 o_gemm=gctx64 add_ln2=gctx96 up_gemm=native gelu=native down_gemm=gctx48 add_out=gctx32
+
+Done -> results_block_kernels.csv, results_block.csv
+### SM clock locked at 1500 MHz
+GPU clocks set to "(gpuClkMin 1500, gpuClkMax 1500)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 1500 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 73.0 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      161.5     39.825    246.5   1498    1.000    1.000
+  ln1            gctx     96      164.4     39.018    237.3   1500    1.018    0.980
+  ln1            gctx     64      170.4     39.740    233.2   1500    1.055    0.998
+  ln1            gctx     48      171.1     40.054    234.2   1500    1.059    1.006
+  ln1            gctx     32      185.0     41.424    223.9   1500    1.145    1.040
+  ln1            pad      96      165.5     39.942    241.3   1500    1.025    1.003
+  ln1            pad      64      167.4     40.136    239.8   1500    1.036    1.008
+  ln1            pad      48      178.2     40.371    226.6   1500    1.103    1.014
+  ln1            pad      32      192.7     43.431    225.3   1500    1.193    1.091
+  qkv_gemm       native  142     5421.2   1881.542    347.1   1136    1.000    1.000
+  qkv_gemm       gctx     96     5865.9   1913.941    326.3   1500    1.082    1.017
+  qkv_gemm       gctx     64     8787.2   2181.831    248.3   1500    1.621    1.160
+  qkv_gemm       gctx     48    11710.2   2413.542    206.1   1500    2.160    1.283
+  qkv_gemm       gctx     32    17557.4   2946.376    167.8   1500    3.239    1.566
+  split_heads    native  142      520.2    120.103    230.9   1500    1.000    1.000
+  split_heads    gctx     96      518.0    116.236    224.4   1500    0.996    0.968
+  split_heads    gctx     64      513.6    117.780    229.3   1500    0.987    0.981
+  split_heads    gctx     48      513.0    115.158    224.5   1500    0.986    0.959
+  split_heads    gctx     32      631.8    136.165    215.5   1500    1.214    1.134
+  split_heads    pad      96      551.4    121.506    220.3   1500    1.060    1.012
+  split_heads    pad      64      543.5    118.276    217.6   1500    1.045    0.985
+  split_heads    pad      48      556.5    119.345    214.5   1500    1.070    0.994
+  split_heads    pad      32      521.9    113.682    217.8   1500    1.003    0.947
+  attention_A9   native  142     1194.9    420.906    352.3   1435    1.000    1.000
+  attention_A9   gctx     96     1617.9    439.849    271.9   1500    1.354    1.045
+  attention_A9   gctx     64     2368.3    514.358    217.2   1500    1.982    1.222
+  attention_A9   gctx     48     3120.3    590.173    189.1   1500    2.611    1.402
+  attention_A9   gctx     32     4650.9    719.999    154.8   1496    3.892    1.711
+  merge_heads    native  142      161.7     36.581    226.2   1500    1.000    1.000
+  merge_heads    gctx     96      162.3     36.343    224.0   1500    1.003    0.993
+  merge_heads    gctx     64      163.7     37.645    230.0   1500    1.012    1.029
+  merge_heads    gctx     48      163.6     37.282    227.9   1500    1.012    1.019
+  merge_heads    gctx     32      188.1     40.564    215.6   1500    1.163    1.109
+  merge_heads    pad      96      158.4     35.290    222.8   1500    0.979    0.965
+  merge_heads    pad      64      165.9     35.933    216.6   1500    1.026    0.982
+  merge_heads    pad      48      169.5     36.407    214.7   1500    1.048    0.995
+  merge_heads    pad      32      175.1     37.195    212.4   1500    1.083    1.017
+  o_gemm         native  142     1512.8    512.431    338.7   1439    1.000    1.000
+  o_gemm         gctx     96     1986.1    563.085    283.5   1500    1.313    1.099
+  o_gemm         gctx     64     2887.1    633.661    219.5   1500    1.908    1.237
+  o_gemm         gctx     48     3961.9    734.109    185.3   1500    2.619    1.433
+  o_gemm         gctx     32     5765.4    919.029    159.4   1500    3.811    1.793
+  add_ln2        native  142      412.3     89.779    217.7   1500    1.000    1.000
+  add_ln2        gctx     96      379.4     82.276    216.9   1500    0.920    0.916
+  add_ln2        gctx     64      366.4     79.161    216.0   1500    0.889    0.882
+  add_ln2        gctx     48      367.3     79.963    217.7   1500    0.891    0.891
+  add_ln2        gctx     32      356.5     78.742    220.9   1500    0.865    0.877
+  add_ln2        pad      96      375.6     80.403    214.1   1500    0.911    0.896
+  add_ln2        pad      64      369.1     79.145    214.4   1500    0.895    0.882
+  add_ln2        pad      48      372.3     81.636    219.3   1500    0.903    0.909
+  add_ln2        pad      32      356.3     77.028    216.2   1500    0.864    0.858
+  up_gemm        native  142     4823.4   1690.316    350.4   1132    1.000    1.000
+  up_gemm        gctx     96     5320.6   1722.677    323.8   1500    1.103    1.019
+  up_gemm        gctx     64     7874.8   1932.747    245.4   1500    1.633    1.143
+  up_gemm        gctx     48    10521.8   2156.138    204.9   1500    2.181    1.276
+  up_gemm        gctx     32    15733.3   2659.814    169.1   1500    3.262    1.574
+  gelu           native  142      496.7    117.071    235.7   1500    1.000    1.000
+  gelu           gctx     96      492.6    118.284    240.1   1500    0.992    1.010
+  gelu           gctx     64      480.8    114.841    238.9   1500    0.968    0.981
+  gelu           gctx     48      478.4    114.754    239.9   1500    0.963    0.980
+  gelu           gctx     32      470.8    113.817    241.7   1500    0.948    0.972
+  gelu           pad      96      512.3    120.188    234.6   1500    1.031    1.027
+  gelu           pad      64      486.8    115.850    238.0   1500    0.980    0.990
+  gelu           pad      48      513.8    117.110    227.9   1500    1.034    1.000
+  gelu           pad      32      519.9    120.788    232.3   1500    1.047    1.032
+  down_gemm      native  142     4601.8   1588.573    345.2   1180    1.000    1.000
+  down_gemm      gctx     96     5251.4   1666.633    317.4   1500    1.141    1.049
+  down_gemm      gctx     64     7638.7   1889.578    247.4   1500    1.660    1.189
+  down_gemm      gctx     48    10257.7   2113.144    206.0   1500    2.229    1.330
+  down_gemm      gctx     32    15267.4   2588.347    169.5   1500    3.318    1.629
+  add_out        native  142      259.5     55.576    214.2   1500    1.000    1.000
+  add_out        gctx     96      258.3     53.718    208.0   1500    0.995    0.967
+  add_out        gctx     64      256.1     52.720    205.9   1500    0.987    0.949
+  add_out        gctx     48      255.3     53.181    208.3   1500    0.984    0.957
+  add_out        gctx     32      253.8     53.199    209.6   1500    0.978    0.957
+  add_out        pad      96      258.3     54.162    209.7   1500    0.995    0.975
+  add_out        pad      64      256.0     53.216    207.8   1500    0.987    0.958
+  add_out        pad      48      256.2     53.114    207.3   1500    0.987    0.956
+  add_out        pad      32      255.0     52.501    205.9   1500    0.983    0.945
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              19483.6   6817.530    349.9   1183    1.000    1.000
+  uniform_96          21812.4   7086.679    324.9   1500    1.120    1.039
+  uniform_64          31319.6   7906.926    252.5   1500    1.607    1.160
+  uniform_48          41334.3   8852.361    214.2   1500    2.121    1.298
+  uniform_32          60984.4  10697.782    175.4   1500    3.130    1.569
+  best_tol1.02        19553.8   6775.469    346.5   1185    1.004    0.994
+      plan: ln1=gctx96 qkv_gemm=native split_heads=pad32 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad32 up_gemm=native gelu=gctx32 down_gemm=native add_out=pad32
+  best_tol1.10        19474.2   6722.734    345.2   1193    1.000    0.986
+      plan: ln1=gctx96 qkv_gemm=native split_heads=pad32 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad32 up_gemm=native gelu=gctx32 down_gemm=native add_out=pad32
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142       12.4      0.979     79.3   1500    1.000    1.000
+  ln1            gctx     96       12.3      1.052     85.3   1500    0.999    1.075
+  ln1            gctx     64       12.4      1.029     83.2   1500    1.001    1.051
+  ln1            gctx     48       12.3      1.010     82.0   1500    0.997    1.031
+  ln1            gctx     32       12.4      1.046     84.6   1500    1.001    1.068
+  ln1            pad      96       12.3      1.029     83.4   1500    0.999    1.051
+  ln1            pad      64       12.3      0.991     80.3   1500    0.999    1.012
+  ln1            pad      48       12.3      1.035     83.8   1500    0.999    1.057
+  ln1            pad      32       12.3      1.006     81.5   1500    0.999    1.027
+  qkv_gemm       native  142      125.5     29.705    236.6   1500    1.000    1.000
+  qkv_gemm       gctx     96      125.5     30.126    240.1   1500    0.999    1.014
+  qkv_gemm       gctx     64      151.4     32.846    216.9   1500    1.206    1.106
+  qkv_gemm       gctx     48      137.1     31.441    229.3   1500    1.092    1.058
+  qkv_gemm       gctx     32      192.9     38.571    199.9   1500    1.537    1.298
+  kv_append      native  142        3.1      0.291     92.5   1500    1.000    1.000
+  kv_append      gctx     96        3.2      0.303     95.3   1500    1.013    1.043
+  kv_append      gctx     64        3.3      0.310     94.5   1500    1.044    1.066
+  kv_append      gctx     48        3.3      0.309     92.9   1500    1.059    1.063
+  kv_append      gctx     32        3.6      0.327     90.1   1500    1.157    1.126
+  kv_append      pad      96        4.0      0.380     95.9   1500    1.263    1.309
+  kv_append      pad      64        4.0      0.377     95.0   1500    1.263    1.297
+  kv_append      pad      48        4.0      0.360     90.8   1500    1.263    1.238
+  kv_append      pad      32        4.0      0.363     91.6   1500    1.262    1.249
+  attention_D4   native  142     1276.9    267.840    209.8   1500    1.000    1.000
+  attention_D4   gctx     96     1277.7    266.632    208.7   1500    1.001    0.995
+  attention_D4   gctx     64     1277.0    262.504    205.6   1500    1.000    0.980
+  attention_D4   gctx     48     1465.5    283.689    193.6   1500    1.148    1.059
+  attention_D4   gctx     32     1291.6    263.244    203.8   1500    1.011    0.983
+  attention_D4   pad      96     1299.1    268.849    207.0   1500    1.017    1.004
+  attention_D4   pad      64     1286.5    264.289    205.4   1500    1.008    0.987
+  attention_D4   pad      48     1320.3    272.108    206.1   1500    1.034    1.016
+  attention_D4   pad      32     1573.1    307.595    195.5   1500    1.232    1.148
+  o_gemm         native  142       49.3      9.848    199.8   1500    1.000    1.000
+  o_gemm         gctx     96       49.3      9.752    197.7   1500    1.001    0.990
+  o_gemm         gctx     64       49.3      9.834    199.3   1500    1.001    0.999
+  o_gemm         gctx     48       49.7     10.075    202.5   1500    1.009    1.023
+  o_gemm         gctx     32       49.4      9.742    197.3   1500    1.002    0.989
+  add_ln2        native  142       20.8      1.697     81.5   1500    1.000    1.000
+  add_ln2        gctx     96       20.6      1.599     77.8   1500    0.988    0.942
+  add_ln2        gctx     64       20.8      1.727     82.9   1500    1.001    1.018
+  add_ln2        gctx     48       20.5      1.631     79.4   1500    0.987    0.961
+  add_ln2        gctx     32       20.8      1.732     83.2   1500    1.000    1.021
+  add_ln2        pad      96       21.9      1.792     82.0   1500    1.050    1.055
+  add_ln2        pad      64       21.9      1.779     81.4   1500    1.050    1.048
+  add_ln2        pad      48       21.9      1.788     81.7   1500    1.051    1.053
+  add_ln2        pad      32       21.9      1.796     82.1   1500    1.051    1.058
+  up_gemm        native  142      111.4     26.069    234.0   1500    1.000    1.000
+  up_gemm        gctx     96      111.4     25.939    232.9   1500    1.000    0.995
+  up_gemm        gctx     64      148.9     30.615    205.6   1500    1.336    1.174
+  up_gemm        gctx     48      130.6     28.708    219.7   1500    1.173    1.101
+  up_gemm        gctx     32      193.6     37.054    191.4   1500    1.738    1.421
+  gelu           native  142       24.3      1.988     82.0   1500    1.000    1.000
+  gelu           gctx     96       24.3      1.941     80.0   1500    1.001    0.976
+  gelu           gctx     64       24.3      2.000     82.5   1500    1.000    1.006
+  gelu           gctx     48       24.3      1.978     81.5   1500    1.000    0.995
+  gelu           gctx     32       24.2      2.063     85.1   1500    0.999    1.038
+  gelu           pad      96       35.6      2.836     79.6   1500    1.470    1.427
+  gelu           pad      64       35.6      2.956     82.9   1500    1.470    1.487
+  gelu           pad      48       35.7      2.999     84.1   1500    1.470    1.509
+  gelu           pad      32       35.7      2.823     79.2   1500    1.470    1.420
+  down_gemm      native  142      117.2     27.517    234.9   1500    1.000    1.000
+  down_gemm      gctx     96      115.8     26.767    231.2   1500    0.988    0.973
+  down_gemm      gctx     64      120.1     26.557    221.2   1500    1.025    0.965
+  down_gemm      gctx     48      116.1     26.479    228.1   1500    0.991    0.962
+  down_gemm      gctx     32      131.2     28.074    214.0   1500    1.120    1.020
+  add_out        native  142        7.2      0.589     82.3   1500    1.000    1.000
+  add_out        gctx     96        7.2      0.598     83.1   1500    1.005    1.015
+  add_out        gctx     64        7.2      0.572     79.8   1500    1.001    0.971
+  add_out        gctx     48        7.2      0.578     80.6   1500    1.001    0.981
+  add_out        gctx     32        7.2      0.569     79.4   1500    0.999    0.965
+  add_out        pad      96        8.1      0.695     85.4   1500    1.136    1.180
+  add_out        pad      64        8.1      0.675     82.9   1500    1.136    1.145
+  add_out        pad      48        8.1      0.663     81.5   1500    1.136    1.125
+  add_out        pad      32        8.1      0.677     83.3   1500    1.135    1.149
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1773.7    369.895    208.5   1500    1.000    1.000
+  uniform_96           1772.0    368.460    207.9   1500    0.999    0.996
+  uniform_64           1836.0    373.356    203.4   1500    1.035    1.009
+  uniform_48           1993.5    394.311    197.8   1500    1.124    1.066
+  uniform_32           1946.3    390.539    200.7   1500    1.097    1.056
+  best_tol1.02         1797.7    373.000    207.5   1500    1.014    1.008
+      plan: ln1=native qkv_gemm=native kv_append=native attention_D4=gctx64 o_gemm=gctx32 add_ln2=gctx96 up_gemm=gctx96 gelu=gctx96 down_gemm=gctx48 add_out=gctx32
+  best_tol1.10         1797.9    371.715    206.8   1500    1.014    1.005
+      plan: ln1=native qkv_gemm=native kv_append=native attention_D4=gctx64 o_gemm=gctx32 add_ln2=gctx96 up_gemm=gctx96 gelu=gctx96 down_gemm=gctx48 add_out=gctx32
+
+Done -> results_block_kernels.csv, results_block.csv
+### SM clock locked at 1200 MHz
+GPU clocks set to "(gpuClkMin 1200, gpuClkMax 1200)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 1200 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 69.0 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      161.3     37.742    234.0   1200    1.000    1.000
+  ln1            gctx     96      165.9     38.430    231.7   1200    1.028    1.018
+  ln1            gctx     64      171.3     38.557    225.1   1200    1.062    1.022
+  ln1            gctx     48      177.2     39.698    224.1   1200    1.098    1.052
+  ln1            gctx     32      206.6     43.783    211.9   1200    1.281    1.160
+  ln1            pad      96      166.4     39.273    236.0   1200    1.032    1.041
+  ln1            pad      64      168.2     38.365    228.1   1200    1.043    1.017
+  ln1            pad      48      186.2     40.917    219.8   1200    1.154    1.084
+  ln1            pad      32      215.4     45.002    208.9   1200    1.335    1.192
+  qkv_gemm       native  142     5386.1   1858.792    345.1   1125    1.000    1.000
+  qkv_gemm       gctx     96     7327.3   2017.886    275.4   1200    1.360    1.086
+  qkv_gemm       gctx     64    10981.2   2263.243    206.1   1200    2.039    1.218
+  qkv_gemm       gctx     48    14635.2   2616.997    178.8   1200    2.717    1.408
+  qkv_gemm       gctx     32    21942.3   3226.662    147.1   1200    4.074    1.736
+  split_heads    native  142      520.8    117.164    224.9   1200    1.000    1.000
+  split_heads    gctx     96      519.4    116.045    223.4   1200    0.997    0.990
+  split_heads    gctx     64      514.5    114.227    222.0   1200    0.988    0.975
+  split_heads    gctx     48      531.3    116.221    218.8   1200    1.020    0.992
+  split_heads    gctx     32      783.3    150.576    192.2   1200    1.504    1.285
+  split_heads    pad      96      560.4    117.194    209.1   1200    1.076    1.000
+  split_heads    pad      64      552.6    114.898    207.9   1200    1.061    0.981
+  split_heads    pad      48      561.7    115.854    206.2   1200    1.078    0.989
+  split_heads    pad      32      553.9    115.765    209.0   1200    1.064    0.988
+  attention_A9   native  142     1402.1    419.223    299.0   1200    1.000    1.000
+  attention_A9   gctx     96     1997.5    468.536    234.6   1200    1.425    1.118
+  attention_A9   gctx     64     2928.2    567.055    193.7   1200    2.088    1.353
+  attention_A9   gctx     48     3858.6    641.328    166.2   1200    2.752    1.530
+  attention_A9   gctx     32     5754.5    801.322    139.3   1200    4.104    1.911
+  merge_heads    native  142      162.2     36.598    225.6   1200    1.000    1.000
+  merge_heads    gctx     96      162.9     35.623    218.7   1200    1.004    0.973
+  merge_heads    gctx     64      164.2     36.472    222.1   1200    1.012    0.997
+  merge_heads    gctx     48      166.0     36.706    221.2   1200    1.023    1.003
+  merge_heads    gctx     32      222.4     44.677    200.9   1200    1.371    1.221
+  merge_heads    pad      96      160.7     34.076    212.0   1200    0.991    0.931
+  merge_heads    pad      64      168.2     35.454    210.8   1200    1.037    0.969
+  merge_heads    pad      48      170.8     36.039    211.0   1200    1.053    0.985
+  merge_heads    pad      32      186.2     38.978    209.4   1200    1.148    1.065
+  o_gemm         native  142     1807.0    536.716    297.0   1200    1.000    1.000
+  o_gemm         gctx     96     2480.4    596.376    240.4   1200    1.373    1.111
+  o_gemm         gctx     64     3606.6    688.010    190.8   1200    1.996    1.282
+  o_gemm         gctx     48     4949.2    810.334    163.7   1200    2.739    1.510
+  o_gemm         gctx     32     7203.0   1012.264    140.5   1200    3.986    1.886
+  add_ln2        native  142      412.7     87.187    211.2   1200    1.000    1.000
+  add_ln2        gctx     96      380.6     80.576    211.7   1200    0.922    0.924
+  add_ln2        gctx     64      368.6     78.786    213.8   1200    0.893    0.904
+  add_ln2        gctx     48      365.7     77.397    211.6   1200    0.886    0.888
+  add_ln2        gctx     32      360.0     76.549    212.6   1200    0.872    0.878
+  add_ln2        pad      96      374.2     80.181    214.2   1200    0.907    0.920
+  add_ln2        pad      64      376.4     78.653    209.0   1200    0.912    0.902
+  add_ln2        pad      48      372.5     78.186    209.9   1200    0.903    0.897
+  add_ln2        pad      32      350.4     75.505    215.5   1200    0.849    0.866
+  up_gemm        native  142     4799.1   1644.295    342.6   1124    1.000    1.000
+  up_gemm        gctx     96     6638.3   1826.199    275.1   1200    1.383    1.111
+  up_gemm        gctx     64     9840.6   2081.833    211.6   1200    2.051    1.266
+  up_gemm        gctx     48    13149.3   2357.798    179.3   1200    2.740    1.434
+  up_gemm        gctx     32    19662.0   2877.667    146.4   1200    4.097    1.750
+  gelu           native  142      500.9    114.908    229.4   1200    1.000    1.000
+  gelu           gctx     96      494.7    114.806    232.1   1200    0.987    0.999
+  gelu           gctx     64      482.8    114.017    236.1   1200    0.964    0.992
+  gelu           gctx     48      479.3    112.145    234.0   1200    0.957    0.976
+  gelu           gctx     32      551.6    123.887    224.6   1200    1.101    1.078
+  gelu           pad      96      528.6    118.128    223.5   1200    1.055    1.028
+  gelu           pad      64      494.5    113.547    229.6   1200    0.987    0.988
+  gelu           pad      48      500.8    115.895    231.4   1200    1.000    1.009
+  gelu           pad      32      608.2    128.728    211.6   1200    1.214    1.120
+  down_gemm      native  142     4596.9   1560.378    339.4   1171    1.000    1.000
+  down_gemm      gctx     96     6560.9   1742.075    265.5   1200    1.427    1.116
+  down_gemm      gctx     64     9544.6   2016.667    211.3   1200    2.076    1.292
+  down_gemm      gctx     48    12818.1   2292.732    178.9   1200    2.788    1.469
+  down_gemm      gctx     32    19077.2   2855.205    149.7   1200    4.150    1.830
+  add_out        native  142      257.8     54.084    209.8   1200    1.000    1.000
+  add_out        gctx     96      257.9     52.109    202.1   1200    1.000    0.963
+  add_out        gctx     64      256.3     52.413    204.5   1200    0.994    0.969
+  add_out        gctx     48      255.6     51.831    202.7   1200    0.992    0.958
+  add_out        gctx     32      254.9     52.053    204.2   1200    0.989    0.962
+  add_out        pad      96      259.2     52.796    203.7   1200    1.005    0.976
+  add_out        pad      64      256.3     52.257    203.9   1200    0.994    0.966
+  add_out        pad      48      257.7     52.883    205.2   1200    1.000    0.978
+  add_out        pad      32      255.7     51.547    201.6   1200    0.992    0.953
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              19380.0   6691.667    345.3   1180    1.000    1.000
+  uniform_96          26779.3   7362.914    274.9   1200    1.382    1.100
+  uniform_64          38671.5   8444.489    218.4   1200    1.995    1.262
+  uniform_48          51250.5   9571.897    186.8   1200    2.644    1.430
+  uniform_32          75967.6  11834.316    155.8   1200    3.920    1.769
+  best_tol1.02        19420.2   6735.248    346.8   1173    1.002    1.007
+      plan: ln1=native qkv_gemm=native split_heads=gctx64 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad32 up_gemm=native gelu=gctx48 down_gemm=native add_out=pad32
+  best_tol1.10        19354.3   6730.136    347.7   1180    0.999    1.006
+      plan: ln1=native qkv_gemm=native split_heads=gctx64 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad32 up_gemm=native gelu=gctx48 down_gemm=native add_out=pad32
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142       14.4      1.082     75.0   1200    1.000    1.000
+  ln1            gctx     96       14.4      1.135     78.8   1200    0.997    1.048
+  ln1            gctx     64       14.5      1.134     78.5   1200    1.001    1.048
+  ln1            gctx     48       14.4      1.113     77.4   1200    0.995    1.028
+  ln1            gctx     32       14.4      1.138     78.8   1200    1.000    1.051
+  ln1            pad      96       14.7      1.131     77.0   1200    1.017    1.045
+  ln1            pad      64       14.7      1.120     76.3   1200    1.017    1.035
+  ln1            pad      48       14.7      1.147     78.1   1200    1.017    1.060
+  ln1            pad      32       14.7      1.153     78.5   1200    1.017    1.065
+  qkv_gemm       native  142      126.8     29.313    231.2   1200    1.000    1.000
+  qkv_gemm       gctx     96      126.8     29.452    232.4   1200    1.000    1.005
+  qkv_gemm       gctx     64      170.8     34.349    201.2   1200    1.347    1.172
+  qkv_gemm       gctx     48      163.2     34.055    208.7   1200    1.287    1.162
+  qkv_gemm       gctx     32      245.7     43.960    178.9   1200    1.938    1.500
+  kv_append      native  142        3.6      0.307     86.5   1200    1.000    1.000
+  kv_append      gctx     96        3.6      0.305     84.9   1200    1.013    0.993
+  kv_append      gctx     64        3.8      0.320     85.1   1200    1.060    1.042
+  kv_append      gctx     48        3.8      0.340     89.3   1200    1.073    1.107
+  kv_append      gctx     32        4.1      0.352     85.3   1200    1.163    1.146
+  kv_append      pad      96        4.6      0.407     88.8   1200    1.291    1.325
+  kv_append      pad      64        4.6      0.405     88.3   1200    1.291    1.317
+  kv_append      pad      48        4.6      0.394     85.9   1200    1.290    1.281
+  kv_append      pad      32        4.6      0.388     84.6   1200    1.290    1.261
+  attention_D4   native  142     1278.4    261.042    204.2   1200    1.000    1.000
+  attention_D4   gctx     96     1279.6    260.763    203.8   1200    1.001    0.999
+  attention_D4   gctx     64     1278.8    253.532    198.3   1200    1.000    0.971
+  attention_D4   gctx     48     1530.8    286.657    187.3   1200    1.198    1.098
+  attention_D4   gctx     32     1315.5    263.933    200.6   1200    1.029    1.011
+  attention_D4   pad      96     1317.4    263.619    200.1   1200    1.031    1.010
+  attention_D4   pad      64     1296.0    261.132    201.5   1200    1.014    1.000
+  attention_D4   pad      48     1371.4    276.766    201.8   1200    1.073    1.060
+  attention_D4   pad      32     1805.6    332.387    184.1   1200    1.412    1.273
+  o_gemm         native  142       60.9     10.508    172.4   1200    1.000    1.000
+  o_gemm         gctx     96       61.0     10.578    173.5   1200    1.001    1.007
+  o_gemm         gctx     64       61.0     10.527    172.6   1200    1.001    1.002
+  o_gemm         gctx     48       61.4     11.081    180.3   1200    1.008    1.055
+  o_gemm         gctx     32       61.1     10.709    175.4   1200    1.002    1.019
+  add_ln2        native  142       24.1      1.869     77.5   1200    1.000    1.000
+  add_ln2        gctx     96       23.8      1.836     77.2   1200    0.986    0.982
+  add_ln2        gctx     64       24.1      1.888     78.3   1200    1.000    1.010
+  add_ln2        gctx     48       23.8      1.821     76.6   1200    0.985    0.974
+  add_ln2        gctx     32       24.1      1.936     80.3   1200    1.000    1.036
+  add_ln2        pad      96       25.7      2.003     78.0   1200    1.065    1.071
+  add_ln2        pad      64       25.7      2.014     78.4   1200    1.066    1.078
+  add_ln2        pad      48       25.7      1.950     75.9   1200    1.066    1.043
+  add_ln2        pad      32       25.7      2.032     79.1   1200    1.066    1.087
+  up_gemm        native  142      112.3     25.539    227.4   1200    1.000    1.000
+  up_gemm        gctx     96      112.3     25.632    228.2   1200    1.000    1.004
+  up_gemm        gctx     64      167.9     32.613    194.3   1200    1.494    1.277
+  up_gemm        gctx     48      164.9     31.762    192.6   1200    1.468    1.244
+  up_gemm        gctx     32      247.2     43.330    175.3   1200    2.201    1.697
+  gelu           native  142       29.2      2.268     77.6   1200    1.000    1.000
+  gelu           gctx     96       29.2      2.258     77.4   1200    0.998    0.996
+  gelu           gctx     64       29.2      2.276     77.9   1200    1.000    1.003
+  gelu           gctx     48       29.1      2.208     75.8   1200    0.997    0.974
+  gelu           gctx     32       29.2      2.334     79.8   1200    1.000    1.029
+  gelu           pad      96       43.4      3.326     76.6   1200    1.486    1.466
+  gelu           pad      64       43.4      3.394     78.2   1200    1.485    1.496
+  gelu           pad      48       43.4      3.445     79.4   1200    1.485    1.519
+  gelu           pad      32       43.4      3.248     74.8   1200    1.485    1.432
+  down_gemm      native  142      119.2     26.700    224.0   1200    1.000    1.000
+  down_gemm      gctx     96      117.3     26.116    222.7   1200    0.984    0.978
+  down_gemm      gctx     64      130.6     27.868    213.4   1200    1.095    1.044
+  down_gemm      gctx     48      118.4     26.032    219.8   1200    0.994    0.975
+  down_gemm      gctx     32      162.3     31.452    193.7   1200    1.362    1.178
+  add_out        native  142        8.3      0.640     77.5   1200    1.000    1.000
+  add_out        gctx     96        8.5      0.634     74.9   1200    1.024    0.990
+  add_out        gctx     64        8.3      0.631     76.2   1200    1.001    0.985
+  add_out        gctx     48        8.4      0.661     78.4   1200    1.019    1.032
+  add_out        gctx     32        8.3      0.627     75.9   1200    1.000    0.979
+  add_out        pad      96        9.7      0.798     81.9   1200    1.179    1.246
+  add_out        pad      64        9.7      0.740     76.0   1200    1.179    1.156
+  add_out        pad      48        9.7      0.767     78.7   1200    1.179    1.197
+  add_out        pad      32        9.7      0.744     76.4   1200    1.178    1.161
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1803.1    363.608    201.7   1200    1.000    1.000
+  uniform_96           1801.3    366.941    203.7   1200    0.999    1.009
+  uniform_64           1910.5    376.902    197.3   1200    1.060    1.037
+  uniform_48           2142.2    402.145    187.7   1200    1.188    1.106
+  uniform_32           2131.7    403.440    189.3   1200    1.182    1.110
+  best_tol1.02         1840.2    369.166    200.6   1200    1.021    1.015
+      plan: ln1=native qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=native add_ln2=gctx48 up_gemm=native gelu=gctx48 down_gemm=gctx48 add_out=gctx32
+  best_tol1.10         1838.5    369.115    200.8   1200    1.020    1.015
+      plan: ln1=native qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=native add_ln2=gctx48 up_gemm=native gelu=gctx48 down_gemm=gctx48 add_out=gctx32
+
+Done -> results_block_kernels.csv, results_block.csv
+### SM clock locked at 900 MHz
+GPU clocks set to "(gpuClkMin 900, gpuClkMax 900)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 900 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 67.3 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      163.3     35.824    219.4    900    1.000    1.000
+  ln1            gctx     96      169.6     37.633    221.9    900    1.039    1.050
+  ln1            gctx     64      180.6     38.918    215.5    900    1.106    1.086
+  ln1            gctx     48      192.7     40.368    209.5    900    1.180    1.127
+  ln1            gctx     32      244.0     47.590    195.0    900    1.494    1.328
+  ln1            pad      96      169.9     37.464    220.5    900    1.040    1.046
+  ln1            pad      64      175.3     38.954    222.3    900    1.073    1.087
+  ln1            pad      48      213.4     42.635    199.8    900    1.307    1.190
+  ln1            pad      32      253.5     47.636    187.9    900    1.553    1.330
+  qkv_gemm       native  142     6720.2   1883.800    280.3    900    1.000    1.000
+  qkv_gemm       gctx     96     9771.1   2163.780    221.4    900    1.454    1.149
+  qkv_gemm       gctx     64    14647.9   2560.657    174.8    900    2.180    1.359
+  qkv_gemm       gctx     48    19523.4   2982.728    152.8    900    2.905    1.583
+  qkv_gemm       gctx     32    29265.2   3724.222    127.3    900    4.355    1.977
+  split_heads    native  142      523.3    111.152    212.4    900    1.000    1.000
+  split_heads    gctx     96      522.2    110.863    212.3    900    0.998    0.997
+  split_heads    gctx     64      526.5    114.888    218.2    900    1.006    1.034
+  split_heads    gctx     48      694.0    132.981    191.6    900    1.326    1.196
+  split_heads    gctx     32     1038.0    178.753    172.2    900    1.984    1.608
+  split_heads    pad      96      573.0    115.799    202.1    900    1.095    1.042
+  split_heads    pad      64      566.0    113.428    200.4    900    1.082    1.020
+  split_heads    pad      48      532.8    109.187    204.9    900    1.018    0.982
+  split_heads    pad      32      654.2    126.813    193.8    900    1.250    1.141
+  attention_A9   native  142     1837.7    450.384    245.1    900    1.000    1.000
+  attention_A9   gctx     96     2627.6    515.605    196.2    900    1.430    1.145
+  attention_A9   gctx     64     3858.7    632.245    163.8    900    2.100    1.404
+  attention_A9   gctx     48     5090.8    721.972    141.8    900    2.770    1.603
+  attention_A9   gctx     32     7595.2    926.660    122.0    900    4.133    2.057
+  merge_heads    native  142      162.9     35.309    216.7    900    1.000    1.000
+  merge_heads    gctx     96      163.9     34.818    212.5    900    1.006    0.986
+  merge_heads    gctx     64      164.7     36.176    219.7    900    1.011    1.025
+  merge_heads    gctx     48      196.9     39.606    201.1    900    1.209    1.122
+  merge_heads    gctx     32      288.8     51.354    177.8    900    1.773    1.454
+  merge_heads    pad      96      165.4     34.075    206.0    900    1.015    0.965
+  merge_heads    pad      64      171.4     34.555    201.6    900    1.052    0.979
+  merge_heads    pad      48      172.9     35.018    202.6    900    1.061    0.992
+  merge_heads    pad      32      215.7     41.518    192.4    900    1.324    1.176
+  o_gemm         native  142     2402.4    572.870    238.5    900    1.000    1.000
+  o_gemm         gctx     96     3304.3    648.375    196.2    900    1.375    1.132
+  o_gemm         gctx     64     4805.6    766.377    159.5    900    2.000    1.338
+  o_gemm         gctx     48     6595.4    905.206    137.2    900    2.745    1.580
+  o_gemm         gctx     32     9599.0   1153.169    120.1    900    3.996    2.013
+  add_ln2        native  142      416.2     83.553    200.7    900    1.000    1.000
+  add_ln2        gctx     96      382.6     80.882    211.4    900    0.919    0.968
+  add_ln2        gctx     64      369.0     77.249    209.3    900    0.887    0.925
+  add_ln2        gctx     48      355.3     74.889    210.8    900    0.854    0.896
+  add_ln2        gctx     32      413.9     83.344    201.4    900    0.994    0.998
+  add_ln2        pad      96      379.7     78.797    207.5    900    0.912    0.943
+  add_ln2        pad      64      382.2     78.084    204.3    900    0.918    0.935
+  add_ln2        pad      48      358.9     74.175    206.7    900    0.862    0.888
+  add_ln2        pad      32      385.6     78.396    203.3    900    0.926    0.938
+  up_gemm        native  142     5963.9   1713.216    287.3    900    1.000    1.000
+  up_gemm        gctx     96     8849.9   1922.698    217.3    900    1.484    1.122
+  up_gemm        gctx     64    13126.5   2291.254    174.6    900    2.201    1.337
+  up_gemm        gctx     48    17535.0   2625.478    149.7    900    2.940    1.532
+  up_gemm        gctx     32    26224.6   3335.018    127.2    900    4.397    1.947
+  gelu           native  142      506.2    113.216    223.7    900    1.000    1.000
+  gelu           gctx     96      498.2    113.160    227.1    900    0.984    1.000
+  gelu           gctx     64      483.7    111.112    229.7    900    0.956    0.981
+  gelu           gctx     48      506.2    111.793    220.9    900    1.000    0.987
+  gelu           gctx     32      723.9    141.776    195.8    900    1.430    1.252
+  gelu           pad      96      552.0    117.281    212.5    900    1.090    1.036
+  gelu           pad      64      501.2    112.477    224.4    900    0.990    0.993
+  gelu           pad      48      593.3    121.053    204.0    900    1.172    1.069
+  gelu           pad      32      772.7    144.031    186.4    900    1.527    1.272
+  down_gemm      native  142     5967.7   1685.031    282.4    900    1.000    1.000
+  down_gemm      gctx     96     8744.2   1906.805    218.1    900    1.465    1.132
+  down_gemm      gctx     64    12721.6   2236.462    175.8    900    2.132    1.327
+  down_gemm      gctx     48    17085.7   2599.146    152.1    900    2.863    1.542
+  down_gemm      gctx     32    25432.4   3303.540    129.9    900    4.262    1.961
+  add_out        native  142      258.4     52.189    201.9    900    1.000    1.000
+  add_out        gctx     96      258.7     51.453    198.9    900    1.001    0.986
+  add_out        gctx     64      257.5     50.646    196.7    900    0.996    0.970
+  add_out        gctx     48      256.4     50.086    195.4    900    0.992    0.960
+  add_out        gctx     32      256.0     50.516    197.3    900    0.991    0.968
+  add_out        pad      96      261.1     51.193    196.0    900    1.010    0.981
+  add_out        pad      64      257.3     51.913    201.8    900    0.996    0.995
+  add_out        pad      48      259.7     50.365    193.9    900    1.005    0.965
+  add_out        pad      32      257.2     49.552    192.6    900    0.995    0.949
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              24757.9   6957.061    281.0    900    1.000    1.000
+  uniform_96          35093.5   7866.282    224.2    900    1.417    1.131
+  uniform_64          51012.4   9209.023    180.5    900    2.060    1.324
+  uniform_48          67970.3  10595.864    155.9    900    2.745    1.523
+  uniform_32         101049.1  13256.253    131.2    900    4.081    1.905
+  best_tol1.02        24719.2   6832.686    276.4    900    0.998    0.982
+      plan: ln1=native qkv_gemm=native split_heads=pad48 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad48 up_gemm=native gelu=gctx64 down_gemm=native add_out=pad32
+  best_tol1.10        24718.5   6927.893    280.3    900    0.998    0.996
+      plan: ln1=native qkv_gemm=native split_heads=pad48 attention_A9=native merge_heads=pad96 o_gemm=native add_ln2=pad48 up_gemm=native gelu=gctx64 down_gemm=native add_out=pad32
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142       18.0      1.270     70.4    900    1.000    1.000
+  ln1            gctx     96       17.9      1.317     73.4    900    0.996    1.038
+  ln1            gctx     64       18.0      1.281     71.0    900    1.001    1.009
+  ln1            gctx     48       17.9      1.287     71.8    900    0.994    1.014
+  ln1            gctx     32       18.0      1.323     73.3    900    1.000    1.042
+  ln1            pad      96       18.6      1.398     75.0    900    1.034    1.101
+  ln1            pad      64       18.6      1.365     73.3    900    1.034    1.076
+  ln1            pad      48       18.6      1.383     74.2    900    1.034    1.089
+  ln1            pad      32       18.6      1.351     72.5    900    1.034    1.064
+  qkv_gemm       native  142      128.9     28.106    218.1    900    1.000    1.000
+  qkv_gemm       gctx     96      128.9     28.864    224.0    900    1.000    1.027
+  qkv_gemm       gctx     64      219.9     39.808    181.1    900    1.706    1.416
+  qkv_gemm       gctx     48      220.7     40.998    185.7    900    1.713    1.459
+  qkv_gemm       gctx     32      329.0     52.187    158.6    900    2.553    1.857
+  kv_append      native  142        4.2      0.342     82.0    900    1.000    1.000
+  kv_append      gctx     96        4.2      0.340     80.4    900    1.013    0.993
+  kv_append      gctx     64        4.6      0.371     81.4    900    1.094    1.086
+  kv_append      gctx     48        4.6      0.375     82.3    900    1.093    1.098
+  kv_append      gctx     32        5.1      0.403     78.9    900    1.225    1.179
+  kv_append      pad      96        5.6      0.474     84.4    900    1.346    1.386
+  kv_append      pad      64        5.6      0.472     84.1    900    1.346    1.381
+  kv_append      pad      48        5.6      0.453     80.6    900    1.346    1.324
+  kv_append      pad      32        5.6      0.441     78.4    900    1.347    1.288
+  attention_D4   native  142     1281.1    259.340    202.4    900    1.000    1.000
+  attention_D4   gctx     96     1282.7    251.490    196.1    900    1.001    0.970
+  attention_D4   gctx     64     1282.7    250.337    195.2    900    1.001    0.965
+  attention_D4   gctx     48     1603.7    287.040    179.0    900    1.252    1.107
+  attention_D4   gctx     32     1392.3    268.295    192.7    900    1.087    1.035
+  attention_D4   pad      96     1351.0    265.230    196.3    900    1.055    1.023
+  attention_D4   pad      64     1322.7    261.536    197.7    900    1.033    1.008
+  attention_D4   pad      48     1560.4    288.795    185.1    900    1.218    1.114
+  attention_D4   pad      32     2207.6    364.700    165.2    900    1.723    1.406
+  o_gemm         native  142       80.6     11.770    146.0    900    1.000    1.000
+  o_gemm         gctx     96       80.6     11.965    148.4    900    1.000    1.017
+  o_gemm         gctx     64       80.6     11.971    148.5    900    1.000    1.017
+  o_gemm         gctx     48       81.1     12.912    159.2    900    1.006    1.097
+  o_gemm         gctx     32       80.7     12.021    148.9    900    1.001    1.021
+  add_ln2        native  142       29.7      2.157     72.6    900    1.000    1.000
+  add_ln2        gctx     96       29.4      2.090     71.1    900    0.989    0.969
+  add_ln2        gctx     64       29.7      2.190     73.7    900    1.000    1.016
+  add_ln2        gctx     48       29.4      2.088     71.1    900    0.988    0.968
+  add_ln2        gctx     32       29.7      2.176     73.2    900    1.000    1.009
+  add_ln2        pad      96       32.2      2.358     73.2    900    1.085    1.093
+  add_ln2        pad      64       32.2      2.321     72.0    900    1.085    1.076
+  add_ln2        pad      48       32.2      2.350     72.9    900    1.085    1.089
+  add_ln2        pad      32       32.2      2.385     74.0    900    1.085    1.106
+  up_gemm        native  142      114.3     25.098    219.5    900    1.000    1.000
+  up_gemm        gctx     96      114.3     25.150    220.0    900    1.000    1.002
+  up_gemm        gctx     64      221.5     38.237    172.7    900    1.937    1.523
+  up_gemm        gctx     48      222.2     38.472    173.2    900    1.943    1.533
+  up_gemm        gctx     32      331.4     50.963    153.8    900    2.899    2.031
+  gelu           native  142       37.4      2.735     73.1    900    1.000    1.000
+  gelu           gctx     96       37.4      2.720     72.7    900    0.999    0.994
+  gelu           gctx     64       37.4      2.687     71.8    900    1.001    0.983
+  gelu           gctx     48       37.4      2.670     71.4    900    0.999    0.976
+  gelu           gctx     32       37.4      2.783     74.4    900    1.000    1.017
+  gelu           pad      96       56.3      4.075     72.3    900    1.506    1.490
+  gelu           pad      64       56.4      4.120     73.1    900    1.506    1.506
+  gelu           pad      48       56.4      4.194     74.4    900    1.506    1.534
+  gelu           pad      32       56.3      4.069     72.2    900    1.506    1.488
+  down_gemm      native  142      122.8     26.428    215.1    900    1.000    1.000
+  down_gemm      gctx     96      119.7     26.051    217.7    900    0.974    0.986
+  down_gemm      gctx     64      120.4     25.716    213.5    900    0.980    0.973
+  down_gemm      gctx     48      147.5     28.869    195.7    900    1.201    1.092
+  down_gemm      gctx     32      215.3     36.640    170.2    900    1.753    1.386
+  add_out        native  142       10.1      0.719     70.8    900    1.000    1.000
+  add_out        gctx     96       10.2      0.722     71.0    900    1.002    1.004
+  add_out        gctx     64       10.2      0.755     74.3    900    1.001    1.050
+  add_out        gctx     48       10.1      0.745     73.4    900    0.999    1.036
+  add_out        gctx     32       10.2      0.727     71.6    900    1.000    1.011
+  add_out        pad      96       12.4      0.925     74.3    900    1.227    1.288
+  add_out        pad      64       12.4      0.940     75.5    900    1.227    1.309
+  add_out        pad      48       12.4      0.914     73.4    900    1.227    1.272
+  add_out        pad      32       12.4      0.894     71.8    900    1.226    1.243
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1853.6    363.594    196.2    900    1.000    1.000
+  uniform_96           1851.0    359.578    194.3    900    0.999    0.989
+  uniform_64           2046.0    386.289    188.8    900    1.104    1.062
+  uniform_48           2394.4    421.766    176.1    900    1.292    1.160
+  uniform_32           2469.9    436.802    176.8    900    1.333    1.201
+  best_tol1.02         1920.1    368.190    191.8    900    1.036    1.013
+      plan: ln1=native qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=native add_ln2=gctx48 up_gemm=native gelu=gctx48 down_gemm=gctx64 add_out=native
+  best_tol1.10         1920.6    366.910    191.0    900    1.036    1.009
+      plan: ln1=native qkv_gemm=native kv_append=gctx96 attention_D4=gctx64 o_gemm=native add_ln2=gctx48 up_gemm=native gelu=gctx48 down_gemm=gctx64 add_out=native
+
+Done -> results_block_kernels.csv, results_block.csv

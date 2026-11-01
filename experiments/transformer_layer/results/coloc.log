@@ -1,0 +1,295 @@
+nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -I/usr/local/cuda-13.1/include -gencode arch=compute_89,code=sm_89 -o build/block_bench src/main.cu src/attn/kernels.cu -L/usr/local/cuda-13.1/lib64 -L/usr/local/cuda-13.1/lib -lcublas -Xlinker -rpath=/usr/local/cuda-13.1/lib64 -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+  122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+/usr/local/cuda-13.1/include/nvml.h:5873:40: note: declared here
+ 5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+  127 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/cuda-13.1/include/nvml.h:5705:40: note: declared here
+ 5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+### default clocks
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 78.1 W
+split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+split: decode on 24 SMs (probe used 24), prefill on 118 SMs (probe used 118), shared SMs 0
+split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+split: decode on 64 SMs (probe used 64), prefill on 78 SMs (probe used 78), shared SMs 0
+split: decode on 96 SMs (probe used 96), prefill on 46 SMs (probe used 46), shared SMs 0
+
+===== co-location: 21 settings, 3.0 s windows =====
+  co-location trial 1/3 done
+  co-location trial 2/3 done
+  co-location trial 3/3 done
+  alone on all SMs: prefill 6728.8 mJ / 19.33 ms per layer, decode 502.49 mJ / 1.731 ms per layer
+
+  setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+  prefill_alone     142    0    3.01  1047.45   348.1   1209      51.7       0.0    1.000    1.000
+  decode_alone        0  142    3.01   872.32   290.3   2518       0.0     577.7    1.000    1.000
+  both_shared       142  142    3.02  1039.08   344.3   1273      47.5      97.2    0.935    0.921
+  split_d16         126   16    3.02  1043.95   345.3   1055      40.6     224.9    0.894    0.852
+  prefill_on126     126    0    3.01  1043.82   346.6   1345      51.9       0.0    0.992    0.996
+  decode_on16         0   16    3.01   803.15   266.9   2519       0.0     475.9    1.116    1.214
+  split_d24         118   24    3.01  1042.14   346.1   1079      39.3     295.8    0.838    0.786
+  prefill_on118     118    0    3.01  1044.36   346.7   1411      51.6       0.0    0.999    1.003
+  decode_on24         0   24    3.01   807.70   268.0   2519       0.0     520.2    1.025    1.111
+  split_d32         110   32    3.02  1050.76   348.4   1094      35.4     364.3    0.827    0.761
+  prefill_on110     110    0    3.00  1044.66   347.9   1534      52.3       0.0    0.989    0.989
+  decode_on32         0   32    3.01   854.32   283.7   2518       0.0     565.8    0.998    1.021
+  split_d48          94   48    3.02  1044.48   346.1   1777      30.6     412.6    0.838    0.766
+  prefill_on94       94    0    3.01  1048.27   348.2   1750      51.7       0.0    1.001    1.000
+  decode_on48         0   48    3.01   835.00   277.7   2519       0.0     550.8    1.003    1.049
+  split_d64          78   64    3.01  1037.17   344.2   2343      20.7     475.3    0.911    0.818
+  prefill_on78       78    0    3.01  1066.22   353.8   2037      50.0       0.0    1.052    1.035
+  decode_on64         0   64    3.01   861.67   286.2   2518       0.0     571.2    0.997    1.011
+  split_d96          46   96    3.02  1028.95   340.7   2490      11.3     506.0    1.032    0.914
+  prefill_on46       46    0    3.02  1038.43   344.0   2452      36.9       0.0    1.386    1.402
+  decode_on96         0   96    3.00   860.37   286.4   2520       0.0     578.0    0.986    1.000
+
+Done -> /dev/null, /dev/null
+### SM clock locked at 2100 MHz
+GPU clocks set to "(gpuClkMin 2100, gpuClkMax 2100)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 2100 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 84.7 W
+split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+split: decode on 24 SMs (probe used 24), prefill on 118 SMs (probe used 118), shared SMs 0
+split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+split: decode on 64 SMs (probe used 64), prefill on 78 SMs (probe used 78), shared SMs 0
+split: decode on 96 SMs (probe used 96), prefill on 46 SMs (probe used 46), shared SMs 0
+
+===== co-location: 21 settings, 3.0 s windows =====
+  co-location trial 1/3 done
+  co-location trial 2/3 done
+  co-location trial 3/3 done
+  alone on all SMs: prefill 7028.1 mJ / 20.26 ms per layer, decode 421.87 mJ / 1.743 ms per layer
+
+  setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+  prefill_alone     142    0    3.02  1047.19   347.0   1137      49.4       0.0    1.000    1.000
+  decode_alone        0  142    3.01   728.99   242.0   2100       0.0     573.6    1.000    1.000
+  both_shared       142  142    3.01  1052.93   349.6   1181      45.1      91.2    0.985    0.933
+  split_d16         126   16    3.02  1044.01   345.4    979      38.8     216.1    0.949    0.860
+  prefill_on126     126    0    3.01  1045.62   347.2   1281      49.8       0.0    0.992    0.991
+  decode_on16         0   16    3.00   654.51   218.1   2100       0.0     437.2    1.183    1.312
+  split_d24         118   24    3.03  1045.69   345.7    984      36.4     284.7    0.920    0.811
+  prefill_on118     118    0    3.01  1043.49   346.8   1347      49.5       0.0    0.996    0.997
+  decode_on24         0   24    3.01   682.79   226.9   2100       0.0     491.8    1.094    1.166
+  split_d32         110   32    3.01  1037.85   344.4   1037      34.1     357.5    0.882    0.761
+  prefill_on110     110    0    3.01  1053.67   350.4   1440      49.7       0.0    1.004    0.994
+  decode_on32         0   32    3.01   712.04   236.9   2100       0.0     556.4    1.009    1.031
+  split_d48          94   48    3.02  1048.39   347.6   1526      29.4     406.7    0.919    0.766
+  prefill_on94       94    0    3.01  1046.18   347.7   1639      48.9       0.0    1.013    1.011
+  decode_on48         0   48    3.00   698.88   232.9   2100       0.0     535.8    1.030    1.070
+  split_d64          78   64    3.02   967.30   320.8   2100      20.2     472.3    0.940    0.811
+  prefill_on78       78    0    3.00  1040.69   346.5   1954      48.3       0.0    1.021    1.023
+  decode_on64         0   64    3.00   712.30   237.3   2100       0.0     565.1    0.996    1.015
+  split_d96          46   96    3.01   860.68   285.7   2100      11.0     503.6    0.987    0.909
+  prefill_on46       46    0    3.01   801.05   266.3   2100      31.9       0.0    1.187    1.547
+  decode_on96         0   96    3.01   725.98   241.1   2100       0.0     573.9    0.996    0.999
+
+Done -> /dev/null, /dev/null
+### SM clock locked at 1800 MHz
+GPU clocks set to "(gpuClkMin 1800, gpuClkMax 1800)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 1800 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 83.3 W
+split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+split: decode on 24 SMs (probe used 24), prefill on 118 SMs (probe used 118), shared SMs 0
+split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+split: decode on 64 SMs (probe used 64), prefill on 78 SMs (probe used 78), shared SMs 0
+split: decode on 96 SMs (probe used 96), prefill on 46 SMs (probe used 46), shared SMs 0
+
+===== co-location: 21 settings, 3.0 s windows =====
+  co-location trial 1/3 done
+  co-location trial 2/3 done
+  co-location trial 3/3 done
+  alone on all SMs: prefill 6875.4 mJ / 19.96 ms per layer, decode 408.87 mJ / 1.755 ms per layer
+
+  setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+  prefill_alone     142    0    3.01  1038.19   344.4   1149      50.1       0.0    1.000    1.000
+  decode_alone        0  142    3.00   699.98   233.0   1800       0.0     570.0    1.000    1.000
+  both_shared       142  142    3.02  1053.88   349.4   1204      45.9      92.8    0.989    0.927
+  split_d16         126   16    3.03  1055.79   348.7   1011      39.5     218.4    0.966    0.853
+  prefill_on126     126    0    3.02  1039.00   344.5   1283      50.1       0.0    1.001    1.000
+  decode_on16         0   16    3.01   624.93   207.4   1800       0.0     398.2    1.274    1.431
+  split_d24         118   24    3.02  1038.76   344.1    994      36.8     286.2    0.930    0.809
+  prefill_on118     118    0    3.01  1045.86   346.9   1348      49.8       0.0    1.014    1.007
+  decode_on24         0   24    3.01   645.93   214.9   1800       0.0     465.7    1.128    1.224
+  split_d32         110   32    3.01  1045.83   346.9   1031      34.3     357.3    0.909    0.763
+  prefill_on110     110    0    3.01  1043.94   347.0   1449      50.0       0.0    1.010    1.002
+  decode_on32         0   32    3.01   681.82   226.5   1800       0.0     542.2    1.022    1.051
+  split_d48          94   48    3.01  1048.68   348.1   1639      30.1     409.8    0.930    0.758
+  prefill_on94       94    0    3.01  1047.10   348.0   1661      49.6       0.0    1.020    1.009
+  decode_on48         0   48    3.01   672.63   223.3   1800       0.0     520.5    1.049    1.095
+  split_d64          78   64    3.01   941.63   312.3   1800      19.9     470.5    0.949    0.818
+  prefill_on78       78    0    3.01   983.39   326.2   1800      44.8       0.0    1.059    1.119
+  decode_on64         0   64    3.01   695.45   231.0   1800       0.0     558.0    1.012    1.022
+  split_d96          46   96    3.03   843.74   278.2   1800      10.9     495.8    1.002    0.920
+  prefill_on46       46    0    3.01   720.01   239.4   1800      27.6       0.0    1.262    1.815
+  decode_on96         0   96    3.00   703.81   234.4   1800       0.0     570.3    1.005    0.999
+
+Done -> /dev/null, /dev/null
+### SM clock locked at 1500 MHz
+GPU clocks set to "(gpuClkMin 1500, gpuClkMax 1500)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 1500 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 81.3 W
+split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+split: decode on 24 SMs (probe used 24), prefill on 118 SMs (probe used 118), shared SMs 0
+split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+split: decode on 64 SMs (probe used 64), prefill on 78 SMs (probe used 78), shared SMs 0
+split: decode on 96 SMs (probe used 96), prefill on 46 SMs (probe used 46), shared SMs 0
+
+===== co-location: 21 settings, 3.0 s windows =====
+  co-location trial 1/3 done
+  co-location trial 2/3 done
+  co-location trial 3/3 done
+  alone on all SMs: prefill 6888.5 mJ / 19.98 ms per layer, decode 402.80 mJ / 1.774 ms per layer
+
+  setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+  prefill_alone     142    0    3.01  1037.87   344.7   1147      50.0       0.0    1.000    1.000
+  decode_alone        0  142    3.01   683.16   227.1   1500       0.0     563.8    1.000    1.000
+  both_shared       142  142    3.02  1046.01   346.8   1206      45.9      92.8    0.982    0.925
+  split_d16         126   16    3.02  1048.15   347.4   1003      39.5     218.3    0.964    0.849
+  prefill_on126     126    0    3.01  1041.90   346.2   1292      50.5       0.0    0.995    0.991
+  decode_on16         0   16    3.02   583.94   193.6   1500       0.0     346.6    1.387    1.626
+  split_d24         118   24    3.01  1055.60   350.6   1002      37.1     287.0    0.945    0.800
+  prefill_on118     118    0    3.01  1054.18   349.8   1357      50.1       0.0    1.013    0.999
+  decode_on24         0   24    3.01   625.78   208.0   1500       0.0     430.7    1.199    1.309
+  split_d32         110   32    3.02  1054.12   348.7   1037      34.6     358.2    0.911    0.753
+  prefill_on110     110    0    3.01  1046.87   347.8   1456      50.2       0.0    1.006    0.998
+  decode_on32         0   32    3.01   659.67   219.5   1500       0.0     513.7    1.061    1.098
+  split_d48          94   48    3.02  1031.65   342.0   1500      29.5     405.7    0.933    0.764
+  prefill_on94       94    0    3.01   975.90   324.3   1500      45.2       0.0    1.042    1.107
+  decode_on48         0   48    3.01   649.75   215.7   1500       0.0     499.4    1.073    1.129
+  split_d64          78   64    3.02   923.53   306.0   1500      19.3     465.7    0.954    0.825
+  prefill_on78       78    0    3.01   867.54   287.9   1500      37.8       0.0    1.105    1.323
+  decode_on64         0   64    3.01   680.20   225.9   1500       0.0     544.5    1.030    1.035
+  split_d96          46   96    3.03   816.75   269.3   1500      10.6     493.3    0.992    0.921
+  prefill_on46       46    0    3.02   639.49   211.9   1500      23.2       0.0    1.326    2.158
+  decode_on96         0   96    3.01   687.54   228.8   1500       0.0     564.4    1.006    0.999
+
+Done -> /dev/null, /dev/null
+### SM clock locked at 1200 MHz
+GPU clocks set to "(gpuClkMin 1200, gpuClkMax 1200)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 1200 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 80.8 W
+split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+split: decode on 24 SMs (probe used 24), prefill on 118 SMs (probe used 118), shared SMs 0
+split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+split: decode on 64 SMs (probe used 64), prefill on 78 SMs (probe used 78), shared SMs 0
+split: decode on 96 SMs (probe used 96), prefill on 46 SMs (probe used 46), shared SMs 0
+
+===== co-location: 21 settings, 3.0 s windows =====
+  co-location trial 1/3 done
+  co-location trial 2/3 done
+  co-location trial 3/3 done
+  alone on all SMs: prefill 6827.0 mJ / 19.89 ms per layer, decode 400.93 mJ / 1.804 ms per layer
+
+  setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+  prefill_alone     142    0    3.01  1033.15   343.3   1146      50.3       0.0    1.000    1.000
+  decode_alone        0  142    3.00   667.14   222.3   1200       0.0     554.4    1.000    1.000
+  both_shared       142  142    3.02  1044.52   346.1   1197      45.7      92.8    0.991    0.929
+  split_d16         126   16    3.01  1051.40   348.7   1007      39.8     219.4    0.970    0.842
+  prefill_on126     126    0    3.00   999.21   332.8   1200      47.3       0.0    1.031    1.063
+  decode_on16         0   16    3.01   540.72   179.5   1200       0.0     286.8    1.561    1.933
+  split_d24         118   24    3.02  1043.86   345.7   1004      37.2     287.9    0.936    0.794
+  prefill_on118     118    0    3.01   953.17   316.5   1200      44.8       0.0    1.034    1.122
+  decode_on24         0   24    3.01   593.42   196.8   1200       0.0     384.8    1.276    1.441
+  split_d32         110   32    3.02  1046.83   347.0   1039      34.7     358.8    0.911    0.748
+  prefill_on110     110    0    3.01   908.50   301.5   1200      42.1       0.0    1.048    1.193
+  decode_on32         0   32    3.01   629.25   209.3   1200       0.0     468.4    1.115    1.184
+  split_d48          94   48    3.01   975.36   324.2   1200      27.6     388.2    0.942    0.801
+  prefill_on94       94    0    3.02   842.95   279.4   1200      36.8       0.0    1.112    1.366
+  decode_on48         0   48    3.00   625.65   208.5   1200       0.0     466.6    1.115    1.188
+  split_d64          78   64    3.03   882.74   291.7   1200      18.5     451.2    0.949    0.846
+  prefill_on78       78    0    3.03   744.58   245.8   1200      30.7       0.0    1.173    1.638
+  decode_on64         0   64    3.01   652.52   216.6   1200       0.0     523.2    1.033    1.060
+  split_d96          46   96    3.03   803.66   265.6   1200      10.2     486.5    1.002    0.925
+  prefill_on46       46    0    3.05   564.28   185.0   1200      18.7       0.0    1.450    2.691
+  decode_on96         0   96    3.01   670.26   222.6   1200       0.0     555.2    1.000    0.999
+
+Done -> /dev/null, /dev/null
+### SM clock locked at 900 MHz
+GPU clocks set to "(gpuClkMin 900, gpuClkMax 900)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 900 MHz
+native: probe kernel used 142 of 142 SMs
+green context k=96: driver gave 96 SMs, probe kernel used 96
+green context k=64: driver gave 64 SMs, probe kernel used 64
+green context k=48: driver gave 48 SMs, probe kernel used 48
+green context k=32: driver gave 32 SMs, probe kernel used 32
+energy: counter, idle 79.2 W
+split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+split: decode on 24 SMs (probe used 24), prefill on 118 SMs (probe used 118), shared SMs 0
+split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+split: decode on 64 SMs (probe used 64), prefill on 78 SMs (probe used 78), shared SMs 0
+split: decode on 96 SMs (probe used 96), prefill on 46 SMs (probe used 46), shared SMs 0
+
+===== co-location: 21 settings, 3.0 s windows =====
+  co-location trial 1/3 done
+  co-location trial 2/3 done
+  co-location trial 3/3 done
+  alone on all SMs: prefill 7286.3 mJ / 24.76 ms per layer, decode 396.21 mJ / 1.855 ms per layer
+
+  setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+  prefill_alone     142    0    3.02   888.93   294.2    900      40.4       0.0    1.000    1.000
+  decode_alone        0  142    3.01   643.44   213.6    900       0.0     539.1    1.000    1.000
+  both_shared       142  142    3.03   879.03   290.6    900      36.7      74.0    0.979    0.956
+  split_d16         126   16    3.03   978.33   323.3    900      36.0     200.9    0.945    0.791
+  prefill_on126     126    0    3.00   810.18   269.8    900      36.3       0.0    1.020    1.112
+  decode_on16         0   16    3.01   489.20   162.4    900       0.0     220.5    1.860    2.445
+  split_d24         118   24    3.02   994.35   329.1    900      33.8     272.7    0.930    0.745
+  prefill_on118     118    0    3.03   796.10   262.9    900      34.3       0.0    1.051    1.176
+  decode_on24         0   24    3.02   543.84   179.8    900       0.0     306.9    1.479    1.757
+  split_d32         110   32    3.02   976.24   322.9    900      31.1     338.7    0.895    0.715
+  prefill_on110     110    0    3.01   755.79   251.2    900      32.2       0.0    1.069    1.253
+  decode_on32         0   32    3.01   585.34   194.8    900       0.0     404.6    1.215    1.332
+  split_d48          94   48    3.03   897.46   296.0    900      24.4     345.7    0.940    0.803
+  prefill_on94       94    0    3.03   696.25   230.0    900      28.1       0.0    1.124    1.438
+  decode_on48         0   48    3.01   578.06   192.3    900       0.0     415.1    1.169    1.299
+  split_d64          78   64    3.02   828.13   273.8    900      17.3     425.0    0.930    0.822
+  prefill_on78       78    0    3.04   624.64   205.5    900      23.4       0.0    1.207    1.729
+  decode_on64         0   64    3.01   617.43   204.8    900       0.0     488.3    1.059    1.104
+  split_d96          46   96    3.06   774.69   253.0    900       9.8     470.2    0.982    0.897
+  prefill_on46       46    0    3.05   490.41   160.6    900      14.1       0.0    1.565    2.868
+  decode_on96         0   96    3.01   641.42   213.3    900       0.0     540.1    0.997    0.998
+
+Done -> /dev/null, /dev/null
