@@ -1,0 +1,11 @@
+regime,N,fastest,greenest,min_edp,disagree,energy_penalty_of_fastest_pct,time_penalty_of_greenest_pct
+dram,256,S5_warp_per_row/b256,S5_warp_per_row/b256,S5_warp_per_row/b256,False,0.0,0.0
+dram,1024,S7_fastmath/b256,S7_fastmath/b256,S7_fastmath/b256,False,0.0,0.0
+dram,4096,S4_block_vec4/b256,S3_block_shfl/b256,S3_block_shfl/b256,True,2.71,0.19
+dram,16384,S3_block_shfl/b256,S4_block_vec4/b256,S4_block_vec4/b256,True,1.17,0.52
+dram,32768,S4_block_vec4/b512,S3_block_shfl/b512,S3_block_shfl/b512,True,2.38,0.78
+l2,256,S5_warp_per_row/b256,S5_warp_per_row/b256,S5_warp_per_row/b256,False,0.0,0.0
+l2,1024,S5_warp_per_row/b256,S5_warp_per_row/b256,S5_warp_per_row/b256,False,0.0,0.0
+l2,4096,S7_fastmath/b256,S7_fastmath/b256,S7_fastmath/b256,False,0.0,0.0
+l2,16384,S7_fastmath/b256,S7_fastmath/b256,S7_fastmath/b256,False,0.0,0.0
+l2,32768,S7_fastmath/b256,S7_fastmath/b256,S7_fastmath/b256,False,0.0,0.0
