@@ -1,0 +1,28 @@
+metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum,smsp__inst_executed_pipe_xu.sum,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active,gpu__time_duration.sum
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=normal full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+
+=== dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+
+Done. profile_manifest.csv
+18 calls -> ncu_metrics.csv
+  A0_naive_unfused   N= 1024 dram_x=     23.8 l2_x=    176.3 warp_inst=   3186.4M tensor=  0.0% time=   46681.3us
+  A1_tiled_gemm      N= 1024 dram_x=     23.7 l2_x=    125.4 warp_inst=   1017.8M tensor=  0.0% time=    9255.4us
+  A2_unfused_best    N= 1024 dram_x=     15.6 l2_x=     28.7 warp_inst=   1553.6M tensor=  0.0% time=    3432.2us
+  A3_fused_row       N= 1024 dram_x=      0.8 l2_x=      5.8 warp_inst=   1634.5M tensor=  0.0% time=    5364.1us
+  A4_fused_tiled     N= 1024 dram_x=      0.8 l2_x=      6.2 warp_inst=    741.7M tensor=  0.0% time=    2680.6us
+  A5_wmma            N= 1024 dram_x=      0.8 l2_x=      8.6 warp_inst=    150.5M tensor= 20.1% time=    1163.0us
+  A6_mma_regs        N= 1024 dram_x=      0.8 l2_x=      8.4 warp_inst=     99.3M tensor= 61.2% time=     383.1us
+  A7_cp_async        N= 1024 dram_x=      0.8 l2_x=     12.7 warp_inst=     97.8M tensor= 56.6% time=     413.7us
+  A8_exp2            N= 1024 dram_x=      0.8 l2_x=     12.7 warp_inst=     66.4M tensor= 60.2% time=     383.5us
+  A0_naive_unfused   N= 4096 dram_x=     96.8 l2_x=    731.8 warp_inst=  50727.1M tensor=  0.0% time=  729033.8us
+  A1_tiled_gemm      N= 4096 dram_x=     96.8 l2_x=    538.2 warp_inst=  16254.5M tensor=  0.0% time=  134968.5us
+  A2_unfused_best    N= 4096 dram_x=     64.7 l2_x=    114.9 warp_inst=  18846.7M tensor=  0.0% time=   47446.8us
+  A3_fused_row       N= 4096 dram_x=      0.9 l2_x=     16.5 warp_inst=  25719.4M tensor=  0.0% time=   69889.5us
+  A4_fused_tiled     N= 4096 dram_x=      0.9 l2_x=     18.2 warp_inst=  11847.0M tensor=  0.0% time=   36912.0us
+  A5_wmma            N= 4096 dram_x=      0.9 l2_x=     32.4 warp_inst=   2383.9M tensor= 21.0% time=   17027.7us
+  A6_mma_regs        N= 4096 dram_x=      1.6 l2_x=     33.2 warp_inst=   1570.7M tensor= 66.4% time=    5386.3us
+  A7_cp_async        N= 4096 dram_x=      1.4 l2_x=     49.2 warp_inst=   1545.9M tensor= 60.3% time=    5925.5us
+  A8_exp2            N= 4096 dram_x=      1.1 l2_x=     48.9 warp_inst=   1042.6M tensor= 64.9% time=    5509.7us
+wrote ncu_metrics.csv

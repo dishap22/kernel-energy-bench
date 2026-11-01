@@ -1,0 +1,16 @@
+metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum,smsp__inst_executed_pipe_xu.sum,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active,gpu__time_duration.sum
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=normal full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+
+=== dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+
+Done. profile_manifest_a9.csv
+6 calls -> ncu_metrics_a9.csv
+  A6_mma_regs        N= 1024 dram_x=      0.8 l2_x=      8.4 warp_inst=     99.3M tensor= 61.2% time=     385.3us
+  A8_exp2            N= 1024 dram_x=      0.8 l2_x=     12.7 warp_inst=     66.4M tensor= 60.3% time=     389.6us
+  A9_exp2_sync       N= 1024 dram_x=      0.8 l2_x=      8.4 warp_inst=     68.1M tensor= 67.1% time=     349.8us
+  A6_mma_regs        N= 4096 dram_x=      0.9 l2_x=     32.5 warp_inst=   1570.7M tensor= 66.4% time=    5382.8us
+  A8_exp2            N= 4096 dram_x=      0.9 l2_x=     48.7 warp_inst=   1042.6M tensor= 64.9% time=    5507.5us
+  A9_exp2_sync       N= 4096 dram_x=      0.9 l2_x=     32.6 warp_inst=   1071.6M tensor= 72.6% time=    4923.1us
+wrote ncu_metrics_a9.csv

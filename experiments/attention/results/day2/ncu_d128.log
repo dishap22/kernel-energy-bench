@@ -1,0 +1,22 @@
+metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum,smsp__inst_executed_pipe_xu.sum,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active,gpu__time_duration.sum
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=normal full  B=4 H=32 N=1024 D=128  (Q/K/V/O 33.6 MB each in fp16, 68.72 GFLOP) ===
+
+=== dist=normal full  B=4 H=32 N=4096 D=128  (Q/K/V/O 134.2 MB each in fp16, 1099.51 GFLOP) ===
+
+Done. profile_manifest_d128.csv
+12 calls -> ncu_metrics_d128.csv
+  A2_unfused_best    N= 1024 dram_x=      8.3 l2_x=     22.5 warp_inst=   2357.7M tensor=  0.0% time=    5334.7us
+  A4_fused_tiled     N= 1024 dram_x=      1.1 l2_x=     38.9 warp_inst=   1507.6M tensor=  0.0% time=    8763.2us
+  A5_wmma            N= 1024 dram_x=      0.8 l2_x=     10.3 warp_inst=    193.7M tensor= 17.4% time=    2641.3us
+  A6_mma_regs        N= 1024 dram_x=      0.8 l2_x=      8.6 warp_inst=    135.0M tensor= 53.7% time=     904.3us
+  A8_exp2            N= 1024 dram_x=      0.8 l2_x=     12.8 warp_inst=    104.7M tensor= 53.0% time=     874.8us
+  A9_exp2_sync       N= 1024 dram_x=      0.8 l2_x=      8.5 warp_inst=    103.9M tensor= 60.3% time=     802.6us
+  A2_unfused_best    N= 4096 dram_x=     32.8 l2_x=     89.7 warp_inst=  31689.0M tensor=  0.0% time=   74391.0us
+  A4_fused_tiled     N= 4096 dram_x=      1.5 l2_x=    144.5 warp_inst=  24079.1M tensor=  0.0% time=  126585.7us
+  A5_wmma            N= 4096 dram_x=      1.0 l2_x=     34.3 warp_inst=   3064.9M tensor= 18.9% time=   37738.5us
+  A6_mma_regs        N= 4096 dram_x=      1.0 l2_x=     32.1 warp_inst=   2130.0M tensor= 58.1% time=   12323.6us
+  A8_exp2            N= 4096 dram_x=      1.0 l2_x=     48.8 warp_inst=   1647.4M tensor= 57.2% time=   12495.8us
+  A9_exp2_sync       N= 4096 dram_x=      1.0 l2_x=     31.3 warp_inst=   1633.0M tensor= 66.0% time=   10828.9us
+wrote ncu_metrics_d128.csv

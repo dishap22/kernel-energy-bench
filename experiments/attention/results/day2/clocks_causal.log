@@ -1,0 +1,386 @@
+### SM clock locked at 2100 MHz
+GPU clocks set to "(gpuClkMin 2100, gpuClkMax 2100)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Measuring idle power for 3.0 s ...
+Idle power: 65.66 W
+
+=== dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=6.402e-04 mean_abs=4.388e-05 max_rel=2.343e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=4.691e-04 mean_abs=3.027e-05 max_rel=1.717e-04  PASS
+  check A5_wmma            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256       1690.2     590.2136     479.2391    347.1    10.17    27.868
+  A4_fused_tiled       128        880.9     226.3529     168.5140    255.7    19.52     9.799
+  A5_wmma              128        340.6      82.6343      60.2688    241.3    50.48     3.505
+  A6_mma_regs          128        160.1      51.4685      40.9567    319.5   107.41     2.382
+  A7_cp_async          128        165.0      57.5778      46.7449    347.5   104.23     2.718
+  A8_exp2              128        146.4      49.6264      40.0172    337.3   117.50     2.327
+  A9_exp2_sync         128        141.7      47.0255      37.7230    330.0   121.38     2.194
+
+=== dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+  check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256      22037.3    7722.4348    6275.4878    348.4    12.48    22.825
+  A4_fused_tiled       128      10265.1    3433.0374    2759.0445    332.6    26.78    10.035
+  A5_wmma              128       4544.2    1377.6764    1079.3120    301.3    60.51     3.926
+  A6_mma_regs          128       2625.6     915.1516     742.7563    346.4   104.72     2.701
+  A7_cp_async          128       2834.1     975.8663     789.7844    342.4    97.01     2.873
+  A8_exp2              128       2522.6     875.0485     709.4198    344.9   108.99     2.580
+  A9_exp2_sync         128       2340.8     827.5516     673.8565    351.6   117.46     2.451
+
+Done. results_clocks_causal.csv
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+Idle power: 83.41 W
+
+=== dist=normal causal B=4 H=32 N=1024 D=64 (17.20 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.304e-04 PASS
+  check torch_naive_fp16     max_abs=8.304e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16            141.2      46.5454    327.8   121.80     2.022
+  torch_naive_fp16           3500.7     926.4116    263.2     4.91    36.892
+
+=== dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.755e-04 PASS
+  check torch_naive_fp16     max_abs=8.755e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16           1853.9     645.7309    346.4   148.31     1.786
+  torch_naive_fp16          54646.6   14915.9714    271.2     5.03    37.673
+
+Done. results_clocks_causal_torch.csv
+### SM clock locked at 1800 MHz
+GPU clocks set to "(gpuClkMin 1800, gpuClkMax 1800)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Measuring idle power for 3.0 s ...
+Idle power: 81.68 W
+
+=== dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=6.402e-04 mean_abs=4.388e-05 max_rel=2.343e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=4.691e-04 mean_abs=3.027e-05 max_rel=1.717e-04  PASS
+  check A5_wmma            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256       1819.2     628.4574     479.8640    343.9     9.45    27.905
+  A4_fused_tiled       128       1022.8     251.9852     168.4424    245.1    16.81     9.795
+  A5_wmma              128        396.0      95.0696      62.7222    238.7    43.42     3.647
+  A6_mma_regs          128        170.0      56.7700      42.8848    331.9   101.16     2.494
+  A7_cp_async          128        172.4      60.3305      46.2517    348.5    99.77     2.690
+  A8_exp2              128        155.0      53.7640      41.1036    344.8   110.94     2.390
+  A9_exp2_sync         128        150.3      49.4034      37.1239    326.9   114.38     2.159
+
+=== dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+  check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256      21990.5    7758.7312    5962.5788    350.7    12.50    21.686
+  A4_fused_tiled       128      11959.6    3486.7302    2509.8878    289.5    22.99     9.129
+  A5_wmma              128       5295.5    1443.2099    1010.6822    270.8    51.92     3.676
+  A6_mma_regs          128       2641.6     915.8833     700.1169    344.6   104.08     2.546
+  A7_cp_async          128       2837.6     989.8077     758.0392    346.5    96.89     2.757
+  A8_exp2              128       2550.4     893.7725     685.4597    348.0   107.80     2.493
+  A9_exp2_sync         128       2348.0     814.1678     622.3888    344.8   117.10     2.264
+
+Done. results_clocks_causal.csv
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+Idle power: 81.56 W
+
+=== dist=normal causal B=4 H=32 N=1024 D=64 (17.20 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.304e-04 PASS
+  check torch_naive_fp16     max_abs=8.304e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16            140.7      46.2932    326.4   122.19     2.024
+  torch_naive_fp16           3512.9     928.2357    262.6     4.90    37.316
+
+=== dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.755e-04 PASS
+  check torch_naive_fp16     max_abs=8.755e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16           1853.3     642.8303    345.1   148.36     1.788
+  torch_naive_fp16          55804.0   15292.9429    271.9     4.93    39.067
+
+Done. results_clocks_causal_torch.csv
+### SM clock locked at 1500 MHz
+GPU clocks set to "(gpuClkMin 1500, gpuClkMax 1500)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Measuring idle power for 3.0 s ...
+Idle power: 81.38 W
+
+=== dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=6.402e-04 mean_abs=4.388e-05 max_rel=2.343e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=4.691e-04 mean_abs=3.027e-05 max_rel=1.717e-04  PASS
+  check A5_wmma            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256       1905.5     633.3569     478.2954    330.5     9.02    27.813
+  A4_fused_tiled       128       1226.8     263.9892     164.1534    213.8    14.02     9.546
+  A5_wmma              128        474.6      97.6433      59.0248    204.7    36.24     3.432
+  A6_mma_regs          128        180.4      57.7336      43.0538    318.3    95.33     2.504
+  A7_cp_async          128        180.8      60.2177      45.5049    330.8    95.12     2.646
+  A8_exp2              128        169.4      54.8799      41.0940    322.4   101.51     2.390
+  A9_exp2_sync         128        161.9      49.7225      36.5499    304.9   106.24     2.125
+
+=== dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+  check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256      22329.4    7620.5963    5803.4865    338.1    12.31    21.108
+  A4_fused_tiled       128      14347.4    3610.6143    2443.0629    249.7    19.16     8.886
+  A5_wmma              128       6346.9    1510.0493     993.5583    236.4    43.32     3.614
+  A6_mma_regs          128       2635.7     909.6704     695.1814    343.6   104.31     2.528
+  A7_cp_async          128       2824.5     980.7270     750.8754    345.6    97.34     2.731
+  A8_exp2              128       2541.1     901.1268     694.3407    352.1   108.20     2.525
+  A9_exp2_sync         128       2350.3     838.9978     647.7329    355.1   116.98     2.356
+
+Done. results_clocks_causal.csv
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+Idle power: 79.66 W
+
+=== dist=normal causal B=4 H=32 N=1024 D=64 (17.20 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.304e-04 PASS
+  check torch_naive_fp16     max_abs=8.304e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16            156.4      48.1103    305.2   109.95     2.073
+  torch_naive_fp16           3530.7     893.9070    251.7     4.87    35.626
+
+=== dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.755e-04 PASS
+  check torch_naive_fp16     max_abs=8.755e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16           1849.8     631.8994    339.6   148.63     1.762
+  torch_naive_fp16          57938.5   14881.8627    254.9     4.75    37.340
+
+Done. results_clocks_causal_torch.csv
+### SM clock locked at 1200 MHz
+GPU clocks set to "(gpuClkMin 1200, gpuClkMax 1200)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Measuring idle power for 3.0 s ...
+Idle power: 79.06 W
+
+=== dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=6.402e-04 mean_abs=4.388e-05 max_rel=2.343e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=4.691e-04 mean_abs=3.027e-05 max_rel=1.717e-04  PASS
+  check A5_wmma            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256       2198.4     696.1514     522.3454    314.4     7.82    30.375
+  A4_fused_tiled       128       1532.6     289.4722     168.3057    187.6    11.22     9.787
+  A5_wmma              128        591.5     105.6924      58.9269    177.8    29.07     3.427
+  A6_mma_regs          128        214.0      58.7731      41.8539    273.2    80.36     2.434
+  A7_cp_async          128        218.5      62.4929      45.2223    284.5    78.72     2.630
+  A8_exp2              128        205.3      56.4099      40.1820    273.4    83.78     2.337
+  A9_exp2_sync         128        193.7      52.1849      36.8728    267.8    88.79     2.144
+
+=== dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+  check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256      24851.0    7880.3374    5915.6510    315.3    11.06    21.516
+  A4_fused_tiled       128      17921.4    3838.7232    2421.8775    212.3    15.34     8.809
+  A5_wmma              128       7917.8    1643.1378    1017.1708    206.1    34.73     3.700
+  A6_mma_regs          128       2616.4     912.9858     706.1358    347.0   105.08     2.568
+  A7_cp_async          128       2819.9     968.5344     745.5955    341.2    97.50     2.712
+  A8_exp2              128       2602.5     892.6736     686.9216    341.1   105.65     2.498
+  A9_exp2_sync         128       2355.5     823.9089     637.6864    348.1   116.72     2.319
+
+Done. results_clocks_causal.csv
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+Idle power: 78.36 W
+
+=== dist=normal causal B=4 H=32 N=1024 D=64 (17.20 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.304e-04 PASS
+  check torch_naive_fp16     max_abs=8.304e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16            186.3      49.5762    264.6    92.33     2.034
+  torch_naive_fp16           3549.8     914.2637    255.9     4.84    36.990
+
+=== dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.755e-04 PASS
+  check torch_naive_fp16     max_abs=8.755e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16           2151.2     660.9818    305.7   127.81     1.791
+  torch_naive_fp16          60917.4   15221.8542    247.7     4.51    38.002
+
+Done. results_clocks_causal_torch.csv
+### SM clock locked at 900 MHz
+GPU clocks set to "(gpuClkMin 900, gpuClkMax 900)" for GPU 00000000:B1:00.0
+All done.
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Measuring idle power for 3.0 s ...
+Idle power: 77.53 W
+
+=== dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=6.402e-04 mean_abs=4.388e-05 max_rel=2.343e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=4.691e-04 mean_abs=3.027e-05 max_rel=1.717e-04  PASS
+  check A5_wmma            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256       2819.8     732.3231     513.7166    258.4     6.10    29.873
+  A4_fused_tiled       128       2041.7     320.5206     162.2365    156.1     8.42     9.434
+  A5_wmma              128        786.7     121.9375      60.9482    154.3    21.86     3.544
+  A6_mma_regs          128        276.9      61.8202      40.3561    221.9    62.11     2.347
+  A7_cp_async          128        290.1      65.3441      42.8569    223.9    59.29     2.492
+  A8_exp2              128        272.4      59.6378      38.5162    217.6    63.12     2.240
+  A9_exp2_sync         128        252.4      54.8086      35.2379    215.8    68.12     2.049
+
+=== dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+  check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+  check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.827e-05 max_rel=2.734e-04  PASS
+  check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A2_unfused_best      256      29561.7    8289.3284    5997.5179    278.4     9.30    21.814
+  A4_fused_tiled       128      23893.7    4160.0595    2307.6703    172.9    11.51     8.393
+  A5_wmma              128      10538.8    1743.6211     926.5852    164.5    26.09     3.370
+  A6_mma_regs          128       3412.5     941.2040     676.6476    274.5    80.57     2.461
+  A7_cp_async          128       3705.6    1021.8062     734.5249    273.5    74.20     2.672
+  A8_exp2              128       3453.9     927.8328     660.0674    267.0    79.61     2.401
+  A9_exp2_sync         128       3116.0     855.3745     613.8062    273.0    88.24     2.232
+
+Done. results_clocks_causal.csv
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+Idle power: 74.12 W
+
+=== dist=normal causal B=4 H=32 N=1024 D=64 (17.20 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.304e-04 PASS
+  check torch_naive_fp16     max_abs=8.304e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16            244.1      52.9555    215.8    70.44     2.027
+  torch_naive_fp16           3601.5     869.6887    239.9     4.77    35.050
+
+=== dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+  check torch_flash_fp16     max_abs=8.755e-04 PASS
+  check torch_naive_fp16     max_abs=8.755e-04 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_flash_fp16           2853.2     696.5361    242.6    96.36     1.764
+  torch_naive_fp16          66219.8   15247.2000    229.0     4.15    37.604
+
+Done. results_clocks_causal_torch.csv
+Done -> results_clocks_causal.csv results_clocks_causal_torch.csv (the sm_mhz column holds the clock each row actually ran at)

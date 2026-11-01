@@ -1,0 +1,531 @@
+0  A0_naive_unfused   K1  3 kernel(s)  fixed block
+1  A1_tiled_gemm          3 kernel(s)  fixed block
+2  A2_unfused_best        3 kernel(s)  fixed block
+3  A3_fused_row       K2  1 kernel(s)  block from --blocks
+4  A4_fused_tiled     K3  1 kernel(s)  block from --blocks
+5  A5_wmma            K4  1 kernel(s)  fixed block
+6  A6_mma_regs            1 kernel(s)  fixed block
+7  A7_cp_async            1 kernel(s)  fixed block
+8  A8_exp2                1 kernel(s)  fixed block
+9  A9_exp2_sync           1 kernel(s)  fixed block
+name, clocks.current.sm [MHz], clocks.max.sm [MHz], power.limit [W], temperature.gpu
+NVIDIA L40S, 2520 MHz, 2520 MHz, 350.00 W, 65
+### 1/3 correctness vs FP64 (normal + peaked inputs, full + causal)
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=normal full  B=1 H=32 N=1024 D=64  (Q/K/V/O 4.2 MB each in fp16, 8.59 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=2.394e-04 mean_abs=2.621e-05 max_rel=1.101e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=2.394e-04 mean_abs=2.621e-05 max_rel=1.101e-03  PASS
+  check A2_unfused_best    block=256  max_abs=2.394e-04 mean_abs=2.625e-05 max_rel=1.101e-03  PASS
+  check A3_fused_row       block=64   max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A3_fused_row       block=128  max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A5_wmma            block=128  max_abs=1.810e-04 mean_abs=1.892e-05 max_rel=8.320e-04  PASS
+  check A6_mma_regs        block=128  max_abs=1.810e-04 mean_abs=1.892e-05 max_rel=8.320e-04  PASS
+  check A7_cp_async        block=128  max_abs=1.810e-04 mean_abs=1.892e-05 max_rel=8.320e-04  PASS
+  check A8_exp2            block=128  max_abs=1.810e-04 mean_abs=1.894e-05 max_rel=8.320e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=1.810e-04 mean_abs=1.894e-05 max_rel=8.320e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=normal full  B=1 H=32 N=4096 D=64  (Q/K/V/O 16.8 MB each in fp16, 137.44 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=1.154e-04 mean_abs=1.398e-05 max_rel=9.383e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=1.154e-04 mean_abs=1.398e-05 max_rel=9.383e-04  PASS
+  check A2_unfused_best    block=256  max_abs=1.154e-04 mean_abs=1.398e-05 max_rel=9.383e-04  PASS
+  check A3_fused_row       block=64   max_abs=5.573e-05 mean_abs=8.948e-06 max_rel=4.532e-04  PASS
+  check A3_fused_row       block=128  max_abs=5.573e-05 mean_abs=8.948e-06 max_rel=4.532e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=5.573e-05 mean_abs=8.959e-06 max_rel=4.532e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=5.573e-05 mean_abs=8.959e-06 max_rel=4.532e-04  PASS
+  check A5_wmma            block=128  max_abs=5.573e-05 mean_abs=9.839e-06 max_rel=4.532e-04  PASS
+  check A6_mma_regs        block=128  max_abs=5.573e-05 mean_abs=9.838e-06 max_rel=4.532e-04  PASS
+  check A7_cp_async        block=128  max_abs=5.573e-05 mean_abs=9.838e-06 max_rel=4.532e-04  PASS
+  check A8_exp2            block=128  max_abs=5.573e-05 mean_abs=9.850e-06 max_rel=4.532e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=5.573e-05 mean_abs=9.850e-06 max_rel=4.532e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=normal full  B=1 H=32 N=8192 D=64  (Q/K/V/O 33.6 MB each in fp16, 549.76 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=5.616e-05 mean_abs=9.506e-06 max_rel=7.412e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=5.616e-05 mean_abs=9.506e-06 max_rel=7.412e-04  PASS
+  check A2_unfused_best    block=256  max_abs=5.616e-05 mean_abs=9.472e-06 max_rel=7.412e-04  PASS
+  check A3_fused_row       block=64   max_abs=3.820e-05 mean_abs=6.087e-06 max_rel=5.042e-04  PASS
+  check A3_fused_row       block=128  max_abs=3.820e-05 mean_abs=6.087e-06 max_rel=5.042e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=3.820e-05 mean_abs=6.088e-06 max_rel=5.042e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=3.820e-05 mean_abs=6.088e-06 max_rel=5.042e-04  PASS
+  check A5_wmma            block=128  max_abs=4.104e-05 mean_abs=6.700e-06 max_rel=5.416e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.104e-05 mean_abs=6.700e-06 max_rel=5.416e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.104e-05 mean_abs=6.700e-06 max_rel=5.416e-04  PASS
+  check A8_exp2            block=128  max_abs=4.104e-05 mean_abs=6.711e-06 max_rel=5.416e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.104e-05 mean_abs=6.711e-06 max_rel=5.416e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+Done. check_normal.csv
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=peaked full  B=1 H=32 N=1024 D=64  (Q/K/V/O 4.2 MB each in fp16, 8.59 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=7.919e-03 mean_abs=5.671e-04 max_rel=2.537e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=7.919e-03 mean_abs=5.671e-04 max_rel=2.537e-03  PASS
+  check A2_unfused_best    block=256  max_abs=7.919e-03 mean_abs=5.672e-04 max_rel=2.537e-03  PASS
+  check A3_fused_row       block=64   max_abs=3.698e-03 mean_abs=2.867e-04 max_rel=1.185e-03  PASS
+  check A3_fused_row       block=128  max_abs=3.698e-03 mean_abs=2.867e-04 max_rel=1.185e-03  PASS
+  check A4_fused_tiled     block=64   max_abs=3.698e-03 mean_abs=2.867e-04 max_rel=1.185e-03  PASS
+  check A4_fused_tiled     block=128  max_abs=3.698e-03 mean_abs=2.867e-04 max_rel=1.185e-03  PASS
+  check A5_wmma            block=128  max_abs=3.698e-03 mean_abs=2.882e-04 max_rel=1.185e-03  PASS
+  check A6_mma_regs        block=128  max_abs=3.698e-03 mean_abs=2.882e-04 max_rel=1.185e-03  PASS
+  check A7_cp_async        block=128  max_abs=3.698e-03 mean_abs=2.882e-04 max_rel=1.185e-03  PASS
+  check A8_exp2            block=128  max_abs=3.698e-03 mean_abs=2.883e-04 max_rel=1.185e-03  PASS
+  check A9_exp2_sync       block=128  max_abs=3.698e-03 mean_abs=2.883e-04 max_rel=1.185e-03  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=peaked full  B=1 H=32 N=4096 D=64  (Q/K/V/O 16.8 MB each in fp16, 137.44 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=6.706e-03 mean_abs=5.375e-04 max_rel=1.994e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=6.706e-03 mean_abs=5.375e-04 max_rel=1.994e-03  PASS
+  check A2_unfused_best    block=256  max_abs=6.706e-03 mean_abs=5.375e-04 max_rel=1.994e-03  PASS
+  check A3_fused_row       block=64   max_abs=4.265e-03 mean_abs=2.897e-04 max_rel=1.268e-03  PASS
+  check A3_fused_row       block=128  max_abs=4.265e-03 mean_abs=2.897e-04 max_rel=1.268e-03  PASS
+  check A4_fused_tiled     block=64   max_abs=4.265e-03 mean_abs=2.898e-04 max_rel=1.268e-03  PASS
+  check A4_fused_tiled     block=128  max_abs=4.265e-03 mean_abs=2.898e-04 max_rel=1.268e-03  PASS
+  check A5_wmma            block=128  max_abs=4.265e-03 mean_abs=2.898e-04 max_rel=1.268e-03  PASS
+  check A6_mma_regs        block=128  max_abs=4.265e-03 mean_abs=2.898e-04 max_rel=1.268e-03  PASS
+  check A7_cp_async        block=128  max_abs=4.265e-03 mean_abs=2.898e-04 max_rel=1.268e-03  PASS
+  check A8_exp2            block=128  max_abs=4.265e-03 mean_abs=2.897e-04 max_rel=1.268e-03  PASS
+  check A9_exp2_sync       block=128  max_abs=4.265e-03 mean_abs=2.897e-04 max_rel=1.268e-03  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=peaked full  B=1 H=32 N=8192 D=64  (Q/K/V/O 33.6 MB each in fp16, 549.76 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=5.478e-03 mean_abs=5.369e-04 max_rel=1.995e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=5.478e-03 mean_abs=5.369e-04 max_rel=1.995e-03  PASS
+  check A2_unfused_best    block=256  max_abs=5.478e-03 mean_abs=5.356e-04 max_rel=1.995e-03  PASS
+  check A3_fused_row       block=64   max_abs=2.374e-03 mean_abs=2.447e-04 max_rel=8.645e-04  PASS
+  check A3_fused_row       block=128  max_abs=2.374e-03 mean_abs=2.447e-04 max_rel=8.645e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=2.374e-03 mean_abs=2.446e-04 max_rel=8.645e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=2.374e-03 mean_abs=2.446e-04 max_rel=8.645e-04  PASS
+  check A5_wmma            block=128  max_abs=2.252e-03 mean_abs=2.459e-04 max_rel=8.200e-04  PASS
+  check A6_mma_regs        block=128  max_abs=2.252e-03 mean_abs=2.459e-04 max_rel=8.200e-04  PASS
+  check A7_cp_async        block=128  max_abs=2.252e-03 mean_abs=2.459e-04 max_rel=8.200e-04  PASS
+  check A8_exp2            block=128  max_abs=2.252e-03 mean_abs=2.459e-04 max_rel=8.200e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=2.252e-03 mean_abs=2.459e-04 max_rel=8.200e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+Done. check_peaked.csv
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=normal causal  B=1 H=32 N=1024 D=64  (Q/K/V/O 4.2 MB each in fp16, 4.30 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=8.848e-04 mean_abs=4.468e-05 max_rel=3.303e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=8.848e-04 mean_abs=4.468e-05 max_rel=3.303e-04  PASS
+  check A2_unfused_best    block=256  max_abs=8.848e-04 mean_abs=4.467e-05 max_rel=3.303e-04  PASS
+  check A3_fused_row       block=64   max_abs=8.848e-04 mean_abs=3.174e-05 max_rel=3.303e-04  PASS
+  check A3_fused_row       block=128  max_abs=8.848e-04 mean_abs=3.174e-05 max_rel=3.303e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=8.848e-04 mean_abs=3.174e-05 max_rel=3.303e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=8.848e-04 mean_abs=3.174e-05 max_rel=3.303e-04  PASS
+  check A5_wmma            block=128  max_abs=8.848e-04 mean_abs=3.450e-05 max_rel=3.303e-04  PASS
+  check A6_mma_regs        block=128  max_abs=8.848e-04 mean_abs=3.450e-05 max_rel=3.303e-04  PASS
+  check A7_cp_async        block=128  max_abs=8.848e-04 mean_abs=3.450e-05 max_rel=3.303e-04  PASS
+  check A8_exp2            block=128  max_abs=8.848e-04 mean_abs=3.449e-05 max_rel=3.303e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=8.848e-04 mean_abs=3.449e-05 max_rel=3.303e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=normal causal  B=1 H=32 N=4096 D=64  (Q/K/V/O 16.8 MB each in fp16, 68.74 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=6.070e-04 mean_abs=2.636e-05 max_rel=2.176e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=6.070e-04 mean_abs=2.636e-05 max_rel=2.176e-04  PASS
+  check A2_unfused_best    block=256  max_abs=6.070e-04 mean_abs=2.636e-05 max_rel=2.176e-04  PASS
+  check A3_fused_row       block=64   max_abs=6.070e-04 mean_abs=1.814e-05 max_rel=2.176e-04  PASS
+  check A3_fused_row       block=128  max_abs=6.070e-04 mean_abs=1.814e-05 max_rel=2.176e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=6.070e-04 mean_abs=1.814e-05 max_rel=2.176e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=6.070e-04 mean_abs=1.814e-05 max_rel=2.176e-04  PASS
+  check A5_wmma            block=128  max_abs=6.070e-04 mean_abs=1.946e-05 max_rel=2.176e-04  PASS
+  check A6_mma_regs        block=128  max_abs=6.070e-04 mean_abs=1.946e-05 max_rel=2.176e-04  PASS
+  check A7_cp_async        block=128  max_abs=6.070e-04 mean_abs=1.946e-05 max_rel=2.176e-04  PASS
+  check A8_exp2            block=128  max_abs=6.070e-04 mean_abs=1.947e-05 max_rel=2.176e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=6.070e-04 mean_abs=1.947e-05 max_rel=2.176e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=normal causal  B=1 H=32 N=8192 D=64  (Q/K/V/O 33.6 MB each in fp16, 274.91 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=9.246e-04 mean_abs=1.963e-05 max_rel=3.119e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=9.246e-04 mean_abs=1.963e-05 max_rel=3.119e-04  PASS
+  check A2_unfused_best    block=256  max_abs=9.246e-04 mean_abs=1.964e-05 max_rel=3.119e-04  PASS
+  check A3_fused_row       block=64   max_abs=9.246e-04 mean_abs=1.329e-05 max_rel=3.119e-04  PASS
+  check A3_fused_row       block=128  max_abs=9.246e-04 mean_abs=1.329e-05 max_rel=3.119e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=9.246e-04 mean_abs=1.330e-05 max_rel=3.119e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=9.246e-04 mean_abs=1.330e-05 max_rel=3.119e-04  PASS
+  check A5_wmma            block=128  max_abs=9.246e-04 mean_abs=1.434e-05 max_rel=3.119e-04  PASS
+  check A6_mma_regs        block=128  max_abs=9.246e-04 mean_abs=1.434e-05 max_rel=3.119e-04  PASS
+  check A7_cp_async        block=128  max_abs=9.246e-04 mean_abs=1.434e-05 max_rel=3.119e-04  PASS
+  check A8_exp2            block=128  max_abs=9.246e-04 mean_abs=1.435e-05 max_rel=3.119e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=9.246e-04 mean_abs=1.435e-05 max_rel=3.119e-04  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+Done. check_normal.csv
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=peaked causal  B=1 H=32 N=1024 D=64  (Q/K/V/O 4.2 MB each in fp16, 4.30 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=4.380e-03 mean_abs=5.311e-04 max_rel=1.402e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=4.380e-03 mean_abs=5.311e-04 max_rel=1.402e-03  PASS
+  check A2_unfused_best    block=256  max_abs=4.380e-03 mean_abs=5.310e-04 max_rel=1.402e-03  PASS
+  check A3_fused_row       block=64   max_abs=3.294e-03 mean_abs=2.756e-04 max_rel=1.054e-03  PASS
+  check A3_fused_row       block=128  max_abs=3.294e-03 mean_abs=2.756e-04 max_rel=1.054e-03  PASS
+  check A4_fused_tiled     block=64   max_abs=3.294e-03 mean_abs=2.756e-04 max_rel=1.054e-03  PASS
+  check A4_fused_tiled     block=128  max_abs=3.294e-03 mean_abs=2.756e-04 max_rel=1.054e-03  PASS
+  check A5_wmma            block=128  max_abs=3.477e-03 mean_abs=2.766e-04 max_rel=1.113e-03  PASS
+  check A6_mma_regs        block=128  max_abs=3.477e-03 mean_abs=2.766e-04 max_rel=1.113e-03  PASS
+  check A7_cp_async        block=128  max_abs=3.477e-03 mean_abs=2.766e-04 max_rel=1.113e-03  PASS
+  check A8_exp2            block=128  max_abs=3.477e-03 mean_abs=2.766e-04 max_rel=1.113e-03  PASS
+  check A9_exp2_sync       block=128  max_abs=3.477e-03 mean_abs=2.766e-04 max_rel=1.113e-03  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=peaked causal  B=1 H=32 N=4096 D=64  (Q/K/V/O 16.8 MB each in fp16, 68.74 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=6.774e-03 mean_abs=5.622e-04 max_rel=1.993e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=6.774e-03 mean_abs=5.622e-04 max_rel=1.993e-03  PASS
+  check A2_unfused_best    block=256  max_abs=6.774e-03 mean_abs=5.620e-04 max_rel=1.993e-03  PASS
+  check A3_fused_row       block=64   max_abs=4.821e-03 mean_abs=3.006e-04 max_rel=1.418e-03  PASS
+  check A3_fused_row       block=128  max_abs=4.821e-03 mean_abs=3.006e-04 max_rel=1.418e-03  PASS
+  check A4_fused_tiled     block=64   max_abs=4.821e-03 mean_abs=3.008e-04 max_rel=1.418e-03  PASS
+  check A4_fused_tiled     block=128  max_abs=4.821e-03 mean_abs=3.008e-04 max_rel=1.418e-03  PASS
+  check A5_wmma            block=128  max_abs=4.821e-03 mean_abs=3.037e-04 max_rel=1.418e-03  PASS
+  check A6_mma_regs        block=128  max_abs=4.821e-03 mean_abs=3.037e-04 max_rel=1.418e-03  PASS
+  check A7_cp_async        block=128  max_abs=4.821e-03 mean_abs=3.037e-04 max_rel=1.418e-03  PASS
+  check A8_exp2            block=128  max_abs=4.821e-03 mean_abs=3.037e-04 max_rel=1.418e-03  PASS
+  check A9_exp2_sync       block=128  max_abs=4.821e-03 mean_abs=3.037e-04 max_rel=1.418e-03  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+=== dist=peaked causal  B=1 H=32 N=8192 D=64  (Q/K/V/O 33.6 MB each in fp16, 274.91 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=5.670e-03 mean_abs=5.362e-04 max_rel=1.913e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=5.670e-03 mean_abs=5.362e-04 max_rel=1.913e-03  PASS
+  check A2_unfused_best    block=256  max_abs=5.670e-03 mean_abs=5.353e-04 max_rel=1.913e-03  PASS
+  check A3_fused_row       block=64   max_abs=4.637e-03 mean_abs=2.768e-04 max_rel=1.564e-03  PASS
+  check A3_fused_row       block=128  max_abs=4.637e-03 mean_abs=2.768e-04 max_rel=1.564e-03  PASS
+  check A4_fused_tiled     block=64   max_abs=4.637e-03 mean_abs=2.769e-04 max_rel=1.564e-03  PASS
+  check A4_fused_tiled     block=128  max_abs=4.637e-03 mean_abs=2.769e-04 max_rel=1.564e-03  PASS
+  check A5_wmma            block=128  max_abs=4.637e-03 mean_abs=2.761e-04 max_rel=1.564e-03  PASS
+  check A6_mma_regs        block=128  max_abs=4.637e-03 mean_abs=2.761e-04 max_rel=1.564e-03  PASS
+  check A7_cp_async        block=128  max_abs=4.637e-03 mean_abs=2.761e-04 max_rel=1.564e-03  PASS
+  check A8_exp2            block=128  max_abs=4.637e-03 mean_abs=2.760e-04 max_rel=1.564e-03  PASS
+  check A9_exp2_sync       block=128  max_abs=4.637e-03 mean_abs=2.760e-04 max_rel=1.564e-03  PASS
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+  A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+  A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+  A3_fused_row          64          nan          nan          nan      nan      nan       nan
+  A3_fused_row         128          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled        64          nan          nan          nan      nan      nan       nan
+  A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+  A5_wmma              128          nan          nan          nan      nan      nan       nan
+  A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+  A7_cp_async          128          nan          nan          nan      nan      nan       nan
+  A8_exp2              128          nan          nan          nan      nan      nan       nan
+  A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+
+Done. check_peaked.csv
+### 2/3 energy sweep, causal=0
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Measuring idle power for 3.0 s ...
+Idle power: 97.20 W
+
+=== dist=normal full  B=1 H=32 N=1024 D=64  (Q/K/V/O 4.2 MB each in fp16, 8.59 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=2.394e-04 mean_abs=2.621e-05 max_rel=1.101e-03  PASS
+  check A1_tiled_gemm      block=256  max_abs=2.394e-04 mean_abs=2.621e-05 max_rel=1.101e-03  PASS
+  check A2_unfused_best    block=256  max_abs=2.394e-04 mean_abs=2.625e-05 max_rel=1.101e-03  PASS
+  check A3_fused_row       block=64   max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A3_fused_row       block=128  max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=1.810e-04 mean_abs=1.725e-05 max_rel=8.320e-04  PASS
+  check A5_wmma            block=128  max_abs=1.810e-04 mean_abs=1.892e-05 max_rel=8.320e-04  PASS
+  check A6_mma_regs        block=128  max_abs=1.810e-04 mean_abs=1.892e-05 max_rel=8.320e-04  PASS
+  check A7_cp_async        block=128  max_abs=1.810e-04 mean_abs=1.892e-05 max_rel=8.320e-04  PASS
+  check A8_exp2            block=128  max_abs=1.810e-04 mean_abs=1.894e-05 max_rel=8.320e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=1.810e-04 mean_abs=1.894e-05 max_rel=8.320e-04  PASS
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256       5148.3    1382.9431     882.5203    267.1     1.67   102.739
+  A1_tiled_gemm        256       1298.2     393.9029     267.7132    302.1     6.62    31.166
+  A2_unfused_best      256        603.5     213.6990     155.0391    352.2    14.23    18.049
+  A3_fused_row          64        677.9     241.0358     175.1455    353.4    12.67    20.390
+  A3_fused_row         128        684.8     240.0227     173.4602    348.6    12.54    20.193
+  A4_fused_tiled        64        359.0     123.5624      88.6697    342.4    23.93    10.323
+  A4_fused_tiled       128        347.1     118.4783      84.7433    339.3    24.75     9.865
+  A5_wmma              128        139.2      48.7799      35.2493    348.2    61.71     4.104
+  A6_mma_regs          128         73.8      25.2929      18.1190    341.0   116.39     2.109
+  A7_cp_async          128         78.4      27.6276      20.0064    350.8   109.56     2.329
+  A8_exp2              128         71.0      24.4850      17.5866    343.4   121.03     2.047
+  A9_exp2_sync         128         66.8      22.3393      15.8443    333.1   128.55     1.845
+
+=== dist=normal full  B=1 H=32 N=4096 D=64  (Q/K/V/O 16.8 MB each in fp16, 137.44 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=1.154e-04 mean_abs=1.398e-05 max_rel=9.383e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=1.154e-04 mean_abs=1.398e-05 max_rel=9.383e-04  PASS
+  check A2_unfused_best    block=256  max_abs=1.154e-04 mean_abs=1.398e-05 max_rel=9.383e-04  PASS
+  check A3_fused_row       block=64   max_abs=5.573e-05 mean_abs=8.948e-06 max_rel=4.532e-04  PASS
+  check A3_fused_row       block=128  max_abs=5.573e-05 mean_abs=8.948e-06 max_rel=4.532e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=5.573e-05 mean_abs=8.959e-06 max_rel=4.532e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=5.573e-05 mean_abs=8.959e-06 max_rel=4.532e-04  PASS
+  check A5_wmma            block=128  max_abs=5.573e-05 mean_abs=9.839e-06 max_rel=4.532e-04  PASS
+  check A6_mma_regs        block=128  max_abs=5.573e-05 mean_abs=9.838e-06 max_rel=4.532e-04  PASS
+  check A7_cp_async        block=128  max_abs=5.573e-05 mean_abs=9.838e-06 max_rel=4.532e-04  PASS
+  check A8_exp2            block=128  max_abs=5.573e-05 mean_abs=9.850e-06 max_rel=4.532e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=5.573e-05 mean_abs=9.850e-06 max_rel=4.532e-04  PASS
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256      91428.7   26297.0364   17410.0797    286.0     1.50   126.675
+  A1_tiled_gemm        256      31254.9   10401.1812    7363.1692    331.1     4.40    53.574
+  A2_unfused_best      256      10688.5    3711.7872    2672.8564    345.0    12.86    19.448
+  A3_fused_row          64       9061.8    3148.9496    2268.1319    345.8    15.17    16.503
+  A3_fused_row         128       9237.7    3174.1427    2276.2259    341.6    14.88    16.562
+  A4_fused_tiled        64       5149.9    1826.8575    1326.2831    352.6    26.69     9.650
+  A4_fused_tiled       128       4943.9    1665.6794    1185.1231    335.2    27.80     8.623
+  A5_wmma              128       2095.0     731.9008     528.2675    347.9    65.60     3.844
+  A6_mma_regs          128       1157.4     406.8293     294.3305    349.5   118.75     2.142
+  A7_cp_async          128       1228.0     427.7222     308.3550    346.1   111.92     2.244
+  A8_exp2              128       1093.4     383.9467     277.6629    349.4   125.69     2.020
+  A9_exp2_sync         128       1012.4     354.9861     256.5808    348.7   135.76     1.867
+
+=== dist=normal full  B=1 H=32 N=8192 D=64  (Q/K/V/O 33.6 MB each in fp16, 549.76 GFLOP) ===
+  check A0_naive_unfused   block=256  max_abs=5.616e-05 mean_abs=9.506e-06 max_rel=7.412e-04  PASS
+  check A1_tiled_gemm      block=256  max_abs=5.616e-05 mean_abs=9.506e-06 max_rel=7.412e-04  PASS
+  check A2_unfused_best    block=256  max_abs=5.616e-05 mean_abs=9.472e-06 max_rel=7.412e-04  PASS
+  check A3_fused_row       block=64   max_abs=3.820e-05 mean_abs=6.087e-06 max_rel=5.042e-04  PASS
+  check A3_fused_row       block=128  max_abs=3.820e-05 mean_abs=6.087e-06 max_rel=5.042e-04  PASS
+  check A4_fused_tiled     block=64   max_abs=3.820e-05 mean_abs=6.088e-06 max_rel=5.042e-04  PASS
+  check A4_fused_tiled     block=128  max_abs=3.820e-05 mean_abs=6.088e-06 max_rel=5.042e-04  PASS
+  check A5_wmma            block=128  max_abs=4.104e-05 mean_abs=6.700e-06 max_rel=5.416e-04  PASS
+  check A6_mma_regs        block=128  max_abs=4.104e-05 mean_abs=6.700e-06 max_rel=5.416e-04  PASS
+  check A7_cp_async        block=128  max_abs=4.104e-05 mean_abs=6.700e-06 max_rel=5.416e-04  PASS
+  check A8_exp2            block=128  max_abs=4.104e-05 mean_abs=6.711e-06 max_rel=5.416e-04  PASS
+  check A9_exp2_sync       block=128  max_abs=4.104e-05 mean_abs=6.711e-06 max_rel=5.416e-04  PASS
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A0_naive_unfused     256     365836.7  104250.2667   68690.5733    282.6     1.50   124.947
+  A1_tiled_gemm        256     121513.9   40629.5059   28818.2331    332.2     4.52    52.420
+  A2_unfused_best      256      42538.4   14633.0333   10498.2597    342.2    12.92    19.096
+  A3_fused_row          64      43723.1   15443.7739   11193.8402    350.9    12.57    20.361
+  A3_fused_row         128      46163.4   16121.0455   11633.9191    346.6    11.91    21.162
+  A4_fused_tiled        64      19666.0    6758.3981    4846.8425    341.5    27.95     8.816
+  A4_fused_tiled       128      18900.9    6467.0705    4629.8830    339.7    29.09     8.422
+  A5_wmma              128       8078.8    2831.3260    2046.0562    348.0    68.05     3.722
+  A6_mma_regs          128       4740.8    1625.0057    1164.1956    340.7   115.96     2.118
+  A7_cp_async          128       5058.7    1747.6281    1255.9160    343.5   108.67     2.284
+  A8_exp2              128       4511.8    1586.2236    1147.6720    349.4   121.85     2.088
+  A9_exp2_sync         128       4173.6    1453.5115    1047.8369    346.6   131.72     1.906
+
+Done. results_b1.csv
+### 3/3 torch baselines (K0 eager naive, SDPA backends), causal=0
+[W1031 17:10:32.236076574 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 8589934592 bytes (free: 5839060992, total: 50895519744).
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+Idle power: 79.83 W
+
+=== dist=normal full B=1 H=32 N=1024 D=64 (8.59 GFLOP) ===
+  check torch_naive_fp16     max_abs=3.493e-04 PASS
+  check torch_math_fp16      max_abs=1.662e-04 PASS
+  check torch_mem_eff_fp16   max_abs=1.662e-04 PASS
+  check torch_flash_fp16     max_abs=1.662e-04 PASS
+  check torch_cudnn_fp16     max_abs=1.662e-04 PASS
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp16             47.5      16.5536    347.2   181.02     1.486
+  torch_flash_fp16             55.3      19.3464    348.1   155.28     1.738
+  torch_math_fp16            1622.3     532.8214    326.8     5.30    46.952
+  torch_mem_eff_fp16           97.3      34.2737    350.5    88.32     3.086
+  torch_naive_fp16            348.7     118.6202    338.5    24.64    10.569
+
+=== dist=normal full B=1 H=32 N=4096 D=64 (137.44 GFLOP) ===
+  check torch_naive_fp16     max_abs=1.336e-04 PASS
+  check torch_math_fp16      max_abs=5.614e-05 PASS
+  check torch_mem_eff_fp16   max_abs=5.849e-05 PASS
+  check torch_flash_fp16     max_abs=5.614e-05 PASS
+  check torch_cudnn_fp16     max_abs=5.849e-05 PASS
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp16            713.5     250.5252    349.6   192.64     1.408
+  torch_flash_fp16            845.9     291.3399    342.3   162.47     1.628
+  torch_math_fp16           26417.0    8410.5014    316.4     5.20    45.850
+  torch_mem_eff_fp16         1507.5     536.4434    354.0    91.17     3.028
+  torch_naive_fp16           8347.6    2962.8420    352.4    16.46    16.709
+
+=== dist=normal full B=1 H=32 N=8192 D=64 (549.76 GFLOP) ===
+  check torch_naive_fp16     max_abs=7.312e-05 PASS
+  check torch_math_fp16      max_abs=3.826e-05 PASS
+  check torch_mem_eff_fp16   max_abs=3.826e-05 PASS
+  check torch_flash_fp16     max_abs=4.777e-05 PASS
+  check torch_cudnn_fp16     max_abs=3.826e-05 PASS
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp16           2906.8    1014.4564    346.6   189.13     1.423
+  torch_flash_fp16           3387.9    1191.4579    350.1   162.27     1.675
+  torch_math_fp16          103966.4   31316.5400    299.6     5.29    41.867
+  torch_mem_eff_fp16         5976.4    2075.8904    344.9    91.99     2.908
+  torch_naive_fp16          33094.8   11600.6632    348.5    16.61    16.296
+
+Done. results_torch_b1.csv
+Done -> results_b1.csv, results_torch_b1.csv (+ check_*.csv). Next: scripts/profile_ncu.sh, scripts/plot.py
