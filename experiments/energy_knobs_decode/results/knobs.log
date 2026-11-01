@@ -1,0 +1,129 @@
+### board info
+power limit default=350.00 min=100.00 max=350.00 W
+405 9001  <- supported memory clocks (MHz)
+    Default Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 2520 MHz
+        SM                                             : 2520 MHz
+        Memory                                         : 9001 MHz
+        Video                                          : 1965 MHz
+### [default] row ops
+
+  op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+  softmax    native       423.6     88.029     286.6     2520      634    327.9       0.0%
+  layernorm  native       399.8     83.290     287.1     2520      671    310.3       0.0%
+  add        native       517.7     94.636     261.5     2520      778    235.0       0.0%
+  add_layernorm native       789.2    139.853     255.9     2520      680    260.5       0.0%
+
+Done -> knobs/rows_default.csv
+### [default] attention A9
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A9_exp2_sync         128       4020.3    1420.3746    1093.1516    351.4   136.74     1.988
+
+Done. /home/sachi/smthrottle/knobs/attn_default.csv
+### [default] torch flash
+  torch_flash_fp16           3295.0    1155.7570    349.4   166.85     1.693
+
+Done. /home/sachi/smthrottle/knobs/attn_torch_default.csv
+### power limit 300 W
+### [pl300] row ops
+
+  op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+  softmax    native       423.6     92.168     308.6     2520      634    343.4       0.0%
+  layernorm  native       399.8     87.396     309.6     2520      671    325.6       0.0%
+  add        native       517.7     99.289     282.8     2520      778    246.6       0.0%
+  add_layernorm native       787.7    148.157     279.1     2520      682    276.0       0.0%
+
+Done -> knobs/rows_pl300.csv
+### [pl300] attention A9
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A9_exp2_sync         128       4980.5    1487.1126    1032.2761    297.1   110.38     1.878
+
+Done. /home/sachi/smthrottle/knobs/attn_pl300.csv
+### [pl300] torch flash
+  torch_flash_fp16           4082.9    1220.6820    297.2   134.65     1.676
+
+Done. /home/sachi/smthrottle/knobs/attn_torch_pl300.csv
+### power limit 250 W
+### [pl250] row ops
+
+  op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+  softmax    native       423.6     76.621     272.9     2505      634    285.4       0.0%
+  layernorm  native       400.8     72.537     273.0     2505      670    270.2       0.0%
+  add        native       518.1     90.827     267.3     2505      777    225.6       0.0%
+  add_layernorm native       793.1    123.297     247.5     2286      677    229.7       0.0%
+
+Done -> knobs/rows_pl250.csv
+### [pl250] attention A9
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A9_exp2_sync         128       6406.4    1595.7750    1001.5114    248.0    85.81     1.822
+
+Done. /home/sachi/smthrottle/knobs/attn_pl250.csv
+### [pl250] torch flash
+  torch_flash_fp16           5142.9    1301.9458    252.1   106.90     1.672
+
+Done. /home/sachi/smthrottle/knobs/attn_torch_pl250.csv
+### power limit 200 W
+### [pl200] row ops
+
+  op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+  softmax    native       482.2     61.292     219.0     2496      557    228.3       0.0%
+  layernorm  native       460.3     58.351     218.7     2505      583    217.4       0.0%
+  add        native       528.1     65.592     216.1     2457      762    162.9       0.0%
+  add_layernorm native       842.0     94.882     204.6      210      638    176.7       0.0%
+
+Done -> knobs/rows_pl200.csv
+### [pl200] attention A9
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A9_exp2_sync         128       8477.9    1698.9354     924.9775    199.4    64.85     1.683
+
+Done. /home/sachi/smthrottle/knobs/attn_pl200.csv
+### [pl200] torch flash
+  torch_flash_fp16           6907.1    1393.1111    200.6    79.59     1.628
+
+Done. /home/sachi/smthrottle/knobs/attn_torch_pl200.csv
+### power limit 150 W
+### [pl150] row ops
+
+  op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+  softmax    native       655.9     60.216     180.8      348      409    224.3       0.0%
+  layernorm  native       532.5     57.808     197.5     2355      504    215.4       0.0%
+  add        native       539.9     64.318     208.1     2421      746    159.7       0.0%
+  add_layernorm native       856.2     94.711     199.6      210      627    176.4       0.0%
+
+Done -> knobs/rows_pl150.csv
+### [pl150] attention A9
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A9_exp2_sync         128      13296.7    2011.3355     822.9048    150.2    41.35     1.497
+
+Done. /home/sachi/smthrottle/knobs/attn_pl150.csv
+### [pl150] torch flash
+  torch_flash_fp16          10694.0    1609.4007    149.7    51.41     1.681
+
+Done. /home/sachi/smthrottle/knobs/attn_torch_pl150.csv
+### SM clock 900 MHz
+### [lock900] row ops
+
+  op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+  softmax    native       428.8     69.249     228.6      900      626    258.0       0.0%
+  layernorm  native       405.8     66.439     230.8      900      662    247.5       0.0%
+  add        native       526.0     76.014     211.6      900      766    188.8       0.0%
+  add_layernorm native       827.4    112.894     203.5      900      649    210.3       0.0%
+
+Done -> knobs/rows_lock900.csv
+### [lock900] attention A9
+  variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+  A9_exp2_sync         128       5812.7    1512.6812    1118.2760    257.8    94.58     2.034
+
+Done. /home/sachi/smthrottle/knobs/attn_lock900.csv
+### [lock900] torch flash
+  torch_flash_fp16           5211.8    1245.8741    237.7   105.48     1.617
+
+Done. /home/sachi/smthrottle/knobs/attn_torch_lock900.csv
+### clock switch latency (nvidia-smi round trip, includes process start)
+avg per switch: 46 ms
+Done -> knobs/ (rows_*.csv, attn_*.csv, attn_torch_*.csv; the tag in the file name is the setting)

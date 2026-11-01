@@ -1,0 +1,246 @@
+### default clocks
+## ladder D0-D4, GQA g=4
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=1024   D0_unfused     native  nsplit=1   max_abs=1.22e-04 PASS  (250.1 us)
+  check L=1024   D1_fused_warp  native  nsplit=1   max_abs=1.22e-04 PASS  (74.0 us)
+  check L=1024   D2_fused_vec   native  nsplit=1   max_abs=1.22e-04 PASS  (52.1 us)
+  check L=1024   D3_split_kv    native  nsplit=1   max_abs=1.22e-04 PASS  (52.4 us)
+  check L=1024   D4_gqa         native  nsplit=3   max_abs=1.22e-04 PASS  (37.1 us)
+  check L=4096   D0_unfused     native  nsplit=1   max_abs=5.98e-05 PASS  (1085.0 us)
+  check L=4096   D1_fused_warp  native  nsplit=1   max_abs=5.98e-05 PASS  (448.4 us)
+  check L=4096   D2_fused_vec   native  nsplit=1   max_abs=5.98e-05 PASS  (333.3 us)
+  check L=4096   D3_split_kv    native  nsplit=1   max_abs=5.98e-05 PASS  (333.2 us)
+  check L=4096   D4_gqa         native  nsplit=3   max_abs=5.98e-05 PASS  (332.8 us)
+  check L=16384  D0_unfused     native  nsplit=1   max_abs=3.04e-05 PASS  (4354.1 us)
+  check L=16384  D1_fused_warp  native  nsplit=1   max_abs=3.04e-05 PASS  (1779.6 us)
+  check L=16384  D2_fused_vec   native  nsplit=1   max_abs=3.04e-05 PASS  (1308.3 us)
+  check L=16384  D3_split_kv    native  nsplit=1   max_abs=3.04e-05 PASS  (1309.8 us)
+  check L=16384  D4_gqa         native  nsplit=3   max_abs=3.04e-05 PASS  (1286.0 us)
+  check L=32768  D0_unfused     native  nsplit=1   max_abs=2.90e-05 PASS  (8660.7 us)
+  check L=32768  D1_fused_warp  native  nsplit=1   max_abs=2.90e-05 PASS  (3550.7 us)
+  check L=32768  D2_fused_vec   native  nsplit=1   max_abs=2.90e-05 PASS  (2608.5 us)
+  check L=32768  D3_split_kv    native  nsplit=1   max_abs=2.90e-05 PASS  (2610.8 us)
+  check L=32768  D4_gqa         native  nsplit=3   max_abs=2.90e-05 PASS  (2572.2 us)
+Energy method: counter, idle power: 85.89 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  1024    D0_unfused     native       248.9     57.118     315.4    2520      271    847.8
+  1024    D1_fused_warp  native        76.3     23.683     396.4    2520      883    351.5
+  1024    D2_fused_vec   native        55.4     17.352     398.9    2520     1215    257.6
+  1024    D3_split_kv    native        55.5     17.277     397.3    2520     1214    256.4
+  1024    D4_gqa         native        36.1     11.489     404.5    2520     1868    170.5
+  4096    D0_unfused     native      1085.6    301.477     363.6    2520      248   1122.0
+  4096    D1_fused_warp  native       462.2    132.616     372.8    2505      581    493.6
+  4096    D2_fused_vec   native       337.3     99.068     379.6    2505      797    368.7
+  4096    D3_split_kv    native       337.4     99.936     382.0    2511      796    371.9
+  4096    D4_gqa         native       330.9     93.106     367.2    2520      812    346.5
+  16384   D0_unfused     native      4354.1   1079.732     333.9    2520      247   1005.3
+  16384   D1_fused_warp  native      1845.0    485.548     349.1    2370      582    452.1
+  16384   D2_fused_vec   native      1333.9    349.056     347.6    2151      805    325.0
+  16384   D3_split_kv    native      1334.5    346.465     345.5    2166      805    322.6
+  16384   D4_gqa         native      1284.5    323.704     337.9    2520      836    301.4
+  32768   D0_unfused     native      8663.3   2070.108     324.8    2520      248    963.9
+  32768   D1_fused_warp  native      3680.7    969.189     349.2    2358      584    451.3
+  32768   D2_fused_vec   native      2668.0    695.091     346.4    2211      805    323.6
+  32768   D3_split_kv    native      2669.4    700.883     348.4    2220      805    326.3
+  32768   D4_gqa         native      2582.2    622.039     326.8    2520      832    289.6
+
+Done -> results_decode.csv
+## MHA (g=1) for comparison
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=4096   D0_unfused     native  nsplit=1   max_abs=8.35e-05 PASS  (1680.7 us)
+  check L=4096   D1_fused_warp  native  nsplit=1   max_abs=8.35e-05 PASS  (1331.7 us)
+  check L=4096   D2_fused_vec   native  nsplit=1   max_abs=8.35e-05 PASS  (1275.3 us)
+  check L=4096   D3_split_kv    native  nsplit=1   max_abs=8.35e-05 PASS  (1275.2 us)
+  check L=4096   D4_gqa         native  nsplit=1   max_abs=8.35e-05 PASS  (1275.4 us)
+  check L=16384  D0_unfused     native  nsplit=1   max_abs=5.16e-05 PASS  (6730.5 us)
+  check L=16384  D1_fused_warp  native  nsplit=1   max_abs=5.16e-05 PASS  (5091.5 us)
+  check L=16384  D2_fused_vec   native  nsplit=1   max_abs=5.16e-05 PASS  (5084.1 us)
+  check L=16384  D3_split_kv    native  nsplit=1   max_abs=5.16e-05 PASS  (5084.2 us)
+  check L=16384  D4_gqa         native  nsplit=1   max_abs=5.16e-05 PASS  (5085.2 us)
+Energy method: counter, idle power: 90.09 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  4096    D0_unfused     native      1675.2    410.428     335.1    2520      641    382.1
+  4096    D1_fused_warp  native      1330.4    258.492     284.4    2520      807    240.7
+  4096    D2_fused_vec   native      1274.3    246.983     283.9    2520      843    230.0
+  4096    D3_split_kv    native      1274.3    241.861     279.9    2520      843    225.2
+  4096    D4_gqa         native      1274.3    241.445     279.6    2520      843    224.8
+  16384   D0_unfused     native      6729.7   1527.593     317.1    2520      638    355.6
+  16384   D1_fused_warp  native      5090.1   1028.046     292.1    2520      844    239.3
+  16384   D2_fused_vec   native      5083.0    950.614     277.1    2520      845    221.3
+  16384   D3_split_kv    native      5083.0    959.288     278.8    2520      845    223.3
+  16384   D4_gqa         native      5083.1    984.111     283.7    2520      845    229.1
+
+Done -> results_decode.csv
+## batch 1 (where split-KV matters)
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=4096   D2_fused_vec   native  nsplit=1   max_abs=1.20e-04 PASS  (156.3 us)
+  check L=4096   D3_split_kv    native  nsplit=9   max_abs=1.20e-04 PASS  (26.2 us)
+  check L=4096   D4_gqa         native  nsplit=16  max_abs=1.20e-04 PASS  (26.9 us)
+  check L=32768  D2_fused_vec   native  nsplit=1   max_abs=2.75e-05 PASS  (1797.0 us)
+  check L=32768  D3_split_kv    native  nsplit=9   max_abs=2.75e-05 PASS  (235.2 us)
+  check L=32768  D4_gqa         native  nsplit=36  max_abs=2.75e-05 PASS  (180.7 us)
+Energy method: counter, idle power: 99.59 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  4096    D2_fused_vec   native       154.4     14.406     192.9    2520      109    857.8
+  4096    D3_split_kv    native        24.2      6.584     371.3    2520      693    392.0
+  4096    D4_gqa         native        25.3      4.153     263.6    2520      663    247.3
+  32768   D2_fused_vec   native      1795.3    115.583     164.0    2520       75    861.1
+  32768   D3_split_kv    native       235.8     69.450     394.2    2520      569    517.4
+  32768   D4_gqa         native       179.1     46.801     360.9    2520      749    348.6
+
+Done -> results_decode.csv
+## SM-count sweep, D4 at L=16384 (0 = native launch)
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=16384  D4_gqa         native  nsplit=3   max_abs=3.64e-05 PASS  (1285.4 us)
+  check L=16384  D4_gqa         sms=8   nsplit=3   max_abs=3.64e-05 PASS  (6920.4 us)
+  check L=16384  D4_gqa         sms=16  nsplit=3   max_abs=3.64e-05 PASS  (3478.2 us)
+  check L=16384  D4_gqa         sms=24  nsplit=3   max_abs=3.64e-05 PASS  (2339.5 us)
+  check L=16384  D4_gqa         sms=32  nsplit=3   max_abs=3.64e-05 PASS  (1786.3 us)
+  check L=16384  D4_gqa         sms=48  nsplit=3   max_abs=3.64e-05 PASS  (1351.4 us)
+  check L=16384  D4_gqa         sms=64  nsplit=3   max_abs=3.64e-05 PASS  (1314.9 us)
+  check L=16384  D4_gqa         sms=96  nsplit=3   max_abs=3.64e-05 PASS  (1302.6 us)
+  check L=16384  D4_gqa         sms=142 nsplit=3   max_abs=3.64e-05 PASS  (1296.8 us)
+Energy method: counter, idle power: 95.14 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  16384   D4_gqa         native      1283.8    312.523     338.6    2520      837    291.0
+  16384   D4_gqa         sms=8       6919.1    598.955     181.7    2520      155    557.7
+  16384   D4_gqa         sms=16      3476.6    447.745     223.9    2520      309    416.9
+  16384   D4_gqa         sms=24      2337.7    371.804     254.2    2520      459    346.2
+  16384   D4_gqa         sms=32      1783.0    334.983     283.0    2520      602    311.9
+  16384   D4_gqa         sms=48      1350.6    307.135     322.5    2520      795    286.0
+  16384   D4_gqa         sms=64      1314.0    313.617     333.8    2520      817    292.0
+  16384   D4_gqa         sms=96      1300.6    311.395     334.6    2520      826    289.9
+  16384   D4_gqa         sms=142     1295.6    311.890     335.9    2520      829    290.4
+
+Done -> results_decode.csv
+### SM clock locked at 1500 MHz
+GPU clocks set to "(gpuClkMin 1500, gpuClkMax 1500)" for GPU 00000000:B1:00.0
+All done.
+## ladder, best rungs only
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=4096   D2_fused_vec   native  nsplit=1   max_abs=1.22e-04 PASS  (381.1 us)
+  check L=4096   D4_gqa         native  nsplit=3   max_abs=1.22e-04 PASS  (338.5 us)
+  check L=16384  D2_fused_vec   native  nsplit=1   max_abs=3.64e-05 PASS  (1498.1 us)
+  check L=16384  D4_gqa         native  nsplit=3   max_abs=3.64e-05 PASS  (1297.8 us)
+Energy method: counter, idle power: 77.11 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  4096    D2_fused_vec   native       378.2     92.641     322.1    1500      710    344.8
+  4096    D4_gqa         native       336.9     67.403     277.2    1500      798    250.9
+  16384   D2_fused_vec   native      1490.0    330.432     298.9    1500      721    307.7
+  16384   D4_gqa         native      1295.0    226.485     252.0    1500      829    210.9
+
+Done -> results_decode.csv
+## SM-count sweep, D4 at L=16384 (0 = native launch)
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=16384  D4_gqa         native  nsplit=3   max_abs=3.64e-05 PASS  (1296.8 us)
+  check L=16384  D4_gqa         sms=8   nsplit=3   max_abs=3.64e-05 PASS  (10814.4 us)
+  check L=16384  D4_gqa         sms=16  nsplit=3   max_abs=3.64e-05 PASS  (5416.9 us)
+  check L=16384  D4_gqa         sms=24  nsplit=3   max_abs=3.64e-05 PASS  (3616.8 us)
+  check L=16384  D4_gqa         sms=32  nsplit=3   max_abs=3.64e-05 PASS  (2724.4 us)
+  check L=16384  D4_gqa         sms=48  nsplit=3   max_abs=3.64e-05 PASS  (1838.8 us)
+  check L=16384  D4_gqa         sms=64  nsplit=3   max_abs=3.64e-05 PASS  (1438.6 us)
+  check L=16384  D4_gqa         sms=96  nsplit=3   max_abs=3.64e-05 PASS  (1327.1 us)
+  check L=16384  D4_gqa         sms=142 nsplit=3   max_abs=3.64e-05 PASS  (1315.8 us)
+Energy method: counter, idle power: 72.74 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  16384   D4_gqa         native      1295.1    229.723     250.1    1500      829    213.9
+  16384   D4_gqa         sms=8      10806.3    492.511     118.3    1500       99    458.6
+  16384   D4_gqa         sms=16      5412.2    391.833     145.1    1500      198    364.8
+  16384   D4_gqa         sms=24      3616.2    337.842     166.2    1500      297    314.6
+  16384   D4_gqa         sms=32      2721.7    296.004     181.5    1500      395    275.6
+  16384   D4_gqa         sms=48      1837.8    246.440     206.8    1500      584    229.5
+  16384   D4_gqa         sms=64      1438.6    233.206     234.8    1500      747    217.1
+  16384   D4_gqa         sms=96      1325.2    226.762     243.9    1500      810    211.1
+  16384   D4_gqa         sms=142     1313.3    228.365     246.6    1500      818    212.6
+
+Done -> results_decode.csv
+### SM clock locked at 900 MHz
+GPU clocks set to "(gpuClkMin 900, gpuClkMax 900)" for GPU 00000000:B1:00.0
+All done.
+## ladder, best rungs only
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=4096   D2_fused_vec   native  nsplit=1   max_abs=1.22e-04 PASS  (513.4 us)
+  check L=4096   D4_gqa         native  nsplit=3   max_abs=1.22e-04 PASS  (358.8 us)
+  check L=16384  D2_fused_vec   native  nsplit=1   max_abs=3.64e-05 PASS  (2026.0 us)
+  check L=16384  D4_gqa         native  nsplit=3   max_abs=3.64e-05 PASS  (1366.5 us)
+Energy method: counter, idle power: 67.99 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  4096    D2_fused_vec   native       510.5     97.244     258.5     900      526    361.9
+  4096    D4_gqa         native       357.3     67.699     257.5     900      752    252.0
+  16384   D2_fused_vec   native      2019.6    354.083     243.3     900      532    329.7
+  16384   D4_gqa         native      1363.8    226.735     234.2     900      787    211.1
+
+Done -> results_decode.csv
+## SM-count sweep, D4 at L=16384 (0 = native launch)
+GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+  check L=16384  D4_gqa         native  nsplit=3   max_abs=3.64e-05 PASS  (1366.4 us)
+  check L=16384  D4_gqa         sms=8   nsplit=3   max_abs=3.64e-05 PASS  (16780.5 us)
+  check L=16384  D4_gqa         sms=16  nsplit=3   max_abs=3.64e-05 PASS  (8405.7 us)
+  check L=16384  D4_gqa         sms=24  nsplit=3   max_abs=3.64e-05 PASS  (5609.5 us)
+  check L=16384  D4_gqa         sms=32  nsplit=3   max_abs=3.64e-05 PASS  (4217.6 us)
+  check L=16384  D4_gqa         sms=48  nsplit=3   max_abs=3.64e-05 PASS  (2824.6 us)
+  check L=16384  D4_gqa         sms=64  nsplit=3   max_abs=3.64e-05 PASS  (2128.1 us)
+  check L=16384  D4_gqa         sms=96  nsplit=3   max_abs=3.64e-05 PASS  (1463.1 us)
+  check L=16384  D4_gqa         sms=142 nsplit=3   max_abs=3.64e-05 PASS  (1362.8 us)
+Energy method: counter, idle power: 67.55 W
+  trial 1/5 done
+  trial 2/5 done
+  trial 3/5 done
+  trial 4/5 done
+  trial 5/5 done
+
+  L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+  16384   D4_gqa         native      1363.7    229.710     236.0     900      788    213.9
+  16384   D4_gqa         sms=8      16766.8    554.887     100.6     900       64    516.7
+  16384   D4_gqa         sms=16      8397.2    437.721     119.7     900      128    407.6
+  16384   D4_gqa         sms=24      5606.0    373.885     134.2     900      192    348.1
+  16384   D4_gqa         sms=32      4211.0    339.433     148.2     900      255    316.0
+  16384   D4_gqa         sms=48      2819.2    288.578     169.9     900      381    268.7
+  16384   D4_gqa         sms=64      2124.9    259.100     189.5     900      505    241.2
+  16384   D4_gqa         sms=96      1460.4    228.624     224.1     900      735    212.9
+  16384   D4_gqa         sms=142     1360.6    228.871     235.8     900      789    213.1
+
+Done -> results_decode.csv
+Done -> results_decode.csv
