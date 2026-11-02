@@ -205,7 +205,8 @@ def run_target(args):
 # reading ncu's csv
 
 PREFIX = {"n": 1e-9, "u": 1e-6, "m": 1e-3, "K": 1e3, "k": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}
-BASE_UNITS = {"byte", "second", "cycle", "hz", "Hz", "inst", "sector", "request", "wavefront",
+# ncu 2025 writes times as "ns" / "us" / "ms", older versions as "nsecond"
+BASE_UNITS = {"byte", "second", "s", "cycle", "hz", "Hz", "inst", "sector", "request", "wavefront",
               "warp", "thread", "block", "register", "flop"}
 
 

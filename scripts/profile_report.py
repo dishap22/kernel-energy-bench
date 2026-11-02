@@ -12,9 +12,11 @@ profiled kernel ran alone and never hit the power cap.
 
 then prints, per sm clock setting, for uncapped rows only (a capped row's energy is
 just 350 W x time, so it says nothing about the counters):
-  1. a fit  energy = P_static x time + e_dram x DRAM bytes + e_l2 x L2 bytes + e_inst x thread instructions
+  1. a fit  power = P_static + e_dram x DRAM bytes/s + e_l2 x L2 bytes/s + e_inst x thread instructions/s
      i.e. what one byte from DRAM, one byte through L2 and one instruction cost, and how much is just
-     being on. a good fit (R^2 near 1) with sensible, positive coefficients says those counters explain energy
+     being on. it fits power, not energy: energies span 1000x, so an energy fit only sees the slowest
+     kernels. kernels with uncoalesced loads (S0, S1, L0) are left out: their scattered accesses cost
+     more per byte, and with a handful of busy SMs the static power is lower
   2. spearman rank correlations of power and energy with each counter
 """
 
@@ -32,9 +34,11 @@ KEY = ("workload", "variant", "M", "N", "sm_lock_mhz")
 # a window with the power cap active for more than this share is "capped"
 CAPPED = 0.05
 
-# (profile column, label, scale to print) for the energy fit, and the counters to correlate
-FIT =[("time_s_energy", "P_static (W)", 1), ("dram_bytes", "DRAM (pJ/B)", 1e12),
-       ("l2_bytes", "L2 (pJ/B)", 1e12), ("thread_inst", "instr (pJ/thread inst)", 1e12)]
+# (rate column, label, scale to print) for the power fit, and the counters to correlate
+FIT = [("dram_gbps_energy", "DRAM (pJ/B)", 1e3), ("l2_gbps_energy", "L2 (pJ/B)", 1e3),
+       ("ginst_per_s_energy", "instr (pJ/thread inst)", 1e3)]
+# more sectors per load request than a 16-byte-per-thread load needs: uncoalesced
+UNCOALESCED = 16
 CORRELATE = ["dram_bytes", "l2_bytes", "l1_bytes", "thread_inst", "flops", "xu_warp_inst",
              "dram_gbps_energy", "l2_gbps_energy", "ginst_per_s_energy",
              "achieved_occupancy_pct", "sm_active_pct", "sms_with_work", "warp_exec_eff_pct",
@@ -104,17 +108,18 @@ def spearman(x, y):
 
 
 def fit(rows):
-    X = np.array([[num(r[c]) for c, _, _ in FIT] for r in rows])
-    y = np.array([r["energy_j"] for r in rows])
+    """least squares power = P_static + rates x costs. returns (coefs, R^2, median and worst error, n)."""
+    rows = [r for r in rows if num(r.get("gld_sectors_per_request")) <= UNCOALESCED]
+    X = np.array([[1.0] + [num(r[c]) for c, _, _ in FIT] for r in rows])
+    y = np.array([r["power_w"] for r in rows])
     ok = ~np.isnan(X).any(axis=1)
     X, y = X[ok], y[ok]
-    if len(y) < len(FIT) + 3:
+    if len(y) < len(FIT) + 4:
         return None
     coef, *_ = np.linalg.lstsq(X, y, rcond=None)
-    pred = X @ coef
-    r2 = 1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()
-    worst = float(np.max(np.abs(pred - y) / y))
-    return coef, r2, worst, len(y)
+    err = np.abs(X @ coef - y) / y
+    r2 = 1 - ((X @ coef - y) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+    return coef, r2, float(np.median(err)), float(err.max()), len(y)
 
 
 def report(folder):
@@ -154,12 +159,14 @@ def report(folder):
         print(f"\n##### SM clock {setting}{'' if setting == 'default' else ' MHz'}: {len(rows)} uncapped rows")
         res = fit(rows)
         if res:
-            coef, r2, worst, n = res
-            print(f"energy fit over {n} rows: R^2 = {r2:.3f}, worst error {100 * worst:.0f}%")
-            for (_, label, scale), c in zip(FIT, coef):
-                print(f"  {label:24} {c * scale:10.3f}")
+            coef, r2, median, worst, n = res
+            print(f"power fit over {n} coalesced rows: R^2 = {r2:.3f}, "
+                  f"error median {100 * median:.1f}%, worst {100 * worst:.0f}%")
+            print(f"  {'P_static (W)':24} {coef[0]:10.1f}")
+            for (_, label, scale), c in zip(FIT, coef[1:]):
+                print(f"  {label:24} {c * scale:10.1f}")
         else:
-            print("too few rows for the energy fit")
+            print("too few rows for the power fit")
         print(f"\n  {'counter':28} {'rho(power)':>11} {'rho(energy)':>12}   n")
         power = np.array([r["power_w"] for r in rows])
         energy_j = np.array([r["energy_j"] for r in rows])
