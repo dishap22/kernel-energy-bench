@@ -2,9 +2,11 @@
 
 Measures the **energy and time** of GPU kernels, to study whether the fastest
 kernel is also the most energy-efficient. Currently: softmax (PyTorch baselines
-plus the CUDA optimisation ladder S0–S8 in `csrc/softmax`) and LayerNorm
-(PyTorch baselines plus the ladder L0–L3 in `csrc/layernorm`), on DRAM-bound and
-L2-resident shapes, at default and locked SM clocks.
+plus the CUDA optimisation ladder S0–S8 in `csrc/softmax`), LayerNorm
+(PyTorch baselines plus the ladder L0–L3 in `csrc/layernorm`) and MoE routing, i.e.
+top-k gating (two PyTorch baselines: `torch` is Hugging Face Mixtral's softmax → top-k → renormalise,
+`torch_logit_topk` takes the top-k logits first and softmaxes only those, plus the ladder R0–R6 in `csrc/moe`),
+on DRAM-bound and L2-resident shapes, at default and locked SM clocks.
 
 Energy comes from the GPU's hardware energy counter (NVML). A single kernel call
 is far shorter than the counter's ~100 ms update, so each measurement replays the
@@ -67,7 +69,10 @@ GPU meanwhile (their energy would be counted as ours; such windows are flagged
 | `linearity` | Energy at n vs 2n calls, for the method's validity |
 | `softmax_dram`, `layernorm_dram` | Every variant on four 256 MB shapes (row lengths 1024–32768) at default settings |
 | `softmax_l2`, `layernorm_l2` | The same row lengths with 16 MB tensors, which stay in L2 |
-| `softmax_clocks`, `layernorm_clocks` | One DRAM and one L2 shape at SM clocks default, 2100, 1800, 1500, 1200, 900 MHz |
+| `moe_dram`, `moe_l2` | The same, as 256 MB / 16 MB of fp32 router logits with 8, 16, 64 and 256 experts |
+| `softmax_clocks`, `layernorm_clocks`, `moe_clocks` | One DRAM and one L2 shape at SM clocks default, 2100, 1800, 1500, 1200, 900 MHz |
+
+Each workload's shapes are in its `shapes` (`keb/workload.py` for softmax and LayerNorm, `keb/workloads/moe.py`).
 
 ## Checks (run these first on a new machine)
 
@@ -89,11 +94,12 @@ uv run python -m scripts.run softmax --no-kernels             # PyTorch only, no
 uv run python -m scripts.run layernorm --shapes 128x32768 --variants torch,L3*
 ```
 
-The first argument is the workload (`softmax` or `layernorm`).
+The first argument is the workload (`softmax`, `layernorm` or `moe`). For `moe`, M is tokens and
+N is experts; k follows from N (2 for 8 experts, 4 for 16, 8 from 32 up).
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--shapes` | `65536x1024,16384x4096,4096x16384,2048x32768` | Matrix shapes `MxN`; each default is 256 MB in fp32 |
+| `--shapes` | the workload's DRAM shapes, e.g. `65536x1024,16384x4096,4096x16384,2048x32768` | Matrix shapes `MxN`; each default is 256 MB in fp32 |
 | `--blocks` | `256` | Block sizes for the CUDA kernels, e.g. `128,256,512` |
 | `--window` | `10` | Seconds per measurement |
 | `--warmup` | `2` | Seconds of warm-up before each measurement |
@@ -165,7 +171,9 @@ One row per measurement, written as it goes. Main columns:
 - `time_per_call_s`, `energy_per_call_j`, `avg_power_w`, `achieved_gbps`
 - `errors`: worst errors against the FP64 reference, as JSON. Each workload has its own
   (softmax: `max_rel_err` decides pass/fail, plus `max_sum_err`; LayerNorm: `max_abs_err` decides, plus
-  `max_rel_err` and `max_row_mean`)
+  `max_rel_err` and `max_row_mean`; MoE: `max_weight_err` and `max_id_err` both decide. `max_id_err` is the
+  true probability of the expert picked at each rank minus the true top probability at that rank, so it is
+  0 for the right experts or for one that ties)
 - `sm_lock_mhz` (empty = unlocked), `power_limit_w`, `sm_mhz_*`, `mem_mhz_*`, `temp_c_*`: GPU settings and state during the window
 - `host_s_per_call`, `graph_calls`: CPU cost of launching one call; calls per CUDA-graph replay
 - `flags`: anything that might make the measurement unrepresentative (below)
@@ -213,7 +221,11 @@ results/<gpu>/       one CSV per experiment + the generated README.md
 2. A file `keb/workloads/<name>.py` with a `Workload` subclass. It needs a `name`,
    `torch_op` (the PyTorch baseline), `errors` (how far an output is from the FP64
    reference) and `pass_metric` (which error decides pass/fail). `softmax.py` is a
-   complete example in about 20 lines.
+   complete example in about 20 lines. If the default `MxN` shapes don't suit the op, set
+   `shapes` and `check_shapes`. If the kernels write more than one output, set
+   `kernel_outputs` and `make_output`; `<name>_api.cu`'s launch then takes one pointer per output
+   (`moe.py` and `csrc/moe/moe_api.cu` are the example). To measure more than one PyTorch
+   baseline, override `torch_ops` (`moe.py` does).
 3. Add the class to `WORKLOADS` in `keb/workloads/__init__.py`.
 
 Then `run <name>`, `check_kernels`, `run_all` and `report` all include it.

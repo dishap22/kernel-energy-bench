@@ -32,7 +32,8 @@ def lib_sources(op):
 
 
 class KernelLib:
-    def __init__(self, op):
+    def __init__(self, op, outputs=1):
+        """outputs: how many output tensors the kernels write. launch takes one pointer for each."""
         path = lib_path(op)
         if not path.exists():
             raise FileNotFoundError(f"{path} not found; build it with: python -m scripts.build_kernels")
@@ -43,13 +44,14 @@ class KernelLib:
                                "rebuild it with: python -m scripts.build_kernels")
         self.build_id = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
         self.op = op
+        self.outputs = outputs
         self._lib = ctypes.CDLL(str(path))
 
         self._count = self.function("variant_count", restype=ctypes.c_int)
         self._name = self.function("variant_name", [ctypes.c_int], ctypes.c_char_p)
         self._is_fp16 = self.function("variant_is_fp16", [ctypes.c_int], ctypes.c_int)
         self._supported = self.function("supported", [ctypes.c_int] * 4, ctypes.c_int)
-        self._launch = self.function("launch", [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+        self._launch = self.function("launch", [ctypes.c_int, ctypes.c_void_p, *[ctypes.c_void_p] * outputs,
                                                 ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p],
                                      ctypes.c_int)
 
@@ -70,7 +72,8 @@ class KernelLib:
         return bool(self._supported(self.variants[variant], M, N, block))
 
     def launch(self, variant, x, out, block=256):
-        """run the op over the last dimension of x, into out. returns before the gpu finishes."""
+        """run the op over the last dimension of x, into out (a tuple if there are several outputs).
+        returns before the gpu finishes."""
         self.launcher(variant, x, out, block)()
 
     def launcher(self, variant, x, out, block=256):
@@ -80,18 +83,27 @@ class KernelLib:
         so any checks inside fn() would leave the gpu waiting on python.
         """
         dtype = self.dtype(variant)
-        for name, t in (("x", x), ("out", out)):
-            if not (t.is_cuda and t.is_contiguous() and t.dim() == 2 and t.dtype == dtype):
-                raise ValueError(f"{name} must be a contiguous 2-D {dtype} CUDA tensor")
+        outs = out if isinstance(out, tuple) else (out,)
+        if len(outs) != self.outputs:
+            raise ValueError(f"{self.op} kernels write {self.outputs} output(s), got {len(outs)}")
+        named = [("x", x)] + [(f"out[{i}]" if self.outputs > 1 else "out", o) for i, o in enumerate(outs)]
+        for name, t in named:
+            if not (t.is_cuda and t.is_contiguous() and t.dim() == 2):
+                raise ValueError(f"{name} must be a contiguous 2-D CUDA tensor")
             # vectorised variants load 16 bytes at a time, so they need a 16-byte aligned start.
             # fresh tensors always are, slices like x[1:] may not be
             if t.data_ptr() % 16:
                 raise ValueError(f"{name} must start at a 16-byte-aligned address (use .clone())")
-        if x.shape != out.shape:
+        # x and the first output have the variant's dtype; any others (like expert ids) are up to the workload
+        if x.dtype != dtype or outs[0].dtype != dtype:
+            raise ValueError(f"x and the first output must be {dtype}")
+        if self.outputs == 1 and x.shape != out.shape:
             raise ValueError("x and out must have the same shape")
+        if any(o.shape[0] != x.shape[0] for o in outs):
+            raise ValueError("every output needs one row per row of x")
 
         M, N = x.shape
-        args = (self.variants[variant], x.data_ptr(), out.data_ptr(), M, N, block)
+        args = (self.variants[variant], x.data_ptr(), *(o.data_ptr() for o in outs), M, N, block)
         device = x.device.index
         launch = self._launch
 
@@ -102,5 +114,5 @@ class KernelLib:
                 raise RuntimeError(f"{variant} (M={M}, N={N}, block={block}): {_LAUNCH_ERRORS.get(rc, rc)}")
 
         # fn only has the raw addresses, so hold on to the tensors too. otherwise pytorch can free
-        fn.tensors = (x, out)
+        fn.tensors = (x, *outs)
         return fn

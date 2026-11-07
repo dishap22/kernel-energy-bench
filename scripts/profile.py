@@ -55,7 +55,8 @@ import time
 
 import torch
 
-from scripts.run_all import CLOCK_SHAPES, CLOCKS, DRAM_SHAPES, L2_SHAPES
+from keb.workload import Workload
+from scripts.run_all import CLOCKS
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -153,17 +154,22 @@ EXPERIMENT_HELP = {
 }
 
 
-def experiments():
-    """name -> (shapes, block sizes, sm clocks, which variants). the ones that need sudo go last."""
-    both = f"{DRAM_SHAPES},{L2_SHAPES}"
-    return {
+def experiments(workload=Workload):
+    """name -> (shapes, block sizes, sm clocks, which variants) for a workload class. the ones that need sudo
+    go last. rows and wss are only for workloads on the default row lengths (softmax, layernorm)."""
+    shapes = workload.shapes
+    both = f"{shapes['dram']},{shapes['l2']}"
+    exps = {
         "smoke": ("128x32768", [256], [None], ["torch_fp16", "S8_fp16_io/b256"]),
         "main": (both, [256], [None], "all"),
         "blocks": (both, [32, 64, 128, 512, 1024], [None], "kernels"),
         "rows": ("128x32768,192x32768,256x32768,284x32768,384x32768,512x32768", [256], [None], "all"),
         "wss": ("256x4096,1024x4096,2048x4096,4096x4096,8192x4096,16384x4096,65536x4096", [256], [None], "all"),
-        "clocks": (CLOCK_SHAPES, [256], [None if c == "default" else int(c) for c in CLOCKS.split(",")], "all"),
+        "clocks": (shapes["clocks"], [256], [None if c == "default" else int(c) for c in CLOCKS.split(",")], "all"),
     }
+    if shapes is not Workload.shapes:
+        del exps["rows"], exps["wss"]
+    return exps
 
 
 DEFAULT_EXPERIMENTS = ["main", "rows", "wss", "blocks", "clocks"]
@@ -638,10 +644,13 @@ def main():
     print(f"GPU: {meter.name}   code: {version}   ncu: {ncu_version}   {len(metrics)} extra metrics + --set full")
 
     for n in names:
-        shapes_text, blocks, clocks, which = exps[n]
-        shapes = [parse_shape(s) for s in shapes_text.split(",")]
         for w in wl_names:
             workload = workloads[w]
+            if n not in experiments(type(workload)):
+                print(f"\n######## {w} {n}: not for this workload, skipped")
+                continue
+            shapes_text, blocks, clocks, which = experiments(type(workload))[n]
+            shapes = [parse_shape(s) for s in shapes_text.split(",")]
             info["kernel_build"] = workload.kernel_build
             if which == "all":
                 variants = [v for v in workload.variants if variant_block(v.name) in (None, *blocks)]

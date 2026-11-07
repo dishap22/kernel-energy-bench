@@ -14,35 +14,44 @@ import torch
 from keb.kernel_lib import KernelLib
 from keb.workloads import WORKLOADS
 
-# N=1001 is odd, so the vectorised variants (float4, half2) must refuse it, and the rest get tested on a row length that isn't a power of two
-SHAPES = [(64, 256), (64, 1001), (32, 4096), (8, 32768)]
+# shapes come from each workload's check_shapes
 BLOCKS = [32, 256, 1024]
 
 
+def poisoned_output(workload, x):
+    """the kernel's output tensor(s), filled so anything left unwritten shows up: NaN, or -1 for integers."""
+    out = workload.make_output(x)
+    for t in out if isinstance(out, tuple) else (out,):
+        t.fill_(float("nan") if t.is_floating_point() else -1)
+    return out
+
+
 def check_workload(workload):
-    lib = KernelLib(workload.name)
+    lib = KernelLib(workload.name, outputs=workload.kernel_outputs)
     workload.check_lib(lib)
     torch.manual_seed(0)
     failures = 0
     header = None
 
-    for variant in [*lib.variants, None]:  # None = pytorch's own, as a reference point
-        dtype = lib.dtype(variant) if variant else torch.float32
+    torch_ops = workload.torch_ops()
+    for variant in [*lib.variants, *torch_ops]:  # pytorch's own last, as reference points
+        op = torch_ops.get(variant)
+        dtype = torch.float32 if op else lib.dtype(variant)
         checked = skipped = bad = 0
         worst = {}
-        for M, N in SHAPES:
+        for M, N in workload.check_shapes:
             x = torch.randn(M, N, device="cuda")
             ref = workload.reference(x)  # from the fp32 input, so fp16 rounding counts as error
             xin = x.to(dtype)
-            for block in BLOCKS if variant else [None]:
-                if variant and not lib.supported(variant, M, N, block):
+            for block in [None] if op else BLOCKS:
+                if not op and not lib.supported(variant, M, N, block):
                     skipped += 1
                     continue
-                if variant:
-                    out = torch.full_like(xin, float("nan"))  # anything left unwritten shows up as NaN
-                    lib.launch(variant, xin, out, block)
+                if op:
+                    out = op(xin)
                 else:
-                    out = workload.torch_op(xin)
+                    out = poisoned_output(workload, xin)
+                    lib.launch(variant, xin, out, block)
                 torch.cuda.synchronize()
                 ok, err = workload.check(out, ref)
                 worst = {k: max(worst.get(k, 0.0), v) for k, v in err.items()}
@@ -53,8 +62,8 @@ def check_workload(workload):
         if header is None:
             header = list(worst)
             print(f"{'variant':18} {'checked':>7} {'skipped':>7} " + " ".join(f"{k:>13}" for k in header) + "  result")
-        result = "reference point" if variant is None else ("ok" if checked and not bad else "FAIL")
-        print(f"{variant or 'pytorch':18} {checked:7} {skipped:7} "
+        result = "reference point" if op else ("ok" if checked and not bad else "FAIL")
+        print(f"{variant:18} {checked:7} {skipped:7} "
               + " ".join(f"{worst.get(k, 0):13.2e}" for k in header) + f"  {result}")
         failures += bad
     return failures

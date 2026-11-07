@@ -25,20 +25,19 @@ from keb.results import COLUMNS, git_version
 from keb.workloads import WORKLOADS
 
 ROUNDS = "5"
-DRAM_SHAPES = "65536x1024,16384x4096,4096x16384,2048x32768"  # 256 MB each in fp32, way over the 96 MB L2
-L2_SHAPES = "4096x1024,1024x4096,256x16384,128x32768"  # 16 MB each in fp32, so it stays in L2
-CLOCK_SHAPES = "16384x4096,128x32768"  # one DRAM-bound, one L2-resident
+# shapes are each workload's own (Workload.shapes): 256 MB inputs, way over the 96 MB L2 ("dram"),
+# 16 MB inputs that stay in L2 ("l2"), and one of each for the clock sweep ("clocks")
 CLOCKS = "default,2100,1800,1500,1200,900"
 
 
 def _experiments():
     """name -> arguments to python -m scripts.<script>. the ones that don't need sudo go first."""
     runs = {"linearity": ["check_linearity"]}
-    for w in WORKLOADS:
-        runs[f"{w}_dram"] = ["run", w, "--shapes", DRAM_SHAPES, "--repeats", ROUNDS]
-        runs[f"{w}_l2"] = ["run", w, "--shapes", L2_SHAPES, "--repeats", ROUNDS]
-    for w in WORKLOADS:
-        runs[f"{w}_clocks"] = ["run", w, "--shapes", CLOCK_SHAPES, "--sm-clocks", CLOCKS,
+    for w, cls in WORKLOADS.items():
+        runs[f"{w}_dram"] = ["run", w, "--shapes", cls.shapes["dram"], "--repeats", ROUNDS]
+        runs[f"{w}_l2"] = ["run", w, "--shapes", cls.shapes["l2"], "--repeats", ROUNDS]
+    for w, cls in WORKLOADS.items():
+        runs[f"{w}_clocks"] = ["run", w, "--shapes", cls.shapes["clocks"], "--sm-clocks", CLOCKS,
                                "--window", "5", "--repeats", ROUNDS]
     return runs
 

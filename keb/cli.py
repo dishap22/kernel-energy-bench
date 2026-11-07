@@ -19,11 +19,6 @@ from keb.results import ResultsWriter, git_version
 from keb.runner import run_sweep
 from keb.workloads import WORKLOADS
 
-# 64 Mi elements each (256 MB in fp32), far bigger than the L40S's 96 MB L2, so every call reads DRAM.
-# only the row length changes
-DEFAULT_SHAPES = "65536x1024,16384x4096,4096x16384,2048x32768"
-
-
 def settings_list(text, convert):
     """'default,1800,1200' -> [None, 1800, 1200]. None means the gpu's default."""
     return [None if s.strip() == "default" else convert(s) for s in text.split(",")]
@@ -32,7 +27,8 @@ def settings_list(text, convert):
 def parse_args(doc):
     p = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("workload", choices=WORKLOADS)
-    p.add_argument("--shapes", default=DEFAULT_SHAPES, help="comma-separated MxN, e.g. 4096x4096,1024x8192")
+    p.add_argument("--shapes", help="comma-separated MxN, e.g. 4096x4096,1024x8192 "
+                                    "(default: the workload's 256 MB DRAM shapes, its shapes['dram'])")
     p.add_argument("--blocks", default="256", help="block sizes for the CUDA kernels, e.g. 128,256")
     p.add_argument("--window", type=float, default=10.0, help="seconds per measurement")
     p.add_argument("--warmup", type=float, default=2.0, help="seconds of warm-up before each measurement")
@@ -83,7 +79,8 @@ def print_summary(rows):
 
 def main(doc):
     args = parse_args(doc)
-    shapes = [tuple(int(d) for d in s.lower().split("x")) for s in args.shapes.split(",")]
+    shapes_text = args.shapes or WORKLOADS[args.workload].shapes["dram"]
+    shapes = [tuple(int(d) for d in s.lower().split("x")) for s in shapes_text.split(",")]
     blocks = [int(b) for b in args.blocks.split(",")]
     sm_clocks = settings_list(args.sm_clocks, int)
     power_limits = settings_list(args.power_limits, float)

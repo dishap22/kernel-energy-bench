@@ -15,6 +15,8 @@ import statistics
 import sys
 from collections import defaultdict
 
+import torch
+
 from keb.workloads import WORKLOADS
 
 # every experiment run_all can produce, in the order they appear in the report
@@ -87,8 +89,9 @@ def not_measured(rows, shape):
     return f"\nNot measured: {'; '.join(out)}.\n" if out else ""
 
 
-def variant_table(rows):
+def variant_table(op, rows):
     """one shape at one setting: medians over rounds, fastest first."""
+    workload = WORKLOADS[op](kernels=False)
     lines = ["| Variant | Time (µs) | Energy (mJ) | Power (W) | GB/s | nJ/byte | Capped | SM clock (MHz) | "
              "Start temp (°C) | Energy spread | Other flags |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
@@ -97,7 +100,7 @@ def variant_table(rows):
         groups[r["variant"]].append(r)
     for v, rs in sorted(groups.items(), key=lambda g: med(g[1], "time_per_call_s")):
         M, N = int(rs[0]["M"]), int(rs[0]["N"])
-        min_bytes = 2 * M * N * (2 if rs[0]["dtype"] == "float16" else 4)
+        min_bytes = workload.min_bytes((M, N), getattr(torch, rs[0]["dtype"]))
         flags = sorted({f for r in rs for f in r["flags"].split(";") if f and f not in CAP_FLAGS})
         lines.append(
             f"| {v} | {fmt(med(rs, 'time_per_call_s') * 1e6, 4)} | {fmt(med(rs, 'energy_per_call_j') * 1e3, 4)} | "
@@ -149,7 +152,7 @@ def section(name, rows):
             out.append("")
             out.append(pivot(here, settings, "avg_power_w", 1, "Average power (W)"))
         else:
-            out.append(variant_table(here))
+            out.append(variant_table(op, here))
         out.append(not_measured(rows, shape))
     return "\n".join(out)
 
