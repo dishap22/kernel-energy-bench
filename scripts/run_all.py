@@ -64,8 +64,11 @@ def main():
     out_dir = pathlib.Path("results") / re.sub(r"[^A-Za-z0-9]+", "_", gpu)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # a csv from an older version of the harness has different columns, and shouldn't count as done
-    for f in out_dir.glob("*.csv"):
+    # a csv from an older version of the harness has different columns, and shouldn't count as done.
+    # only this script's own csvs: profile_*.csv (scripts/profile.py) have their own columns
+    for f in (out_dir / f"{n}.csv" for n in EXPERIMENTS):
+        if not f.exists():
+            continue
         with open(f, newline="") as fh:
             if next(csv.reader(fh), None) != COLUMNS:
                 sys.exit(f"{f} was made by an older version of the harness; delete it (it's in git history)")
