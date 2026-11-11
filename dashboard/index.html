@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel Energy Bench</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
+<style>
+  :root {
+    --fg: #1c1f24; --muted: #5c6370; --bg: #ffffff; --panel: #f5f6f8; --line: #e1e4e9; --grid: #eceef2; --axis: #c3c8d0;
+    --good: #1d8656; --bad: #c03a33;
+    --c1: #3a6ad6; --c2: #d9822b; --c3: #23998b; --c4: #c23f78; --c5: #7656e8; --c6: #5f8a1e; --c7: #dc5644; --c8: #56606e;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: "Source Serif 4", Georgia, serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: #e7e9ee; --muted: #9aa1ad; --bg: #14161a; --panel: #1c1f25; --line: #2b2f37; --grid: #23262d; --axis: #3d424c;
+      --good: #4cc38a; --bad: #f0716a;
+      --c1: #6b95f0; --c2: #f0a259; --c3: #4cc1b2; --c4: #e2709e; --c5: #a18cf5; --c6: #9cc65a; --c7: #f28374; --c8: #a3acb9;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--sans); }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+  h1 { font: 400 32px/1.15 var(--serif); margin: 0; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  h3 { font-size: 15px; font-weight: 600; margin: 0; }
+  p { margin: 0; max-width: 75ch; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .lede b { font-variant-numeric: tabular-nums; }
+
+  nav { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 14px;
+    font: inherit; color: var(--muted); cursor: pointer; }
+  nav button:hover { color: var(--fg); }
+  nav button.on { color: var(--fg); border-bottom-color: var(--fg); font-weight: 600; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+  section { display: flex; flex-direction: column; gap: 28px; }
+  section[hidden] { display: none; }
+  .block { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  select { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .tile .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .tile .big { font: 400 30px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+
+  .chart { position: relative; min-height: 120px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font: 12px var(--sans); fill: var(--muted); }
+  .chart .label { fill: var(--fg); }
+  .chart .domain { stroke: var(--axis); }
+  .chart .tick line { stroke: var(--grid); }
+  .chart .ref { stroke: var(--muted); stroke-dasharray: 3 3; }
+  .tip { position: absolute; pointer-events: none; z-index: 5; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .15); padding: 8px 10px; font-size: 12px; max-width: 260px; font-variant-numeric: tabular-nums; }
+  .tip strong { display: block; margin-bottom: 2px; }
+  .tip div { color: var(--muted); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+  .legend button { background: none; border: 0; padding: 2px 0; font: inherit; color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .legend button.on { font-weight: 600; text-decoration: underline; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+
+  .tablewrap { overflow: auto; max-width: 100%; }
+  .tablewrap.tall { max-height: 520px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--bg); white-space: nowrap; }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .num { text-align: right; }
+  tr.hi td { background: var(--panel); }
+
+  details { border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  dl { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 8px 16px; margin: 12px 0 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--muted); }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="block">
+    <h1>Kernel Energy Bench</h1>
+    <p class="lede" id="lede">Loading…</p>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="kernels">Kernels</button>
+    <button data-tab="clocks">SM clock</button>
+    <button data-tab="power">Power and SMs</button>
+    <button data-tab="decode">Decode</button>
+  </nav>
+
+  <!-- overview -->
+  <section id="overview">
+    <div class="tiles">
+      <div class="tile"><span class="label">Fastest kernel used least energy</span><span class="big" id="tile-same">—</span>
+        <span class="muted">Shapes across all five workloads, default clock</span></div>
+      <div class="tile"><span class="label">Worst extra energy from picking the fastest</span><span class="big bad" id="tile-worst">—</span>
+        <span class="muted" id="tile-worst-where"></span></div>
+      <div class="tile"><span class="label">Energy saved by the best SM clock lock</span><span class="big good" id="tile-clock">—</span>
+        <span class="muted">Median vs default clock, softmax, LayerNorm and MoE kernels</span></div>
+    </div>
+    <div class="block">
+      <h2>How often the fastest kernel was also the cheapest</h2>
+      <div class="chart" id="same-chart"></div>
+    </div>
+    <div class="block">
+      <h2>Extra energy from running the fastest kernel instead of the cheapest</h2>
+      <p class="muted">One dot per shape; dots at 0% are shapes where the fastest kernel was also the cheapest. Point at a dot for details.</p>
+      <div class="chart" id="penalty-chart"></div>
+    </div>
+    <div class="block">
+      <h2>Fastest and cheapest kernel for every shape</h2>
+      <div class="controls"><label>Workload <select id="winners-workload"></select></label></div>
+      <div class="tablewrap tall"><table>
+        <thead><tr><th>Workload</th><th>Setup</th><th>Shape</th><th>Fastest kernel</th><th>Least-energy kernel</th>
+          <th class="num">Fastest's extra energy</th><th>Same kernel?</th></tr></thead>
+        <tbody id="winners-body"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- kernels -->
+  <section id="kernels" hidden>
+    <div class="block">
+      <h2>Time and energy of every kernel, one shape at a time</h2>
+      <p class="muted">Default clock, median of repeats, both axes logarithmic. Green is the least-energy kernel, the ringed dot the fastest.
+        Kernels on the dashed line are not beaten on both time and energy by any other kernel.</p>
+      <div class="controls">
+        <label>Workload <select id="k-workload"></select></label>
+        <label>Setup <select id="k-setup"></select></label>
+        <label>Shape <select id="k-shape"></select></label>
+      </div>
+      <div class="chart" id="kernel-chart"></div>
+    </div>
+    <div class="block">
+      <h3>All kernels for this shape, cheapest first</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Kernel</th><th class="num">Time (µs)</th><th class="num">Energy (mJ)</th><th class="num">Power (W)</th>
+          <th class="num">Bandwidth (GB/s)</th><th class="num">Energy vs cheapest</th><th class="num">Time vs fastest</th></tr></thead>
+        <tbody id="kernel-body"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- clocks -->
+  <section id="clocks" hidden>
+    <div class="block">
+      <h2>What locking the SM clock does to each kernel</h2>
+      <p class="muted">The default clock boosts to about 2520 MHz. Energy and time are the change against the same kernel locked at 2100 MHz,
+        so lines below 0% got cheaper or faster. Point at a name to pick out its line, click to keep it picked.</p>
+      <div class="controls">
+        <label>Workload <select id="c-workload"></select></label>
+        <label>Shape <select id="c-shape"></select></label>
+        <label>Show <select id="c-metric">
+          <option value="energy">Energy vs 2100 MHz</option>
+          <option value="time">Time vs 2100 MHz</option>
+          <option value="power">Average power (W)</option>
+          <option value="sm">SM clock reached (MHz)</option>
+        </select></label>
+      </div>
+      <div class="chart" id="clock-chart"></div>
+      <div class="legend" id="clock-legend"></div>
+    </div>
+    <div class="block">
+      <h3>Cheapest setting for each kernel</h3>
+      <p class="muted">The conv and attention sweeps had no default-clock run.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Kernel</th><th>Cheapest setting (MHz)</th><th class="num">Saved vs default</th>
+          <th class="num">Saved vs 2100 MHz</th><th class="num">Slowdown vs 2100 MHz</th></tr></thead>
+        <tbody id="clock-body"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- power limits and SM count -->
+  <section id="power" hidden>
+    <div class="block">
+      <h2>Power limit or clock lock?</h2>
+      <p class="muted">Change against the default setting (350 W limit, boost clock). Energy is the whole board's, idle draw included.</p>
+      <div class="controls"><label>Show <select id="p-metric">
+        <option value="energy">Energy per call</option><option value="time">Time per call</option>
+      </select></label></div>
+      <div class="chart" id="power-chart"></div>
+      <div class="legend" id="power-legend"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Kernel</th><th>Setting</th><th class="num">Energy (mJ)</th><th class="num">Time (µs)</th><th class="num">Power (W)</th>
+          <th class="num">SM clock (MHz)</th><th class="num">Energy change</th><th class="num">Time change</th></tr></thead>
+        <tbody id="power-body"></tbody>
+      </table></div>
+    </div>
+    <div class="block">
+      <h2>Running memory-bound kernels on fewer SMs</h2>
+      <p class="muted">A persistent kernel on a fixed number of SMs, 16384 × 4096. Squares are the normal launch on all 142 SMs.</p>
+      <div class="controls">
+        <label>Operation <select id="s-op"></select></label>
+        <label>Show <select id="s-metric">
+          <option value="energy_mJ">Energy per call (mJ)</option><option value="time_us">Time per call (µs)</option>
+          <option value="gbps">Bandwidth (GB/s)</option><option value="power_W">Average power (W)</option>
+        </select></label>
+      </div>
+      <div class="chart" id="sm-chart"></div>
+      <div class="legend" id="sm-legend"></div>
+    </div>
+  </section>
+
+  <!-- decode -->
+  <section id="decode" hidden>
+    <div class="block">
+      <h2>Decode attention kernels</h2>
+      <p class="muted">One new token attending to a KV cache, head dim 128, 32 query heads. Where several KV splits were tried, each kernel's lowest-energy run is shown.</p>
+      <div class="controls">
+        <label>Configuration <select id="d-config"></select></label>
+        <label>Clock <select id="d-clock"></select></label>
+      </div>
+      <div class="chart" id="decode-chart"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Kernel</th><th class="num">Time (µs)</th><th class="num">Energy (mJ)</th><th class="num">Power (W)</th>
+          <th class="num">Bandwidth (GB/s)</th><th class="num">KV splits</th></tr></thead>
+        <tbody id="decode-body"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <details>
+    <summary>How these numbers were measured</summary>
+    <dl>
+      <dt>Energy per call</dt><dd>Whole-board energy from the GPU's NVML energy counter. One call is far shorter than the counter's update, so each kernel is replayed back to back for 5 to 10 seconds and the energy divided by the number of calls. Idle power is not subtracted.</dd>
+      <dt>Default clock</dt><dd>No clock lock: the SM clock boosts to about 2520 MHz until the 350 W power cap pulls it down.</dd>
+      <dt>Locked clock</dt><dd>Set with nvidia-smi. Heavy kernels can still run below the lock when they hit the power cap; the SM clock view shows the clock actually reached.</dd>
+      <dt>Repeats</dt><dd>Softmax, LayerNorm and MoE: median of 5 repeats (spread about 1%). Conv and attention: single runs averaged over 3 trials.</dd>
+      <dt>Setup</dt><dd>Softmax, LayerNorm, MoE: 256 MB tensors that come from DRAM, or 16 MB tensors that stay in the 96 MB L2. Conv: normal inputs, ReLU outputs (half zeros) or all zeros.</dd>
+    </dl>
+  </details>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+const D = window.DATA || { kernels: [], clocks: [], power: [], smCount: [], decode: [] };
+const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'].map((v) => `var(${v})`);
+const color = (i) => COLORS[i % COLORS.length];
+const dashFor = (i) => (i >= COLORS.length ? '5 3' : null);
+const SETTINGS = ['900', '1200', '1500', '1800', '2100', 'default'];
+
+/* ---------- formatting and small helpers ---------- */
+const f = d3.formatLocale({ decimal: '.', thousands: ',', grouping: [3], currency: ['', ''], minus: '-' }).format;
+const missing = (v) => v == null || !isFinite(v);
+const num = (v) => missing(v) ? '—' : f(Math.abs(v) >= 1000 ? ',.0f' : Math.abs(v) >= 100 ? '.1f' : Math.abs(v) >= 10 ? '.2f' : '.3f')(v);
+const int = (v) => missing(v) ? '—' : f(',.0f')(v);
+const pct = (v) => missing(v) ? '—' : f('+.1f')(v) + '%';
+const pctPlain = (v) => missing(v) ? '—' : f('.1f')(v) + '%';
+const change = (a, b) => (a / b - 1) * 100;
+const uniq = (a) => [...new Set(a)];
+const short = (k) => String(k).replace(/\/b256$/, '');
+const $ = (id) => document.getElementById(id);
+
+function fillSelect(sel, options, value, labels) {
+  const keep = options.includes(value) ? value : options[0];
+  sel.replaceChildren(...options.map((o) => new Option(labels ? labels(o) : o, o)));
+  sel.value = keep;
+  return keep;
+}
+function row(cells) {
+  const tr = document.createElement('tr');
+  for (const [text, cls] of cells) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    tr.append(td);
+  }
+  return tr;
+}
+function legendItem(label, i, opts = {}) {
+  const el = document.createElement(opts.button ? 'button' : 'span');
+  const sw = document.createElement('i');
+  sw.className = 'swatch';
+  sw.style.background = dashFor(i) ? `repeating-linear-gradient(90deg, ${color(i)} 0 5px, transparent 5px 8px)` : color(i);
+  if (opts.square) { sw.style.height = '10px'; sw.style.width = '10px'; }
+  const t = document.createElement('span');
+  t.textContent = label;
+  el.append(sw, t);
+  return el;
+}
+function tooltip(box) {
+  const t = document.createElement('div');
+  t.className = 'tip';
+  t.hidden = true;
+  box.append(t);
+  return {
+    show(evt, title, lines) {
+      const b = document.createElement('strong');
+      b.textContent = title;
+      t.replaceChildren(b, ...lines.map((l) => { const d = document.createElement('div'); d.textContent = l; return d; }));
+      t.hidden = false;
+      const r = box.getBoundingClientRect();
+      let x = evt.clientX - r.left + 14, y = evt.clientY - r.top + 14;
+      if (x + t.offsetWidth > r.width) x = Math.max(0, evt.clientX - r.left - t.offsetWidth - 14);
+      t.style.left = x + 'px';
+      t.style.top = y + 'px';
+    },
+    hide() { t.hidden = true; },
+  };
+}
+/* a fresh svg in a chart box, plus the width of the widest of some labels as drawn */
+function newChart(box, height, ariaLabel) {
+  box.replaceChildren();
+  const width = box.clientWidth || 800;
+  const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+    .attr('role', 'img').attr('aria-label', ariaLabel);
+  const measure = (texts, cls) => {
+    const g = svg.append('g');
+    const w = d3.max(texts, (s) => g.append('text').attr('class', cls || null).text(s).node().getComputedTextLength()) || 0;
+    g.remove();
+    return w;
+  };
+  return { svg, width, measure, tip: tooltip(box) };
+}
+const gridX = (h) => (g) => g.selectAll('.tick line').clone().attr('y2', -h).style('stroke', 'var(--grid)');
+const gridY = (w) => (g) => g.selectAll('.tick line').clone().attr('x2', w).style('stroke', 'var(--grid)');
+function logTicks(lo, hi, max) {
+  const out = [];
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+    for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo && v <= hi) out.push(v); }
+  let step = 1;
+  while (Math.ceil(out.length / step) > max) step++;
+  return out.filter((_, i) => i % step === 0);
+}
+
+/* ---------- derived data, worked out once ---------- */
+// per shape: fastest kernel, least-energy kernel, and the fastest one's extra energy
+const winners = d3.flatGroup(D.kernels, (r) => r.workload, (r) => r.setup, (r) => r.shape).map(([workload, setup, shape, rows]) => {
+  const fastest = d3.least(rows, (r) => r.time_us), leanest = d3.least(rows, (r) => r.energy_mJ);
+  return { workload, setup, shape, fastest: fastest.kernel, leanest: leanest.kernel,
+    extra: change(fastest.energy_mJ, leanest.energy_mJ), same: fastest === leanest };
+});
+// per kernel in the clock sweeps: cheapest setting and its savings
+const clockBest = d3.flatGroup(D.clocks, (r) => r.workload, (r) => r.shape, (r) => r.kernel).map(([workload, shape, kernel, rows]) => {
+  const best = d3.least(rows, (r) => r.energy_mJ);
+  const dflt = rows.find((r) => r.setting === 'default'), ref = rows.find((r) => r.setting === '2100');
+  return { workload, shape, kernel, setting: best.setting,
+    savedVsDefault: dflt ? -change(best.energy_mJ, dflt.energy_mJ) : null,
+    savedVs2100: -change(best.energy_mJ, ref.energy_mJ), slowdown: change(best.time_us, ref.time_us) };
+});
+const powerBase = new Map(D.power.filter((r) => r.setting === 'Default').map((r) => [r.kernel, r]));
+const powerChange = (r, field) => change(r[field], powerBase.get(r.kernel)[field]);
+
+/* ---------- header and overview ---------- */
+function renderHeader() {
+  const same = winners.filter((w) => w.same).length;
+  const worst = d3.greatest(winners, (w) => w.extra);
+  const clockSaving = d3.median(clockBest.filter((r) => r.savedVsDefault != null), (r) => r.savedVsDefault);
+  const cap = D.power.find((r) => r.kernel === 'Attention A9 (custom)' && r.setting === 'Power limit 150 W');
+  $('lede').textContent = `On an NVIDIA L40S, the fastest kernel also used the least energy in ${same} of ${winners.length} workload shapes. ` +
+    `Locking the SM clock cut energy by a median of ${pctPlain(clockSaving)} against the default clock, while capping power at 150 W ` +
+    `raised attention's total energy by ${pctPlain(powerChange(cap, 'energy_mJ'))}.`;
+  $('tile-same').textContent = `${same} of ${winners.length}`;
+  $('tile-worst').textContent = pct(worst.extra);
+  $('tile-worst-where').textContent = `${worst.workload}, ${worst.setup}, ${worst.shape}: ${worst.fastest} vs ${worst.leanest}`;
+  $('tile-clock').textContent = pctPlain(clockSaving);
+}
+
+function renderOverview() {
+  // share of shapes where fastest = cheapest, per workload
+  const per = [...d3.group(winners, (w) => w.workload)].map(([workload, rows]) => ({
+    workload, n: rows.length, same: rows.filter((r) => r.same).length,
+  }));
+  {
+    const H = per.length * 38 + 30;
+    const { svg, width, measure } = newChart($('same-chart'), H, 'Share of shapes where the fastest kernel also used the least energy');
+    const left = measure(per.map((p) => p.workload), 'label') + 12, right = measure(['10 of 10 (100%)']) + 12;
+    const x = d3.scaleLinear().domain([0, 100]).range([left, width - right]);
+    const y = d3.scaleBand().domain(per.map((p) => p.workload)).range([0, H - 28]).padding(0.25);
+    svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => v + '%').tickSizeOuter(0));
+    svg.append('g').selectAll('rect').data(per).join('rect').attr('x', x(0)).attr('y', (p) => y(p.workload))
+      .attr('width', x(100) - x(0)).attr('height', y.bandwidth()).attr('rx', 3).style('fill', 'var(--grid)');
+    svg.append('g').selectAll('rect').data(per).join('rect').attr('x', x(0)).attr('y', (p) => y(p.workload))
+      .attr('width', (p) => x(100 * p.same / p.n) - x(0)).attr('height', y.bandwidth()).attr('rx', 3).style('fill', color(0));
+    svg.append('g').selectAll('text').data(per).join('text').attr('class', 'label').attr('x', left - 8)
+      .attr('y', (p) => y(p.workload) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((p) => p.workload);
+    svg.append('g').selectAll('text').data(per).join('text').attr('x', x(100) + 8)
+      .attr('y', (p) => y(p.workload) + y.bandwidth() / 2).attr('dy', '0.35em').text((p) => `${p.same} of ${p.n} (${pctPlain(100 * p.same / p.n)})`);
+  }
+  // extra energy of the fastest kernel, one dot per shape
+  {
+    const wls = uniq(winners.map((w) => w.workload));
+    const H = wls.length * 40 + 36;
+    const { svg, width, measure, tip } = newChart($('penalty-chart'), H, 'Extra energy of the fastest kernel, one dot per shape');
+    const left = measure(wls, 'label') + 14;
+    const x = d3.scaleLinear().domain([0, Math.max(5, d3.max(winners, (w) => w.extra))]).nice().range([left, width - 16]);
+    const y = d3.scaleBand().domain(wls).range([0, H - 30]).padding(0.2);
+    svg.append('g').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(x).ticks(7).tickFormat((v) => v + '%').tickSizeOuter(0)).call(gridX(H - 30));
+    svg.append('g').selectAll('text').data(wls).join('text').attr('class', 'label').attr('x', left - 10)
+      .attr('y', (w) => y(w) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((w) => w);
+    const jitter = (i) => (((i * 7919) % 13) / 13 - 0.5) * y.bandwidth() * 0.7;
+    svg.append('g').selectAll('circle').data(winners).join('circle')
+      .attr('cx', (w) => x(w.extra)).attr('cy', (w, i) => y(w.workload) + y.bandwidth() / 2 + jitter(i)).attr('r', 5)
+      .style('fill', (w) => w.same ? 'var(--good)' : color(0)).style('fill-opacity', 0.8).style('stroke', 'var(--bg)')
+      .on('pointermove', (e, w) => tip.show(e, `${w.workload}, ${w.shape}`, [w.setup, `Fastest: ${w.fastest}`, `Least energy: ${w.leanest}`, `Extra energy: ${pct(w.extra)}`]))
+      .on('pointerleave', tip.hide);
+  }
+  // table
+  const sel = $('winners-workload');
+  const wl = fillSelect(sel, ['All workloads', ...uniq(winners.map((w) => w.workload))], sel.value);
+  $('winners-body').replaceChildren(...winners.filter((w) => wl === 'All workloads' || w.workload === wl).map((w) =>
+    row([[w.workload], [w.setup], [w.shape], [w.fastest], [w.leanest], [pct(w.extra), 'num' + (w.extra > 0 ? ' bad' : '')], [w.same ? 'Yes' : 'No', w.same ? 'good' : 'muted']])));
+}
+
+/* ---------- kernels ---------- */
+function renderKernels() {
+  const wl = fillSelect($('k-workload'), uniq(D.kernels.map((r) => r.workload)), $('k-workload').value);
+  const setup = fillSelect($('k-setup'), uniq(D.kernels.filter((r) => r.workload === wl).map((r) => r.setup)), $('k-setup').value);
+  const shape = fillSelect($('k-shape'), uniq(D.kernels.filter((r) => r.workload === wl && r.setup === setup).map((r) => r.shape)), $('k-shape').value);
+  const rows = D.kernels.filter((r) => r.workload === wl && r.setup === setup && r.shape === shape);
+  const fastest = d3.least(rows, (r) => r.time_us), leanest = d3.least(rows, (r) => r.energy_mJ);
+
+  const box = $('kernel-chart');
+  const H = Math.round(Math.max(300, Math.min(460, (box.clientWidth || 800) * 0.58)));
+  const { svg, width, measure, tip } = newChart(box, H, 'Energy per call against time per call for each kernel');
+  const xd = [d3.min(rows, (r) => r.time_us) / 1.35, d3.max(rows, (r) => r.time_us) * 1.35];
+  const yd = [d3.min(rows, (r) => r.energy_mJ) / 1.35, d3.max(rows, (r) => r.energy_mJ) * 1.35];
+  const xt = logTicks(...xd, width < 500 ? 4 : 6), yt = logTicks(...yd, 6);
+  const left = measure(yt.map(num)) + 32, bottom = 44, top = 10, right = 16;
+  const x = d3.scaleLog().domain(xd).range([left, width - right]);
+  const y = d3.scaleLog().domain(yd).range([H - bottom, top]);
+  svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).tickValues(xt).tickFormat(num).tickSizeOuter(0)).call(gridX(H - bottom - top));
+  svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).tickValues(yt).tickFormat(num).tickSizeOuter(0)).call(gridY(width - left - right));
+  svg.append('text').attr('x', width - right).attr('y', H - 8).attr('text-anchor', 'end').text('Time per call (µs)');
+  svg.append('text').attr('transform', `translate(12,${(H - bottom) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Energy per call (mJ)');
+
+  // kernels not beaten on both time and energy
+  const byTime = [...rows].sort((a, b) => a.time_us - b.time_us);
+  const front = [];
+  for (const r of byTime) if (!front.length || r.energy_mJ < front[front.length - 1].energy_mJ) front.push(r);
+  svg.append('path').datum(front).attr('d', d3.line().x((r) => x(r.time_us)).y((r) => y(r.energy_mJ)))
+    .style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-dasharray', '4 3');
+
+  svg.append('g').selectAll('circle').data(rows).join('circle')
+    .attr('cx', (r) => x(r.time_us)).attr('cy', (r) => y(r.energy_mJ)).attr('r', (r) => (r === fastest || r === leanest) ? 7 : 5)
+    .style('fill', (r) => r === leanest ? 'var(--good)' : color(0)).style('fill-opacity', 0.85)
+    .style('stroke', (r) => r === fastest ? 'var(--fg)' : 'var(--bg)').style('stroke-width', (r) => r === fastest ? 2 : 1)
+    .on('pointermove', (e, r) => tip.show(e, r.kernel, [`Time ${num(r.time_us)} µs`, `Energy ${num(r.energy_mJ)} mJ`, `Power ${num(r.power_W)} W`,
+      ...(r.gbps != null ? [`Bandwidth ${num(r.gbps)} GB/s`] : [])]))
+    .on('pointerleave', tip.hide);
+
+  // labels: always for the fastest and cheapest, for the rest where they don't collide
+  const placed = [];
+  for (const r of [leanest, fastest, ...rows.filter((r) => r !== leanest && r !== fastest)]) {
+    const forced = r === leanest || r === fastest;
+    const t = svg.append('text').attr('class', forced ? 'label' : null).text(short(r.kernel));
+    const w = t.node().getComputedTextLength();
+    let lx = x(r.time_us) + 9, anchor = 'start';
+    if (lx + w > width - right) { lx = x(r.time_us) - 9; anchor = 'end'; }
+    const box2 = { x: anchor === 'start' ? lx : lx - w, y: y(r.energy_mJ) - 7, w, h: 14 };
+    if (!forced && placed.some((b) => box2.x < b.x + b.w && box2.x + w > b.x && box2.y < b.y + b.h && box2.y + 14 > b.y)) { t.remove(); continue; }
+    t.attr('x', lx).attr('y', y(r.energy_mJ)).attr('dy', '0.35em').attr('text-anchor', anchor);
+    placed.push(box2);
+  }
+
+  $('kernel-body').replaceChildren(...[...rows].sort((a, b) => a.energy_mJ - b.energy_mJ).map((r, i) => {
+    const tr = row([[r.kernel], [num(r.time_us), 'num'], [num(r.energy_mJ), 'num'], [num(r.power_W), 'num'], [num(r.gbps), 'num'],
+      [pct(change(r.energy_mJ, leanest.energy_mJ)), 'num'], [pct(change(r.time_us, fastest.time_us)), 'num']]);
+    if (i === 0) tr.className = 'hi';
+    return tr;
+  }));
+}
+
+/* ---------- SM clock ---------- */
+let pinnedKernel = null;
+function renderClocks() {
+  const wl = fillSelect($('c-workload'), uniq(D.clocks.map((r) => r.workload)), $('c-workload').value);
+  const shape = fillSelect($('c-shape'), uniq(D.clocks.filter((r) => r.workload === wl).map((r) => r.shape)), $('c-shape').value);
+  const metric = $('c-metric').value;
+  const rows = D.clocks.filter((r) => r.workload === wl && r.shape === shape);
+  const kernels = uniq(rows.map((r) => r.kernel));
+  const cats = SETTINGS.filter((s) => rows.some((r) => r.setting === s));
+  const relative = metric === 'energy' || metric === 'time';
+  const value = (r) => {
+    const ref = rows.find((q) => q.kernel === r.kernel && q.setting === '2100');
+    if (metric === 'energy') return change(r.energy_mJ, ref.energy_mJ);
+    if (metric === 'time') return change(r.time_us, ref.time_us);
+    return metric === 'power' ? r.power_W : r.sm_mhz;
+  };
+  const series = kernels.map((k, i) => ({ kernel: k, i,
+    pts: cats.map((c) => rows.find((r) => r.kernel === k && r.setting === c)).filter(Boolean).map((r) => ({ r, v: value(r) })) }));
+
+  const box = $('clock-chart');
+  const H = Math.round(Math.max(300, Math.min(440, (box.clientWidth || 800) * 0.5)));
+  const { svg, width, measure, tip } = newChart(box, H, `${metric} of each kernel at each SM clock setting`);
+  let [lo, hi] = d3.extent(series.flatMap((s) => s.pts.map((p) => p.v)));
+  if (relative) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  const y = d3.scaleLinear().domain([lo, hi]).nice().range([H - 40, 10]);
+  const fmt = relative ? pct : int;
+  const left = measure(y.ticks(6).map(fmt)) + 16, right = 16;
+  const x = d3.scalePoint().domain(cats).range([left, width - right]).padding(0.4);
+  svg.append('g').attr('transform', `translate(0,${H - 40})`).call(d3.axisBottom(x).tickFormat((c) => c === 'default' ? 'Default' : c).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(fmt).tickSizeOuter(0)).call(gridY(width - left - right));
+  svg.append('text').attr('x', width - right).attr('y', H - 6).attr('text-anchor', 'end').text('SM clock setting (MHz)');
+  if (relative) svg.append('line').attr('class', 'ref').attr('x1', left).attr('x2', width - right).attr('y1', y(0)).attr('y2', y(0));
+
+  const lines = svg.append('g').selectAll('g').data(series).join('g');
+  lines.append('path').attr('d', (s) => d3.line().x((p) => x(p.r.setting)).y((p) => y(p.v))(s.pts))
+    .style('fill', 'none').style('stroke', (s) => color(s.i)).style('stroke-width', 2).style('stroke-dasharray', (s) => dashFor(s.i));
+  lines.selectAll('circle').data((s) => s.pts.map((p) => ({ ...p, s }))).join('circle')
+    .attr('cx', (p) => x(p.r.setting)).attr('cy', (p) => y(p.v)).attr('r', 3.5).style('fill', (p) => color(p.s.i)).style('stroke', 'var(--bg)')
+    .on('pointermove', (e, p) => {
+      highlight(p.s.kernel);
+      tip.show(e, p.s.kernel, [
+        `${p.r.setting === 'default' ? 'Default clock' : 'Locked at ' + p.r.setting + ' MHz'}, reached ${int(p.r.sm_mhz)} MHz`,
+        `Energy ${num(p.r.energy_mJ)} mJ`, `Time ${num(p.r.time_us)} µs`, `Power ${num(p.r.power_W)} W`,
+        ...(relative ? [`vs 2100 MHz: ${pct(p.v)}`] : [])]);
+    })
+    .on('pointerleave', () => { tip.hide(); highlight(pinnedKernel); });
+  function highlight(k) {
+    lines.style('opacity', (s) => (!k || s.kernel === k) ? 1 : 0.12);
+    if (k) lines.filter((s) => s.kernel === k).raise();
+  }
+  if (!kernels.includes(pinnedKernel)) pinnedKernel = null;
+  highlight(pinnedKernel);
+
+  $('clock-legend').replaceChildren(...series.map((s) => {
+    const b = legendItem(short(s.kernel), s.i, { button: true });
+    b.classList.toggle('on', pinnedKernel === s.kernel);
+    b.onmouseenter = () => highlight(s.kernel);
+    b.onmouseleave = () => highlight(pinnedKernel);
+    b.onclick = () => { pinnedKernel = pinnedKernel === s.kernel ? null : s.kernel; renderClocks(); };
+    return b;
+  }));
+
+  $('clock-body').replaceChildren(...clockBest.filter((r) => r.workload === wl && r.shape === shape)
+    .sort((a, b) => b.savedVs2100 - a.savedVs2100)
+    .map((r) => row([[r.kernel], [r.setting], [pctPlain(r.savedVsDefault), 'num'], [pctPlain(r.savedVs2100), 'num'], [pct(r.slowdown), 'num']])));
+}
+
+/* ---------- power limits and SM count ---------- */
+function renderPower() {
+  const field = $('p-metric').value === 'time' ? 'time_us' : 'energy_mJ';
+  const sets = uniq(D.power.map((r) => r.setting)).filter((s) => s !== 'Default');
+  const rows = D.power.filter((r) => r.setting !== 'Default').map((r) => ({ ...r, v: powerChange(r, field) }));
+  const kernels = uniq(rows.map((r) => r.kernel));
+  const H = kernels.length * (sets.length * 15 + 16) + 34;
+  const { svg, width, measure, tip } = newChart($('power-chart'), H, 'Change against default for each power limit and clock lock');
+  const left = measure(kernels, 'label') + 14;
+  const x = d3.scaleLinear().domain(d3.extent([0, ...rows.map((r) => r.v)])).nice().range([left, width - 56]);
+  const y = d3.scaleBand().domain(kernels).range([0, H - 30]).paddingInner(0.15);
+  const yi = d3.scaleBand().domain(sets).range([0, y.bandwidth()]).padding(0.12);
+  svg.append('g').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(x).ticks(7).tickFormat((v) => v + '%').tickSizeOuter(0)).call(gridX(H - 30));
+  svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 26);
+  svg.append('g').selectAll('text').data(kernels).join('text').attr('class', 'label').attr('x', left - 10)
+    .attr('y', (k) => y(k) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((k) => k);
+  const bars = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.kernel) + yi(r.setting)})`);
+  bars.append('rect').attr('x', (r) => Math.min(x(0), x(r.v))).attr('width', (r) => Math.max(1, Math.abs(x(r.v) - x(0))))
+    .attr('height', yi.bandwidth()).attr('rx', 2).style('fill', (r) => color(sets.indexOf(r.setting)))
+    .on('pointermove', (e, r) => tip.show(e, r.kernel, [r.setting, `Energy ${pct(powerChange(r, 'energy_mJ'))}`, `Time ${pct(powerChange(r, 'time_us'))}`]))
+    .on('pointerleave', tip.hide);
+  bars.append('text').attr('x', (r) => r.v >= 0 ? x(r.v) + 4 : x(r.v) - 4).attr('text-anchor', (r) => r.v >= 0 ? 'start' : 'end')
+    .attr('y', yi.bandwidth() / 2).attr('dy', '0.35em').text((r) => pct(r.v));
+  $('power-legend').replaceChildren(...sets.map((s, i) => legendItem(s, i, { square: true })));
+
+  $('power-body').replaceChildren(...D.power.map((r) => {
+    const e = powerChange(r, 'energy_mJ');
+    const tr = row([[r.kernel], [r.setting], [num(r.energy_mJ), 'num'], [num(r.time_us), 'num'], [num(r.power_W), 'num'], [int(r.sm_mhz), 'num'],
+      [pct(e), 'num' + (e < 0 ? ' good' : e > 0 ? ' bad' : '')], [pct(powerChange(r, 'time_us')), 'num']]);
+    if (r.setting === 'Default') tr.className = 'hi';
+    return tr;
+  }));
+}
+
+function renderSmCount() {
+  const names = { copy: 'Memory copy', softmax: 'Softmax', layernorm: 'LayerNorm' };
+  const op = fillSelect($('s-op'), uniq(D.smCount.map((r) => r.op)), $('s-op').value || 'softmax', (o) => names[o] || o);
+  const field = $('s-metric').value;
+  const rows = D.smCount.filter((r) => r.op === op);
+  const clocks = ['Default clock', '1500 MHz', '900 MHz'].filter((c) => rows.some((r) => r.clock === c));
+  const box = $('sm-chart');
+  const H = Math.round(Math.max(280, Math.min(400, (box.clientWidth || 800) * 0.45)));
+  const { svg, width, measure, tip } = newChart(box, H, `${$('s-metric').selectedOptions[0].text} against SMs used, ${names[op]}`);
+  const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r[field])).nice().range([H - 40, 18]);
+  const left = measure(y.ticks(6).map(num)) + 16, right = 16;
+  const x = d3.scaleLinear().domain([0, 150]).range([left, width - right]);
+  svg.append('g').attr('transform', `translate(0,${H - 40})`).call(d3.axisBottom(x).tickValues([8, 32, 64, 96, 128, 142]).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(num).tickSizeOuter(0)).call(gridY(width - left - right));
+  svg.append('text').attr('x', width - right).attr('y', H - 6).attr('text-anchor', 'end').text('SMs used');
+  svg.append('text').attr('x', left + 4).attr('y', 10).text($('s-metric').selectedOptions[0].text);
+  const show = (e, r) => tip.show(e, `${r.clock}, ${r.launch === 'Normal launch' ? 'normal launch' : r.sms + ' SMs'}`,
+    [`Energy ${num(r.energy_mJ)} mJ`, `Time ${num(r.time_us)} µs`, `Bandwidth ${num(r.gbps)} GB/s`, `Power ${num(r.power_W)} W`]);
+  clocks.forEach((c, i) => {
+    const pts = rows.filter((r) => r.clock === c && r.launch === 'Persistent kernel').sort((a, b) => a.sms - b.sms);
+    svg.append('path').datum(pts).attr('d', d3.line().x((r) => x(r.sms)).y((r) => y(r[field]))).style('fill', 'none').style('stroke', color(i)).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.sms)).attr('cy', (r) => y(r[field])).attr('r', 3.5)
+      .style('fill', color(i)).style('stroke', 'var(--bg)').on('pointermove', show).on('pointerleave', tip.hide);
+    svg.append('g').selectAll('rect').data(rows.filter((r) => r.clock === c && r.launch === 'Normal launch')).join('rect')
+      .attr('x', (r) => x(r.sms) - 5).attr('y', (r) => y(r[field]) - 5).attr('width', 10).attr('height', 10)
+      .style('fill', 'var(--bg)').style('stroke', color(i)).style('stroke-width', 2).on('pointermove', show).on('pointerleave', tip.hide);
+  });
+  $('sm-legend').replaceChildren(...clocks.map((c, i) => legendItem(c, i)));
+}
+
+/* ---------- decode ---------- */
+function renderDecode() {
+  const cfg = fillSelect($('d-config'), uniq(D.decode.map((r) => r.config)), $('d-config').value || 'batch 16 · KV heads 8 · context 16384');
+  const clk = fillSelect($('d-clock'), uniq(D.decode.filter((r) => r.config === cfg).map((r) => r.clock)), $('d-clock').value);
+  const rows = D.decode.filter((r) => r.config === cfg && r.clock === clk);
+  const leanest = d3.least(rows, (r) => r.energy_mJ);
+  const H = rows.length * 34 + 34;
+  const { svg, width, measure, tip } = newChart($('decode-chart'), H, 'Energy per call of each decode kernel');
+  const left = measure(rows.map((r) => r.variant), 'label') + 14, right = measure(rows.map((r) => num(r.energy_mJ) + ' mJ')) + 14;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.energy_mJ)]).nice().range([left, width - right]);
+  const y = d3.scaleBand().domain(rows.map((r) => r.variant)).range([0, H - 30]).padding(0.25);
+  svg.append('g').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(x).ticks(6).tickFormat(num).tickSizeOuter(0)).call(gridX(H - 30));
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', x(0)).attr('y', (r) => y(r.variant))
+    .attr('width', (r) => x(r.energy_mJ) - x(0)).attr('height', y.bandwidth()).attr('rx', 3)
+    .style('fill', (r) => r === leanest ? 'var(--good)' : color(0))
+    .on('pointermove', (e, r) => tip.show(e, r.variant, [`Energy ${num(r.energy_mJ)} mJ`, `Time ${num(r.time_us)} µs`, `Bandwidth ${num(r.gbps)} GB/s`, `KV splits ${r.nsplit}`]))
+    .on('pointerleave', tip.hide);
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'label').attr('x', left - 10)
+    .attr('y', (r) => y(r.variant) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.variant);
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => x(r.energy_mJ) + 6)
+    .attr('y', (r) => y(r.variant) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => num(r.energy_mJ) + ' mJ');
+  $('decode-body').replaceChildren(...rows.map((r) =>
+    row([[r.variant], [num(r.time_us), 'num'], [num(r.energy_mJ), 'num'], [num(r.power_W), 'num'], [num(r.gbps), 'num'], [String(r.nsplit), 'num']])));
+}
+
+/* ---------- tabs and wiring ---------- */
+const RENDER = { overview: renderOverview, kernels: renderKernels, clocks: renderClocks, power: () => { renderPower(); renderSmCount(); }, decode: renderDecode };
+let current = 'overview';
+function showTab(id) {
+  if (!RENDER[id]) id = 'overview';
+  current = id;
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === id);
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id;
+  history.replaceState(null, '', '#' + id);
+  RENDER[id]();
+}
+for (const b of document.querySelectorAll('#tabs button')) b.addEventListener('click', () => showTab(b.dataset.tab));
+const onChange = (ids, fn) => ids.forEach((id) => $(id).addEventListener('change', fn));
+onChange(['winners-workload'], renderOverview);
+onChange(['k-workload', 'k-setup', 'k-shape'], renderKernels);
+onChange(['c-workload', 'c-shape', 'c-metric'], renderClocks);
+onChange(['p-metric'], renderPower);
+onChange(['s-op', 's-metric'], renderSmCount);
+onChange(['d-config', 'd-clock'], renderDecode);
+let lastWidth = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; RENDER[current](); } });
+
+if (!window.DATA) {
+  $('lede').textContent = 'No data: run `uv run --with pandas python dashboard/build_data.py` to create dashboard/data.js next to this page.';
+} else {
+  renderHeader();
+  showTab(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
