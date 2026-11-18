@@ -1,0 +1,10 @@
+0  A0_naive_unfused   K1  3 kernel(s)  fixed block
+1  A1_tiled_gemm          3 kernel(s)  fixed block
+2  A2_unfused_best        3 kernel(s)  fixed block
+3  A3_fused_row       K2  1 kernel(s)  block from --blocks
+4  A4_fused_tiled     K3  1 kernel(s)  block from --blocks
+5  A5_wmma            K4  1 kernel(s)  fixed block
+6  A6_mma_regs            1 kernel(s)  fixed block
+7  A7_cp_async            1 kernel(s)  fixed block
+8  A8_exp2                1 kernel(s)  fixed block
+9  A9_exp2_sync           1 kernel(s)  fixed block

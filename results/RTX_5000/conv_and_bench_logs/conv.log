@@ -1,0 +1,3 @@
+2026/11/18 02:11:07 $ env TRIALS=3 DISTS= PY=/data/cs3406/team03/pro5000/.venv/bin/python bash scripts/run_sweep.sh
+2026/11/18 02:11:07 scripts/run_sweep.sh: line 9: set: pipefail: invalid option name
+2026/11/18 02:11:07 exit=2

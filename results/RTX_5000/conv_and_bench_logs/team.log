@@ -1,0 +1,10 @@
+2026/11/18 02:09:45 prep
+2026/11/18 02:09:52 === conv (~35 min)
+2026/11/18 02:11:07 soak 75s: 73 -> 79 C, power 191.84 W
+2026/11/18 02:11:07 === conv finished
+2026/11/18 02:11:07 === keb build + correctness
+2026/11/18 02:11:14 === keb validity checks (counter vs power, n vs 2n)
+2026/11/18 02:15:23 === keb moe_dram (shapes 8388608x8,4194304x16,1048576x64,262144x256, 3 repeats)
+2026/11/18 02:45:20 === keb moe_l2 (shapes 524288x8,262144x16,65536x64,16384x256, 3 repeats)
+2026/11/18 03:15:03 === keb softmax_dram (shapes 65536x1024,16384x4096,4096x16384,2048x32768, 3 repeats)
+2026/11/18 03:43:37 === keb softmax_l2 (shapes 4096x1024,1024x4096,256x16384,128x32768, 3 repeats)

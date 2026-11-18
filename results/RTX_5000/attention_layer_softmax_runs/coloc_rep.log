@@ -1,0 +1,42 @@
+2026/11/18 02:06:44 $ /data/cs3406/team03/pro5000/block/build/block_bench --device 0 --phases  --coloc 1 --splits 16,24,32,48,64 --trials 3 --lock 0 --cout /data/cs3406/team03/pro5000/out/coloc_rep/results_coloc.csv --out /dev/null --bout /dev/null
+2026/11/18 02:09:45 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), 110 SMs, driver CUDA 13.2, lock tag 0 MHz
+2026/11/18 02:09:45 native: probe kernel used 110 of 110 SMs
+2026/11/18 02:09:45 green context k=96: driver gave 96 SMs, probe kernel used 96
+2026/11/18 02:09:45 green context k=64: driver gave 64 SMs, probe kernel used 64
+2026/11/18 02:09:45 green context k=48: driver gave 48 SMs, probe kernel used 48
+2026/11/18 02:09:45 green context k=32: driver gave 32 SMs, probe kernel used 32
+2026/11/18 02:09:45 energy: counter, idle 76.6 W
+2026/11/18 02:09:45 split: decode on 16 SMs (probe used 16), prefill on 94 SMs (probe used 94), shared SMs 0
+2026/11/18 02:09:45 split: decode on 24 SMs (probe used 24), prefill on 86 SMs (probe used 86), shared SMs 0
+2026/11/18 02:09:45 split: decode on 32 SMs (probe used 32), prefill on 78 SMs (probe used 78), shared SMs 0
+2026/11/18 02:09:45 split: decode on 48 SMs (probe used 48), prefill on 62 SMs (probe used 62), shared SMs 0
+2026/11/18 02:09:45 split: decode on 64 SMs (probe used 64), prefill on 46 SMs (probe used 46), shared SMs 0
+2026/11/18 02:09:45 
+2026/11/18 02:09:45 ===== co-location: 18 settings, 3.0 s windows =====
+2026/11/18 02:09:45   co-location trial 1/3 done
+2026/11/18 02:09:45   co-location trial 2/3 done
+2026/11/18 02:09:45   co-location trial 3/3 done
+2026/11/18 02:09:45   alone on all SMs: prefill 4724.5 mJ / 15.87 ms per layer, decode 366.90 mJ / 1.220 ms per layer
+2026/11/18 02:09:45 
+2026/11/18 02:09:45   setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+2026/11/18 02:09:45   prefill_alone     110    0    3.00   894.50   297.7   2000      63.0       0.0    1.000    1.000
+2026/11/18 02:09:45   decode_alone        0  110    3.01   904.05   300.7   2448       0.0     819.4    1.000    1.000
+2026/11/18 02:09:45   both_shared       110  110    3.01   897.84   298.1   1993      56.3     114.2    0.968    0.968
+2026/11/18 02:09:45   split_d16          94   16    3.01   907.61   301.1   1812      53.2     323.8    0.814    0.807
+2026/11/18 02:09:45   prefill_on94       94    0    3.01   892.83   296.9   2057      60.1       0.0    1.046    1.049
+2026/11/18 02:09:45   decode_on16         0   16    3.01   749.05   248.8   2537       0.0     486.3    1.394    1.685
+2026/11/18 02:09:45   split_d24          86   24    3.01   891.49   296.2   1838      48.3     451.9    0.752    0.759
+2026/11/18 02:09:45   prefill_on86       86    0    3.01   902.17   299.8   2131      57.4       0.0    1.106    1.098
+2026/11/18 02:09:45   decode_on24         0   24    3.00   835.75   278.3   2540       0.0     652.8    1.162    1.255
+2026/11/18 02:09:45   split_d32          78   32    3.01   902.49   299.8   1820      43.0     540.4    0.747    0.746
+2026/11/18 02:09:45   prefill_on78       78    0    3.00   901.41   300.1   2203      54.7       0.0    1.161    1.152
+2026/11/18 02:09:45   decode_on32         0   32    3.00   893.69   297.5   2510       0.0     743.8    1.090    1.102
+2026/11/18 02:09:45   split_d48          62   48    3.02   904.09   299.8   1974      34.6     548.3    0.822    0.821
+2026/11/18 02:09:45   prefill_on62       62    0    3.01   894.42   297.6   2365      47.7       0.0    1.321    1.322
+2026/11/18 02:09:45   decode_on48         0   48    3.00   866.94   288.8   2529       0.0     716.8    1.098    1.143
+2026/11/18 02:09:45   split_d64          46   64    3.01   890.98   295.6   2013      22.7     660.8    0.846    0.858
+2026/11/18 02:09:45   prefill_on46       46    0    3.02   912.83   302.4   2477      38.1       0.0    1.680    1.654
+2026/11/18 02:09:45   decode_on64         0   64    3.01   895.30   297.7   2522       0.0     787.4    1.030    1.041
+2026/11/18 02:09:45 
+2026/11/18 02:09:45 Done -> /dev/null, /dev/null
+2026/11/18 02:09:45 exit=0

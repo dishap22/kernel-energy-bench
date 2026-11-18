@@ -1,0 +1,32 @@
+2026/11/18 02:11:14 $ /data/cs3406/team03/pro5000/.venv/bin/python -m scripts.check_energy
+2026/11/18 02:11:30 GPU: NVIDIA RTX PRO 5000 Blackwell   code: 161a527-dirty
+2026/11/18 02:11:30 Energy counter updates about every 100 ms
+2026/11/18 02:11:30 
+2026/11/18 02:11:30 idle:
+2026/11/18 02:11:30   Average power from energy counter: 45.41 W
+2026/11/18 02:11:30   Average of power readings:         67.40 W
+2026/11/18 02:11:30   difference -32.6%
+2026/11/18 02:11:30 
+2026/11/18 02:11:30 under load (torch.softmax 16384 x 4096 fp32, back to back):
+2026/11/18 02:11:30   Average power from energy counter: 302.54 W
+2026/11/18 02:11:30   Average of power readings:         300.00 W
+2026/11/18 02:11:30   difference +0.8%
+2026/11/18 02:11:30 exit=0
+2026/11/18 02:11:30 $ /data/cs3406/team03/pro5000/.venv/bin/python -m scripts.check_linearity
+2026/11/18 02:15:22 GPU: NVIDIA RTX PRO 5000 Blackwell
+2026/11/18 02:15:22 
+2026/11/18 02:15:22   heat soak: 75 -> 83 C in 65 s (levelled off)
+2026/11/18 02:15:22   round 0: E(n)  1500.36 J  E(2n)  2998.26 J  ratio 1.9984  temp 83/83 C  SwPowerCap
+2026/11/18 02:15:22   round 1: E(n)  1503.74 J  E(2n)  2999.71 J  ratio 1.9948  temp 82/83 C  SwPowerCap
+2026/11/18 02:15:22   round 2: E(n)  1494.12 J  E(2n)  3004.16 J  ratio 2.0107  temp 82/82 C  SwPowerCap, sm_clock_drift
+2026/11/18 02:15:22   round 3: E(n)  1506.97 J  E(2n)  2996.72 J  ratio 1.9886  temp 81/81 C  SwPowerCap, sm_clock_drift
+2026/11/18 02:15:22 long call (8192 x 8192): n = 10435 calls (5 s), energy(2n) / energy(n) median 1.9966 (range 1.9886-2.0107); fixed offset per window +5.11 J = +0.34% of E(n)
+2026/11/18 02:15:22 
+2026/11/18 02:15:22   heat soak: 84 -> 86 C in 42 s (levelled off)
+2026/11/18 02:15:22   round 0: E(n)  1529.26 J  E(2n)  3057.18 J  ratio 1.9991  temp 86/86 C  SwPowerCap
+2026/11/18 02:15:22   round 1: E(n)  1528.10 J  E(2n)  3056.30 J  ratio 2.0001  temp 86/86 C  SwPowerCap
+2026/11/18 02:15:22   round 2: E(n)  1529.06 J  E(2n)  3058.43 J  ratio 2.0002  temp 86/86 C  SwPowerCap
+2026/11/18 02:15:22   round 3: E(n)  1529.97 J  E(2n)  3032.91 J  ratio 1.9823  temp 86/86 C  SwPowerCap
+2026/11/18 02:15:22 short call (1024 x 4096): n = 248971 calls (5 s), energy(2n) / energy(n) median 1.9996 (range 1.9823-2.0002); fixed offset per window +0.63 J = +0.04% of E(n)
+2026/11/18 02:15:22 
+2026/11/18 02:15:22 exit=0

@@ -1,0 +1,494 @@
+2026/11/17 23:34:42 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 64 --check_only 1 --Ns 1024,4096 --causal 0 --dist normal --out /data/cs3406/team03/pro5000/out/attention/check_normal.csv
+2026/11/17 23:34:44 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:34:44 
+2026/11/17 23:34:44 === dist=normal full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+2026/11/17 23:34:44   check A0_naive_unfused   block=256  max_abs=1.896e-04 mean_abs=2.486e-05 max_rel=8.750e-04  PASS
+2026/11/17 23:34:44   check A1_tiled_gemm      block=256  max_abs=1.896e-04 mean_abs=2.486e-05 max_rel=8.750e-04  PASS
+2026/11/17 23:34:44   check A2_unfused_best    block=256  max_abs=1.896e-04 mean_abs=2.487e-05 max_rel=8.750e-04  PASS
+2026/11/17 23:34:44   check A3_fused_row       block=128  max_abs=1.018e-04 mean_abs=1.650e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44   check A4_fused_tiled     block=128  max_abs=1.018e-04 mean_abs=1.649e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44   check A5_wmma            block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44   check A6_mma_regs        block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44   check A7_cp_async        block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44   check A8_exp2            block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44   check A9_exp2_sync       block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:34:44 
+2026/11/17 23:34:44   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:44   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44 
+2026/11/17 23:34:44 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/17 23:34:44   check A0_naive_unfused   block=256  max_abs=1.412e-04 mean_abs=1.370e-05 max_rel=1.432e-03  PASS
+2026/11/17 23:34:44   check A1_tiled_gemm      block=256  max_abs=1.412e-04 mean_abs=1.370e-05 max_rel=1.432e-03  PASS
+2026/11/17 23:34:44   check A2_unfused_best    block=256  max_abs=1.412e-04 mean_abs=1.371e-05 max_rel=1.432e-03  PASS
+2026/11/17 23:34:44   check A3_fused_row       block=128  max_abs=5.900e-05 mean_abs=8.743e-06 max_rel=5.985e-04  PASS
+2026/11/17 23:34:44   check A4_fused_tiled     block=128  max_abs=5.900e-05 mean_abs=8.743e-06 max_rel=5.985e-04  PASS
+2026/11/17 23:34:44   check A5_wmma            block=128  max_abs=6.927e-05 mean_abs=9.574e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:34:44   check A6_mma_regs        block=128  max_abs=6.927e-05 mean_abs=9.574e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:34:44   check A7_cp_async        block=128  max_abs=6.927e-05 mean_abs=9.574e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:34:44   check A8_exp2            block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:34:44   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:34:44 
+2026/11/17 23:34:44   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:44   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:44 
+2026/11/17 23:34:44 Done. /data/cs3406/team03/pro5000/out/attention/check_normal.csv
+2026/11/17 23:34:44 exit=0
+2026/11/17 23:34:44 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 64 --check_only 1 --Ns 1024,4096 --causal 0 --dist peaked --out /data/cs3406/team03/pro5000/out/attention/check_peaked.csv
+2026/11/17 23:34:47 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:34:47 
+2026/11/17 23:34:47 === dist=peaked full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+2026/11/17 23:34:47   check A0_naive_unfused   block=256  max_abs=6.400e-03 mean_abs=5.844e-04 max_rel=2.506e-03  PASS
+2026/11/17 23:34:47   check A1_tiled_gemm      block=256  max_abs=6.400e-03 mean_abs=5.844e-04 max_rel=2.506e-03  PASS
+2026/11/17 23:34:47   check A2_unfused_best    block=256  max_abs=6.400e-03 mean_abs=5.844e-04 max_rel=2.506e-03  PASS
+2026/11/17 23:34:47   check A3_fused_row       block=128  max_abs=3.014e-03 mean_abs=2.825e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47   check A4_fused_tiled     block=128  max_abs=3.014e-03 mean_abs=2.823e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47   check A5_wmma            block=128  max_abs=3.014e-03 mean_abs=2.835e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47   check A6_mma_regs        block=128  max_abs=3.014e-03 mean_abs=2.835e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47   check A7_cp_async        block=128  max_abs=3.014e-03 mean_abs=2.835e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47   check A8_exp2            block=128  max_abs=3.014e-03 mean_abs=2.836e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47   check A9_exp2_sync       block=128  max_abs=3.014e-03 mean_abs=2.836e-04 max_rel=1.180e-03  PASS
+2026/11/17 23:34:47 
+2026/11/17 23:34:47   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:47   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47 
+2026/11/17 23:34:47 === dist=peaked full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/17 23:34:47   check A0_naive_unfused   block=256  max_abs=7.660e-03 mean_abs=5.252e-04 max_rel=2.554e-03  PASS
+2026/11/17 23:34:47   check A1_tiled_gemm      block=256  max_abs=7.660e-03 mean_abs=5.252e-04 max_rel=2.554e-03  PASS
+2026/11/17 23:34:47   check A2_unfused_best    block=256  max_abs=8.637e-03 mean_abs=5.247e-04 max_rel=2.880e-03  PASS
+2026/11/17 23:34:47   check A3_fused_row       block=128  max_abs=3.103e-03 mean_abs=2.519e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47   check A4_fused_tiled     block=128  max_abs=3.103e-03 mean_abs=2.520e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47   check A5_wmma            block=128  max_abs=3.103e-03 mean_abs=2.529e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47   check A6_mma_regs        block=128  max_abs=3.103e-03 mean_abs=2.529e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47   check A7_cp_async        block=128  max_abs=3.103e-03 mean_abs=2.529e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47   check A8_exp2            block=128  max_abs=3.103e-03 mean_abs=2.529e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47   check A9_exp2_sync       block=128  max_abs=3.103e-03 mean_abs=2.529e-04 max_rel=1.034e-03  PASS
+2026/11/17 23:34:47 
+2026/11/17 23:34:47   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:47   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:47 
+2026/11/17 23:34:47 Done. /data/cs3406/team03/pro5000/out/attention/check_peaked.csv
+2026/11/17 23:34:47 exit=0
+2026/11/17 23:34:47 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 64 --check_only 1 --Ns 1024,4096 --causal 1 --dist normal --out /data/cs3406/team03/pro5000/out/attention/check_normal.csv
+2026/11/17 23:34:49 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:34:49 
+2026/11/17 23:34:49 === dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+2026/11/17 23:34:49   check A0_naive_unfused   block=256  max_abs=6.402e-04 mean_abs=4.385e-05 max_rel=2.343e-04  PASS
+2026/11/17 23:34:49   check A1_tiled_gemm      block=256  max_abs=6.402e-04 mean_abs=4.385e-05 max_rel=2.343e-04  PASS
+2026/11/17 23:34:49   check A2_unfused_best    block=256  max_abs=6.402e-04 mean_abs=4.388e-05 max_rel=2.343e-04  PASS
+2026/11/17 23:34:49   check A3_fused_row       block=128  max_abs=4.691e-04 mean_abs=3.026e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49   check A4_fused_tiled     block=128  max_abs=4.691e-04 mean_abs=3.027e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49   check A5_wmma            block=128  max_abs=4.691e-04 mean_abs=3.342e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49   check A6_mma_regs        block=128  max_abs=4.691e-04 mean_abs=3.342e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49   check A7_cp_async        block=128  max_abs=4.691e-04 mean_abs=3.342e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49   check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.342e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49   check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.342e-05 max_rel=1.717e-04  PASS
+2026/11/17 23:34:49 
+2026/11/17 23:34:49   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:49   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49 
+2026/11/17 23:34:49 === dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+2026/11/17 23:34:49   check A0_naive_unfused   block=256  max_abs=8.562e-04 mean_abs=2.355e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A1_tiled_gemm      block=256  max_abs=8.562e-04 mean_abs=2.355e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A3_fused_row       block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.830e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.830e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.830e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49   check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:34:49 
+2026/11/17 23:34:49   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:49   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:49 
+2026/11/17 23:34:49 Done. /data/cs3406/team03/pro5000/out/attention/check_normal.csv
+2026/11/17 23:34:49 exit=0
+2026/11/17 23:34:49 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 64 --check_only 1 --Ns 1024,4096 --causal 1 --dist peaked --out /data/cs3406/team03/pro5000/out/attention/check_peaked.csv
+2026/11/17 23:34:52 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:34:52 
+2026/11/17 23:34:52 === dist=peaked causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+2026/11/17 23:34:52   check A0_naive_unfused   block=256  max_abs=6.429e-03 mean_abs=5.432e-04 max_rel=2.353e-03  PASS
+2026/11/17 23:34:52   check A1_tiled_gemm      block=256  max_abs=6.429e-03 mean_abs=5.432e-04 max_rel=2.353e-03  PASS
+2026/11/17 23:34:52   check A2_unfused_best    block=256  max_abs=6.429e-03 mean_abs=5.433e-04 max_rel=2.353e-03  PASS
+2026/11/17 23:34:52   check A3_fused_row       block=128  max_abs=3.118e-03 mean_abs=2.990e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52   check A4_fused_tiled     block=128  max_abs=3.118e-03 mean_abs=2.988e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52   check A5_wmma            block=128  max_abs=3.118e-03 mean_abs=2.984e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52   check A6_mma_regs        block=128  max_abs=3.118e-03 mean_abs=2.984e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52   check A7_cp_async        block=128  max_abs=3.118e-03 mean_abs=2.984e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52   check A8_exp2            block=128  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52   check A9_exp2_sync       block=128  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/17 23:34:52 
+2026/11/17 23:34:52   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:52   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52 
+2026/11/17 23:34:52 === dist=peaked causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+2026/11/17 23:34:52   check A0_naive_unfused   block=256  max_abs=6.509e-03 mean_abs=4.980e-04 max_rel=2.078e-03  PASS
+2026/11/17 23:34:52   check A1_tiled_gemm      block=256  max_abs=6.509e-03 mean_abs=4.980e-04 max_rel=2.078e-03  PASS
+2026/11/17 23:34:52   check A2_unfused_best    block=256  max_abs=6.509e-03 mean_abs=4.995e-04 max_rel=2.078e-03  PASS
+2026/11/17 23:34:52   check A3_fused_row       block=128  max_abs=3.115e-03 mean_abs=2.540e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52   check A4_fused_tiled     block=128  max_abs=3.115e-03 mean_abs=2.539e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52   check A5_wmma            block=128  max_abs=3.115e-03 mean_abs=2.544e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52   check A6_mma_regs        block=128  max_abs=3.115e-03 mean_abs=2.544e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52   check A7_cp_async        block=128  max_abs=3.115e-03 mean_abs=2.544e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52   check A8_exp2            block=128  max_abs=3.115e-03 mean_abs=2.544e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52   check A9_exp2_sync       block=128  max_abs=3.115e-03 mean_abs=2.544e-04 max_rel=9.947e-04  PASS
+2026/11/17 23:34:52 
+2026/11/17 23:34:52   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:34:52   A0_naive_unfused     256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A1_tiled_gemm        256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A2_unfused_best      256          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A3_fused_row         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A4_fused_tiled       128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A5_wmma              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A6_mma_regs          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A7_cp_async          128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/17 23:34:52 
+2026/11/17 23:34:52 Done. /data/cs3406/team03/pro5000/out/attention/check_peaked.csv
+2026/11/17 23:34:52 exit=0
+2026/11/17 23:36:37 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 64 --Ns 1024,2048,4096,8192 --causal 0 --trials 3 --out /data/cs3406/team03/pro5000/out/attention/results.csv
+2026/11/17 23:41:18 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:41:18 Energy method: counter
+2026/11/17 23:41:18 Measuring idle power for 3.0 s ...
+2026/11/17 23:41:18 Idle power: 78.21 W
+2026/11/17 23:41:18 
+2026/11/17 23:41:18 === dist=normal full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+2026/11/17 23:41:18   check A0_naive_unfused   block=256  max_abs=1.896e-04 mean_abs=2.486e-05 max_rel=8.750e-04  PASS
+2026/11/17 23:41:18   check A1_tiled_gemm      block=256  max_abs=1.896e-04 mean_abs=2.486e-05 max_rel=8.750e-04  PASS
+2026/11/17 23:41:18   check A2_unfused_best    block=256  max_abs=1.896e-04 mean_abs=2.487e-05 max_rel=8.750e-04  PASS
+2026/11/17 23:41:18   check A3_fused_row       block=128  max_abs=1.018e-04 mean_abs=1.650e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   check A4_fused_tiled     block=128  max_abs=1.018e-04 mean_abs=1.649e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   check A5_wmma            block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   check A6_mma_regs        block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   check A7_cp_async        block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   check A8_exp2            block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   check A9_exp2_sync       block=128  max_abs=1.018e-04 mean_abs=1.810e-05 max_rel=4.697e-04  PASS
+2026/11/17 23:41:18   trial 1/3 done
+2026/11/17 23:41:18   trial 2/3 done
+2026/11/17 23:41:18   trial 3/3 done
+2026/11/17 23:41:18 
+2026/11/17 23:41:18   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:41:18   A0_naive_unfused     256      24879.3    5760.7449    3814.9672    231.1     1.38   111.030
+2026/11/17 23:41:18   A1_tiled_gemm        256       5372.0    1625.2171    1205.0781    302.0     6.40    35.072
+2026/11/17 23:41:18   A2_unfused_best      256       2550.1     775.5568     576.1189    303.4    13.47    16.767
+2026/11/17 23:41:18   A3_fused_row         128       2947.5     875.9787     645.4560    296.7    11.66    18.785
+2026/11/17 23:41:18   A4_fused_tiled       128       1401.6     423.3102     313.6896    301.5    24.51     9.130
+2026/11/17 23:41:18   A5_wmma              128        665.1     198.3932     146.3793    297.8    51.66     4.260
+2026/11/17 23:41:18   A6_mma_regs          128        275.2      81.5764      60.0554    295.9   124.87     1.748
+2026/11/17 23:41:18   A7_cp_async          128        291.4      89.2320      66.4447    305.7   117.93     1.934
+2026/11/17 23:41:18   A8_exp2              128        277.1      81.8868      60.2136    294.9   123.99     1.752
+2026/11/17 23:41:18   A9_exp2_sync         128        245.3      73.3238      54.1424    298.5   140.10     1.576
+2026/11/17 23:41:18 
+2026/11/17 23:41:18 === dist=normal full  B=4 H=32 N=2048 D=64  (Q/K/V/O 33.6 MB each in fp16, 137.44 GFLOP) ===
+2026/11/17 23:41:18   check A0_naive_unfused   block=256  max_abs=1.599e-04 mean_abs=1.816e-05 max_rel=1.164e-03  PASS
+2026/11/17 23:41:18   check A1_tiled_gemm      block=256  max_abs=1.599e-04 mean_abs=1.816e-05 max_rel=1.164e-03  PASS
+2026/11/17 23:41:18   check A2_unfused_best    block=256  max_abs=1.599e-04 mean_abs=1.817e-05 max_rel=1.164e-03  PASS
+2026/11/17 23:41:18   check A3_fused_row       block=128  max_abs=6.968e-05 mean_abs=1.191e-05 max_rel=5.072e-04  PASS
+2026/11/17 23:41:18   check A4_fused_tiled     block=128  max_abs=6.968e-05 mean_abs=1.191e-05 max_rel=5.072e-04  PASS
+2026/11/17 23:41:18   check A5_wmma            block=128  max_abs=7.868e-05 mean_abs=1.312e-05 max_rel=5.727e-04  PASS
+2026/11/17 23:41:18   check A6_mma_regs        block=128  max_abs=7.868e-05 mean_abs=1.312e-05 max_rel=5.727e-04  PASS
+2026/11/17 23:41:18   check A7_cp_async        block=128  max_abs=7.868e-05 mean_abs=1.312e-05 max_rel=5.727e-04  PASS
+2026/11/17 23:41:18   check A8_exp2            block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/17 23:41:18   check A9_exp2_sync       block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/17 23:41:18   trial 1/3 done
+2026/11/17 23:41:18   trial 2/3 done
+2026/11/17 23:41:18   trial 3/3 done
+2026/11/17 23:41:18 
+2026/11/17 23:41:18   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:41:18   A0_naive_unfused     256      98108.4   24478.5397   16805.6157    248.8     1.40   122.277
+2026/11/17 23:41:18   A1_tiled_gemm        256      20794.5    6355.6768    4729.3697    305.0     6.61    34.411
+2026/11/17 23:41:18   A2_unfused_best      256       8957.0    2649.1058    1948.5903    295.2    15.34    14.178
+2026/11/17 23:41:18   A3_fused_row         128      17238.8    4511.7863    3163.5642    261.2     7.97    23.018
+2026/11/17 23:41:18   A4_fused_tiled       128       5421.0    1653.3886    1229.4177    304.4    25.35     8.945
+2026/11/17 23:46:33   A5_wmma              128       2920.2     877.1340     648.7501    299.8    47.07     4.720
+2026/11/17 23:46:33   A6_mma_regs          128       1117.8     335.1826     247.7637    299.2   122.96     1.803
+2026/11/17 23:46:33   A7_cp_async          128       1163.4     345.0502     254.0611    296.0   118.13     1.849
+2026/11/17 23:46:33   A8_exp2              128       1103.8     334.7228     248.3924    302.5   124.51     1.807
+2026/11/17 23:46:33   A9_exp2_sync         128       1013.3     304.9061     225.6536    300.2   135.63     1.642
+2026/11/17 23:46:33 
+2026/11/17 23:46:33 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/17 23:46:33   check A0_naive_unfused   block=256  max_abs=1.412e-04 mean_abs=1.370e-05 max_rel=1.432e-03  PASS
+2026/11/17 23:46:33   check A1_tiled_gemm      block=256  max_abs=1.412e-04 mean_abs=1.370e-05 max_rel=1.432e-03  PASS
+2026/11/17 23:46:33   check A2_unfused_best    block=256  max_abs=1.412e-04 mean_abs=1.371e-05 max_rel=1.432e-03  PASS
+2026/11/17 23:46:33   check A3_fused_row       block=128  max_abs=5.900e-05 mean_abs=8.743e-06 max_rel=5.985e-04  PASS
+2026/11/17 23:46:33   check A4_fused_tiled     block=128  max_abs=5.900e-05 mean_abs=8.743e-06 max_rel=5.985e-04  PASS
+2026/11/17 23:46:33   check A5_wmma            block=128  max_abs=6.927e-05 mean_abs=9.574e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:46:33   check A6_mma_regs        block=128  max_abs=6.927e-05 mean_abs=9.574e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:46:33   check A7_cp_async        block=128  max_abs=6.927e-05 mean_abs=9.574e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:46:33   check A8_exp2            block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:46:33   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/17 23:46:33   trial 1/3 done
+2026/11/17 23:46:33   trial 2/3 done
+2026/11/17 23:46:33   trial 3/3 done
+2026/11/17 23:46:33 
+2026/11/17 23:46:33   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:46:33   A0_naive_unfused     256     391229.1   94208.5000   63610.9959    240.4     1.41   115.708
+2026/11/17 23:46:33   A1_tiled_gemm        256      81551.6   24333.2667   17955.2229    297.8     6.74    32.660
+2026/11/17 23:46:33   A2_unfused_best      256      33200.9    9974.6667    7378.0654    299.8    16.56    13.421
+2026/11/17 23:46:33   A3_fused_row         128      65531.1   17903.0430   12777.9403    272.7     8.39    23.243
+2026/11/17 23:46:33   A4_fused_tiled       128      21339.6    6413.7823    4744.8444    300.0    25.76     8.631
+2026/11/17 23:46:33   A5_wmma              128      10717.4    3183.9929    2345.8026    296.5    51.30     4.267
+2026/11/17 23:46:33   A6_mma_regs          128       4261.9    1301.2318     967.9169    304.7   128.99     1.761
+2026/11/17 23:46:33   A7_cp_async          128       4497.4    1337.8661     986.1340    296.8   122.24     1.794
+2026/11/17 23:46:33   A8_exp2              128       4253.7    1290.2246     957.5484    302.7   129.24     1.742
+2026/11/17 23:46:33   A9_exp2_sync         128       3824.9    1139.3600     840.2219    297.2   143.73     1.528
+2026/11/17 23:46:33 
+2026/11/17 23:46:33 === dist=normal full  B=4 H=32 N=8192 D=64  (Q/K/V/O 134.2 MB each in fp16, 2199.02 GFLOP) ===
+2026/11/17 23:46:33   check A0_naive_unfused   block=256  max_abs=8.088e-05 mean_abs=9.828e-06 max_rel=9.557e-04  PASS
+2026/11/17 23:46:33   check A1_tiled_gemm      block=256  max_abs=8.088e-05 mean_abs=9.828e-06 max_rel=9.557e-04  PASS
+2026/11/17 23:46:33   check A2_unfused_best    block=256  max_abs=8.088e-05 mean_abs=9.840e-06 max_rel=9.557e-04  PASS
+2026/11/17 23:46:33   check A3_fused_row       block=128  max_abs=4.606e-05 mean_abs=6.307e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   check A4_fused_tiled     block=128  max_abs=4.606e-05 mean_abs=6.305e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   check A5_wmma            block=128  max_abs=4.606e-05 mean_abs=6.871e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   check A6_mma_regs        block=128  max_abs=4.606e-05 mean_abs=6.871e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   check A7_cp_async        block=128  max_abs=4.606e-05 mean_abs=6.871e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   check A8_exp2            block=128  max_abs=4.606e-05 mean_abs=6.886e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   check A9_exp2_sync       block=128  max_abs=4.606e-05 mean_abs=6.886e-06 max_rel=5.443e-04  PASS
+2026/11/17 23:46:33   trial 1/3 done
+2026/11/17 23:46:33   trial 2/3 done
+2026/11/17 23:46:33   trial 3/3 done
+2026/11/17 23:46:33 
+2026/11/17 23:46:33   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:46:33   A0_naive_unfused     256    1591482.6  361136.1111  236668.3759    226.7     1.38   107.624
+2026/11/17 23:46:33   A1_tiled_gemm        256     334081.6   99752.2381   73624.1652    298.1     6.58    33.480
+2026/11/17 23:46:33   A2_unfused_best      256     128974.2   39320.5833   29233.6809    304.2    17.05    13.294
+2026/11/17 23:46:33   A3_fused_row         128     261702.6   69021.7917   48554.3838    263.2     8.40    22.080
+2026/11/17 23:46:33   A4_fused_tiled       128      83880.9   25351.6389   18791.4266    301.6    26.22     8.545
+2026/11/17 23:46:33   A5_wmma              128      40933.4   11964.7400    8763.3948    291.7    53.72     3.985
+2026/11/17 23:46:33   A6_mma_regs          128      16558.7    4943.5482    3648.5122    298.0   132.80     1.659
+2026/11/17 23:46:33   A7_cp_async          128      17682.7    5340.7515    3957.8090    301.3   124.36     1.800
+2026/11/17 23:46:33   A8_exp2              128      16696.1    5110.3085    3804.5264    305.4   131.71     1.730
+2026/11/17 23:46:33   A9_exp2_sync         128      14754.6    4399.8211    3245.8846    297.5   149.04     1.476
+2026/11/17 23:46:33 
+2026/11/17 23:46:33 Done. /data/cs3406/team03/pro5000/out/attention/results.csv
+2026/11/17 23:46:33 exit=0
+2026/11/17 23:46:33 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 64 --Ns 4096 --causal 1 --trials 3 --out /data/cs3406/team03/pro5000/out/attention/results.csv
+2026/11/17 23:48:59 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:48:59 Energy method: counter
+2026/11/17 23:48:59 Measuring idle power for 3.0 s ...
+2026/11/17 23:48:59 Idle power: 78.47 W
+2026/11/17 23:48:59 
+2026/11/17 23:48:59 === dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+2026/11/17 23:48:59   check A0_naive_unfused   block=256  max_abs=8.562e-04 mean_abs=2.355e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A1_tiled_gemm      block=256  max_abs=8.562e-04 mean_abs=2.355e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A2_unfused_best    block=256  max_abs=8.562e-04 mean_abs=2.356e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A3_fused_row       block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A4_fused_tiled     block=128  max_abs=8.562e-04 mean_abs=1.653e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A5_wmma            block=128  max_abs=8.562e-04 mean_abs=1.830e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A6_mma_regs        block=128  max_abs=8.562e-04 mean_abs=1.830e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A7_cp_async        block=128  max_abs=8.562e-04 mean_abs=1.830e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/17 23:48:59   trial 1/3 done
+2026/11/17 23:48:59   trial 2/3 done
+2026/11/17 23:48:59   trial 3/3 done
+2026/11/17 23:48:59 
+2026/11/17 23:48:59   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:48:59   A0_naive_unfused     256     198901.2   45472.1212   29863.8796    228.1     1.38   108.618
+2026/11/17 23:48:59   A1_tiled_gemm        256      43539.7   13376.9858    9960.3244    306.6     6.31    36.227
+2026/11/17 23:48:59   A2_unfused_best      256      18506.4    5573.4535    4121.2101    300.6    14.86    14.989
+2026/11/17 23:48:59   A3_fused_row         128      33601.9    8531.4611    5894.6416    253.3     8.18    21.439
+2026/11/17 23:48:59   A4_fused_tiled       128      11332.2    3410.5667    2521.3005    300.4    24.26     9.170
+2026/11/17 23:48:59   A5_wmma              128       5446.6    1597.6462    1170.2377    292.7    50.48     4.256
+2026/11/17 23:48:59   A6_mma_regs          128       2251.5     673.7643     497.0870    298.5   122.12     1.808
+2026/11/17 23:48:59   A7_cp_async          128       2367.4     699.1137     513.3407    294.6   116.14     1.867
+2026/11/17 23:48:59   A8_exp2              128       2239.2     669.1096     493.3915    298.2   122.79     1.795
+2026/11/17 23:48:59   A9_exp2_sync         128       2026.5     608.9640     449.9381    299.9   135.67     1.636
+2026/11/17 23:48:59 
+2026/11/17 23:48:59 Done. /data/cs3406/team03/pro5000/out/attention/results.csv
+2026/11/17 23:48:59 exit=0
+2026/11/17 23:48:59 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --B 4 --H 32 --blocks 128 --D 128 --Ns 4096 --causal 0 --variants 2,5,6,8,9 --trials 3 --out /data/cs3406/team03/pro5000/out/attention/results_d128.csv
+2026/11/17 23:50:14 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/17 23:50:14 Energy method: counter
+2026/11/17 23:50:14 Measuring idle power for 3.0 s ...
+2026/11/17 23:50:14 Idle power: 79.62 W
+2026/11/17 23:50:14 
+2026/11/17 23:50:14 === dist=normal full  B=4 H=32 N=4096 D=128  (Q/K/V/O 134.2 MB each in fp16, 1099.51 GFLOP) ===
+2026/11/17 23:50:14   check A2_unfused_best    block=256  max_abs=8.479e-05 mean_abs=1.320e-05 max_rel=7.382e-04  PASS
+2026/11/17 23:50:14   check A5_wmma            block=128  max_abs=5.969e-05 mean_abs=9.402e-06 max_rel=5.197e-04  PASS
+2026/11/17 23:50:14   check A6_mma_regs        block=128  max_abs=5.969e-05 mean_abs=9.402e-06 max_rel=5.197e-04  PASS
+2026/11/17 23:50:14   check A8_exp2            block=128  max_abs=5.969e-05 mean_abs=9.404e-06 max_rel=5.197e-04  PASS
+2026/11/17 23:50:14   check A9_exp2_sync       block=128  max_abs=5.969e-05 mean_abs=9.404e-06 max_rel=5.197e-04  PASS
+2026/11/17 23:50:14   trial 1/3 done
+2026/11/17 23:50:14   trial 2/3 done
+2026/11/17 23:50:14   trial 3/3 done
+2026/11/17 23:50:14 
+2026/11/17 23:50:14   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:50:14   A2_unfused_best      256      55017.9   16720.3153   12339.6056    303.3    19.98    11.223
+2026/11/17 23:50:14   A5_wmma              128      20926.5    5731.3403    4065.1028    273.2    52.54     3.697
+2026/11/17 23:50:14   A6_mma_regs          128       8304.9    2474.7003    1813.4367    297.3   132.39     1.649
+2026/11/17 23:50:14   A8_exp2              128       8451.0    2513.8796    1840.9802    296.9   130.10     1.674
+2026/11/17 23:50:14   A9_exp2_sync         128       7905.5    2378.8112    1749.3525    300.3   139.08     1.591
+2026/11/17 23:50:14 
+2026/11/17 23:50:14 Done. /data/cs3406/team03/pro5000/out/attention/results_d128.csv
+2026/11/17 23:50:14 exit=0
+2026/11/17 23:50:14 $ env CUDA_VISIBLE_DEVICES=0 /data/cs3406/team03/pro5000/.venv/bin/python scripts/bench_torch.py --Ns 1024,2048,4096,8192 --B 4 --H 32 --D 64 --causal 0 --baselines torch_naive_fp16,torch_flash_fp16,torch_cudnn_fp16,torch_mem_eff_fp16 --trials 3 --out /data/cs3406/team03/pro5000/out/attention/results_torch.csv
+2026/11/17 23:50:15 /data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:307: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+2026/11/17 23:50:15   cpu = _conversion_method_template(device=torch.device("cpu"))
+2026/11/17 23:54:04 GPU: NVIDIA RTX PRO 5000 Blackwell  energy counter: yes  torch 2.11.0+cu128
+2026/11/17 23:54:04 Idle power: 48.66 W
+2026/11/17 23:54:04 
+2026/11/17 23:54:04 === dist=normal full B=4 H=32 N=1024 D=64 (34.36 GFLOP) ===
+2026/11/17 23:54:04   check torch_naive_fp16     max_abs=1.800e-04 PASS
+2026/11/17 23:54:04   check torch_flash_fp16     max_abs=1.184e-04 PASS
+2026/11/17 23:54:04   check torch_cudnn_fp16     max_abs=1.161e-04 PASS
+2026/11/17 23:54:04   check torch_mem_eff_fp16   max_abs=1.161e-04 PASS
+2026/11/17 23:54:04   trial 1/3 done
+2026/11/17 23:54:04   trial 2/3 done
+2026/11/17 23:54:04   trial 3/3 done
+2026/11/17 23:54:04 
+2026/11/17 23:54:04   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:54:04   torch_cudnn_fp16            200.3      58.8317    293.1   171.54     1.429
+2026/11/17 23:54:04   torch_flash_fp16            210.9      62.7102    296.8   162.89     1.526
+2026/11/17 23:54:04   torch_mem_eff_fp16          422.3     127.0987    300.4    81.36     3.101
+2026/11/17 23:54:04   torch_naive_fp16           1633.2     489.3237    299.0    21.04    11.928
+2026/11/17 23:54:04 
+2026/11/17 23:54:04 === dist=normal full B=4 H=32 N=2048 D=64 (137.44 GFLOP) ===
+2026/11/17 23:54:04   check torch_naive_fp16     max_abs=1.647e-04 PASS
+2026/11/17 23:54:04   check torch_flash_fp16     max_abs=7.027e-05 PASS
+2026/11/17 23:54:04   check torch_cudnn_fp16     max_abs=7.930e-05 PASS
+2026/11/17 23:54:04   check torch_mem_eff_fp16   max_abs=7.930e-05 PASS
+2026/11/17 23:54:04   trial 1/3 done
+2026/11/17 23:54:04   trial 2/3 done
+2026/11/17 23:54:04   trial 3/3 done
+2026/11/17 23:54:04 
+2026/11/17 23:54:04   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:54:04   torch_cudnn_fp16            839.8     255.0595    303.1   163.65     1.558
+2026/11/17 23:54:04   torch_flash_fp16            805.9     245.4372    304.0   170.55     1.500
+2026/11/17 23:54:04   torch_mem_eff_fp16         1665.6     492.8907    295.2    82.52     2.996
+2026/11/17 23:54:04   torch_naive_fp16           6812.4    2008.7550    294.3    20.17    12.203
+2026/11/17 23:54:04 
+2026/11/17 23:54:04 === dist=normal full B=4 H=32 N=4096 D=64 (549.76 GFLOP) ===
+2026/11/17 23:54:04   check torch_naive_fp16     max_abs=1.058e-04 PASS
+2026/11/17 23:54:04   check torch_flash_fp16     max_abs=5.695e-05 PASS
+2026/11/17 23:54:04   check torch_cudnn_fp16     max_abs=6.998e-05 PASS
+2026/11/17 23:54:04   check torch_mem_eff_fp16   max_abs=6.998e-05 PASS
+2026/11/17 23:54:04   trial 1/3 done
+2026/11/17 23:54:04   trial 2/3 done
+2026/11/17 23:54:04   trial 3/3 done
+2026/11/17 23:54:04 
+2026/11/17 23:54:04   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:54:04   torch_cudnn_fp16           3219.4     980.6790    304.0   170.76     1.499
+2026/11/17 23:54:04   torch_flash_fp16           3116.4     938.3801    300.4   176.41     1.431
+2026/11/17 23:54:04   torch_mem_eff_fp16         6482.2    1918.5182    295.4    84.81     2.916
+2026/11/17 23:54:04   torch_naive_fp16          30994.1    9239.7960    297.3    17.74    14.063
+2026/11/17 23:54:04 
+2026/11/17 23:54:04 === dist=normal full B=4 H=32 N=8192 D=64 (2199.02 GFLOP) ===
+2026/11/17 23:54:04   check torch_naive_fp16     max_abs=8.397e-05 PASS
+2026/11/17 23:54:04   check torch_flash_fp16     max_abs=5.291e-05 PASS
+2026/11/17 23:54:04   check torch_cudnn_fp16     max_abs=5.291e-05 PASS
+2026/11/17 23:54:04   check torch_mem_eff_fp16   max_abs=4.233e-05 PASS
+2026/11/17 23:54:04   trial 1/3 done
+2026/11/17 23:54:04   trial 2/3 done
+2026/11/17 23:54:04   trial 3/3 done
+2026/11/17 23:54:04 
+2026/11/17 23:54:04   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:54:04   torch_cudnn_fp16          12536.5    3740.6080    297.8   175.41     1.424
+2026/11/17 23:54:04   torch_flash_fp16          12174.4    3628.1616    297.4   180.63     1.380
+2026/11/17 23:54:04   torch_mem_eff_fp16        25596.2    7576.1519    295.4    85.91     2.879
+2026/11/17 23:54:04   torch_naive_fp16         118920.6   35809.1373    300.4    18.49    13.652
+2026/11/17 23:54:04 
+2026/11/17 23:54:04 Done. /data/cs3406/team03/pro5000/out/attention/results_torch.csv
+2026/11/17 23:54:05 exit=0
+2026/11/17 23:54:05 $ env CUDA_VISIBLE_DEVICES=0 /data/cs3406/team03/pro5000/.venv/bin/python scripts/bench_torch.py --Ns 4096 --B 4 --H 32 --D 64 --causal 1 --baselines torch_flash_fp16,torch_cudnn_fp16 --trials 3 --out /data/cs3406/team03/pro5000/out/attention/results_torch.csv
+2026/11/17 23:54:05 /data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:307: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+2026/11/17 23:54:05   cpu = _conversion_method_template(device=torch.device("cpu"))
+2026/11/17 23:54:38 GPU: NVIDIA RTX PRO 5000 Blackwell  energy counter: yes  torch 2.11.0+cu128
+2026/11/17 23:54:38 Idle power: 46.20 W
+2026/11/17 23:54:38 
+2026/11/17 23:54:38 === dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+2026/11/17 23:54:38   check torch_flash_fp16     max_abs=8.769e-04 PASS
+2026/11/17 23:54:38   check torch_cudnn_fp16     max_abs=8.769e-04 PASS
+2026/11/17 23:54:38   trial 1/3 done
+2026/11/17 23:54:38   trial 2/3 done
+2026/11/17 23:54:38   trial 3/3 done
+2026/11/17 23:54:38 
+2026/11/17 23:54:38   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:54:38   torch_cudnn_fp16           1775.2     536.1423    301.5   154.88     1.652
+2026/11/17 23:54:38   torch_flash_fp16           1676.2     501.6713    298.8   164.03     1.543
+2026/11/17 23:54:38 
+2026/11/17 23:54:38 Done. /data/cs3406/team03/pro5000/out/attention/results_torch.csv
+2026/11/17 23:54:38 exit=0
+2026/11/17 23:54:38 $ env CUDA_VISIBLE_DEVICES=0 /data/cs3406/team03/pro5000/.venv/bin/python scripts/bench_torch.py --Ns 4096 --B 4 --H 32 --D 128 --causal 0 --baselines torch_flash_fp16,torch_cudnn_fp16 --trials 3 --out /data/cs3406/team03/pro5000/out/attention/results_torch_d128.csv
+2026/11/17 23:54:39 /data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:307: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+2026/11/17 23:54:39   cpu = _conversion_method_template(device=torch.device("cpu"))
+2026/11/17 23:55:12 GPU: NVIDIA RTX PRO 5000 Blackwell  energy counter: yes  torch 2.11.0+cu128
+2026/11/17 23:55:12 Idle power: 46.36 W
+2026/11/17 23:55:12 
+2026/11/17 23:55:12 === dist=normal full B=4 H=32 N=4096 D=128 (1099.51 GFLOP) ===
+2026/11/17 23:55:12   check torch_flash_fp16     max_abs=6.342e-05 PASS
+2026/11/17 23:55:12   check torch_cudnn_fp16     max_abs=6.342e-05 PASS
+2026/11/17 23:55:12   trial 1/3 done
+2026/11/17 23:55:12   trial 2/3 done
+2026/11/17 23:55:12   trial 3/3 done
+2026/11/17 23:55:12 
+2026/11/17 23:55:12   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/17 23:55:12   torch_cudnn_fp16           6096.5    1836.0338    300.6   180.35     1.413
+2026/11/17 23:55:12   torch_flash_fp16           6468.8    1947.1535    300.4   169.97     1.498
+2026/11/17 23:55:12 
+2026/11/17 23:55:12 Done. /data/cs3406/team03/pro5000/out/attention/results_torch_d128.csv
+2026/11/17 23:55:12 exit=0

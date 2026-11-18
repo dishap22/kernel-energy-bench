@@ -1,0 +1,40 @@
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp: In function ‘int main(int, char**)’:
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:45:34: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+   45 |     SHOW(nvmlDeviceGetTemperature(d, NVML_TEMPERATURE_GPU, &t), "temperature        %u C", t);
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:10:28: note: in definition of macro ‘SHOW’
+   10 |         nvmlReturn_t r_ = (call);                                                     \
+      |                            ^~~~
+In file included from /data/cs3406/team03/pro5000/tools/nvml_probe.cpp:3:
+/usr/local/cuda/include/nvml.h:5956:39: note: declared here
+ 5956 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:49:51: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+   49 |     SHOW(nvmlDeviceGetCurrentClocksThrottleReasons(d, &reasons), "throttle reasons   0x%llx (0x1 idle, 0x4 power cap, 0x20/0x40 thermal)", reasons);
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:10:28: note: in definition of macro ‘SHOW’
+   10 |         nvmlReturn_t r_ = (call);                                                     \
+      |                            ^~~~
+/usr/local/cuda/include/nvml.h:6124:39: note: declared here
+ 6124 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp: In function ‘int main(int, char**)’:
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:45:34: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+   45 |     SHOW(nvmlDeviceGetTemperature(d, NVML_TEMPERATURE_GPU, &t), "temperature        %u C", t);
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:10:28: note: in definition of macro ‘SHOW’
+   10 |         nvmlReturn_t r_ = (call);                                                     \
+      |                            ^~~~
+In file included from /data/cs3406/team03/pro5000/tools/nvml_probe.cpp:3:
+/usr/local/cuda/include/nvml.h:5956:39: note: declared here
+ 5956 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:49:51: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+   49 |     SHOW(nvmlDeviceGetCurrentClocksThrottleReasons(d, &reasons), "throttle reasons   0x%llx (0x1 idle, 0x4 power cap, 0x20/0x40 thermal)", reasons);
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/data/cs3406/team03/pro5000/tools/nvml_probe.cpp:10:28: note: in definition of macro ‘SHOW’
+   10 |         nvmlReturn_t r_ = (call);                                                     \
+      |                            ^~~~
+/usr/local/cuda/include/nvml.h:6124:39: note: declared here
+ 6124 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

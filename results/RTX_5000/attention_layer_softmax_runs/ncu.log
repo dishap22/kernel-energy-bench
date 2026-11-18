@@ -1,0 +1,18 @@
+2026/11/18 00:39:08 $ env NS=4096 VARIANTS=2,3,4,5,6,8,9 TAG=_pro5000 BIN=/data/cs3406/team03/pro5000/attention/build/attention_bench PY=python3 bash scripts/profile_ncu.sh
+2026/11/18 00:39:08 metrics: dram__bytes_op_read.sum,dram__bytes_op_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum,smsp__inst_executed_pipe_xu.sum,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active,gpu__time_duration.sum
+2026/11/18 00:39:19 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 00:39:19 
+2026/11/18 00:39:19 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 00:39:19 
+2026/11/18 00:39:19 Done. profile_manifest_pro5000.csv
+2026/11/18 00:39:19 WARNING: not in ncu output (left as nan): ['tensor_active_pct']
+2026/11/18 00:39:19 7 calls -> ncu_metrics_pro5000.csv
+2026/11/18 00:39:19   A2_unfused_best    N= 4096 dram_x=     64.7 l2_x=    117.0 warp_inst=  17541.3M tensor=  nan% time=   30609.3us
+2026/11/18 00:39:19   A3_fused_row       N= 4096 dram_x=      0.9 l2_x=     17.8 warp_inst=  25319.7M tensor=  nan% time=   68339.6us
+2026/11/18 00:39:19   A4_fused_tiled     N= 4096 dram_x=      0.9 l2_x=     18.3 warp_inst=  12046.2M tensor=  nan% time=   20407.5us
+2026/11/18 00:39:19   A5_wmma            N= 4096 dram_x=      0.9 l2_x=     32.8 warp_inst=   2597.1M tensor=  nan% time=   11328.8us
+2026/11/18 00:39:19   A6_mma_regs        N= 4096 dram_x=      0.9 l2_x=     31.5 warp_inst=   1432.6M tensor=  nan% time=    4000.8us
+2026/11/18 00:39:19   A8_exp2            N= 4096 dram_x=      0.9 l2_x=     48.7 warp_inst=    942.6M tensor=  nan% time=    3907.7us
+2026/11/18 00:39:19   A9_exp2_sync       N= 4096 dram_x=      0.9 l2_x=     31.3 warp_inst=    927.2M tensor=  nan% time=    3591.4us
+2026/11/18 00:39:19 wrote ncu_metrics_pro5000.csv
+2026/11/18 00:39:19 exit=0

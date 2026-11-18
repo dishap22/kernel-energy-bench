@@ -1,0 +1,80 @@
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Tue Nov 17 23:34:28 2026
+Driver Version                                         : 595.99.02
+CUDA Version                                           : 13.2
+
+Attached GPUs                                          : 1
+GPU 00000000:02:00.0
+    Supported Clocks
+        Memory                                         : 14001 MHz
+            Graphics                                   : 3090 MHz
+            Graphics                                   : 3082 MHz
+            Graphics                                   : 3075 MHz
+            Graphics                                   : 3067 MHz
+            Graphics                                   : 3060 MHz
+            Graphics                                   : 3052 MHz
+            Graphics                                   : 3045 MHz
+            Graphics                                   : 3037 MHz
+            Graphics                                   : 3030 MHz
+            Graphics                                   : 3022 MHz
+            Graphics                                   : 3015 MHz
+            Graphics                                   : 3007 MHz
+            Graphics                                   : 3000 MHz
+            Graphics                                   : 2992 MHz
+            Graphics                                   : 2985 MHz
+            Graphics                                   : 2977 MHz
+            Graphics                                   : 2970 MHz
+            Graphics                                   : 2962 MHz
+            Graphics                                   : 2955 MHz
+            Graphics                                   : 2947 MHz
+            Graphics                                   : 2940 MHz
+            Graphics                                   : 2932 MHz
+            Graphics                                   : 2925 MHz
+            Graphics                                   : 2917 MHz
+            Graphics                                   : 2910 MHz
+            Graphics                                   : 2902 MHz
+            Graphics                                   : 2895 MHz
+            Graphics                                   : 2887 MHz
+            Graphics                                   : 2880 MHz
+            Graphics                                   : 2872 MHz
+            Graphics                                   : 2865 MHz
+            Graphics                                   : 2857 MHz
+            Graphics                                   : 2850 MHz
+            Graphics                                   : 2842 MHz
+            Graphics                                   : 2835 MHz
+            Graphics                                   : 2827 MHz
+            Graphics                                   : 2820 MHz
+            Graphics                                   : 2812 MHz
+            Graphics                                   : 2805 MHz
+            Graphics                                   : 2797 MHz
+            Graphics                                   : 2790 MHz
+            Graphics                                   : 2782 MHz
+            Graphics                                   : 2775 MHz
+            Graphics                                   : 2767 MHz
+            Graphics                                   : 2760 MHz
+            Graphics                                   : 2752 MHz
+            Graphics                                   : 2745 MHz
+            Graphics                                   : 2737 MHz
+            Graphics                                   : 2730 MHz
+            Graphics                                   : 2722 MHz
+            Graphics                                   : 2715 MHz
+            Graphics                                   : 2707 MHz
+            Graphics                                   : 2700 MHz
+            Graphics                                   : 2692 MHz
+            Graphics                                   : 2685 MHz
+            Graphics                                   : 2677 MHz
+            Graphics                                   : 2670 MHz
+            Graphics                                   : 2662 MHz
+            Graphics                                   : 2655 MHz
+            Graphics                                   : 2647 MHz
+            Graphics                                   : 2640 MHz
+            Graphics                                   : 2632 MHz
+            Graphics                                   : 2625 MHz
+            Graphics                                   : 2617 MHz
+            Graphics                                   : 2610 MHz
+            Graphics                                   : 2602 MHz
+            Graphics                                   : 2595 MHz
+            Graphics                                   : 2587 MHz
+            Graphics                                   : 2580 MHz

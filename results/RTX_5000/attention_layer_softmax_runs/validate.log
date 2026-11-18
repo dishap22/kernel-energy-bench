@@ -1,0 +1,125 @@
+2026/11/18 02:00:32 $ /data/cs3406/team03/pro5000/softmax/build/softmax_bench --device 0 --validate 1 --regime dram --Ns 4096 --variants S3_block_shfl,S8_fp16_io --blocks 256 --windows 0.5,1,2,4,8 --warmup 2 --trials 3 --check 0 --val_out /data/cs3406/team03/pro5000/out/validate/validate_softmax.csv
+2026/11/18 02:03:24 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 02:03:24 Energy method: counter
+2026/11/18 02:03:24 Measuring idle power for 3.0 s ...
+2026/11/18 02:03:24 Idle power: 75.98 W
+2026/11/18 02:03:24 
+2026/11/18 02:03:24 === regime=dram dist=normal  M=7813 N=4096  (input 128.01 MB) ===
+2026/11/18 02:03:24   validate S3_block_shfl  w=0.50s trial 0: counter=69.087 sampled=70.554 mJ/launch (ratio 1.021)
+2026/11/18 02:03:24   validate S3_block_shfl  w=0.50s trial 1: counter=69.308 sampled=70.526 mJ/launch (ratio 1.018)
+2026/11/18 02:03:24   validate S3_block_shfl  w=0.50s trial 2: counter=68.481 sampled=70.53 mJ/launch (ratio 1.030)
+2026/11/18 02:03:24   validate S3_block_shfl  w=1.00s trial 0: counter=69.103 sampled=69.811 mJ/launch (ratio 1.010)
+2026/11/18 02:03:24   validate S3_block_shfl  w=1.00s trial 1: counter=69.38 sampled=69.926 mJ/launch (ratio 1.008)
+2026/11/18 02:03:24   validate S3_block_shfl  w=1.00s trial 2: counter=75.863 sampled=69.823 mJ/launch (ratio 0.920)
+2026/11/18 02:03:24   validate S3_block_shfl  w=2.00s trial 0: counter=69.381 sampled=69.74 mJ/launch (ratio 1.005)
+2026/11/18 02:03:24   validate S3_block_shfl  w=2.00s trial 1: counter=69.522 sampled=69.735 mJ/launch (ratio 1.003)
+2026/11/18 02:03:24   validate S3_block_shfl  w=2.00s trial 2: counter=69.382 sampled=69.658 mJ/launch (ratio 1.004)
+2026/11/18 02:03:24   validate S3_block_shfl  w=4.00s trial 0: counter=69.568 sampled=69.649 mJ/launch (ratio 1.001)
+2026/11/18 02:03:24   validate S3_block_shfl  w=4.00s trial 1: counter=69.507 sampled=69.711 mJ/launch (ratio 1.003)
+2026/11/18 02:03:24   validate S3_block_shfl  w=4.00s trial 2: counter=69.556 sampled=69.682 mJ/launch (ratio 1.002)
+2026/11/18 02:03:24   validate S3_block_shfl  w=8.00s trial 0: counter=69.535 sampled=69.603 mJ/launch (ratio 1.001)
+2026/11/18 02:03:24   validate S3_block_shfl  w=8.00s trial 1: counter=69.59 sampled=69.611 mJ/launch (ratio 1.000)
+2026/11/18 02:03:24   validate S3_block_shfl  w=8.00s trial 2: counter=70.416 sampled=69.7 mJ/launch (ratio 0.990)
+2026/11/18 02:03:24   validate S8_fp16_io     w=0.50s trial 0: counter=28.139 sampled=28.956 mJ/launch (ratio 1.029)
+2026/11/18 02:03:24   validate S8_fp16_io     w=0.50s trial 1: counter=28.36 sampled=29.002 mJ/launch (ratio 1.023)
+2026/11/18 02:03:24   validate S8_fp16_io     w=0.50s trial 2: counter=28.087 sampled=28.956 mJ/launch (ratio 1.031)
+2026/11/18 02:03:24   validate S8_fp16_io     w=1.00s trial 0: counter=28.469 sampled=28.822 mJ/launch (ratio 1.012)
+2026/11/18 02:03:24   validate S8_fp16_io     w=1.00s trial 1: counter=28.537 sampled=28.889 mJ/launch (ratio 1.012)
+2026/11/18 02:03:24   validate S8_fp16_io     w=1.00s trial 2: counter=28.351 sampled=28.847 mJ/launch (ratio 1.017)
+2026/11/18 02:03:24   validate S8_fp16_io     w=2.00s trial 0: counter=29.967 sampled=28.756 mJ/launch (ratio 0.960)
+2026/11/18 02:03:24   validate S8_fp16_io     w=2.00s trial 1: counter=28.55 sampled=28.735 mJ/launch (ratio 1.006)
+2026/11/18 02:03:24   validate S8_fp16_io     w=2.00s trial 2: counter=28.577 sampled=28.779 mJ/launch (ratio 1.007)
+2026/11/18 02:03:24   validate S8_fp16_io     w=4.00s trial 0: counter=28.54 sampled=28.729 mJ/launch (ratio 1.007)
+2026/11/18 02:03:24   validate S8_fp16_io     w=4.00s trial 1: counter=28.538 sampled=28.704 mJ/launch (ratio 1.006)
+2026/11/18 02:03:24   validate S8_fp16_io     w=4.00s trial 2: counter=28.545 sampled=28.707 mJ/launch (ratio 1.006)
+2026/11/18 02:03:24   validate S8_fp16_io     w=8.00s trial 0: counter=28.931 sampled=28.709 mJ/launch (ratio 0.992)
+2026/11/18 02:03:24   validate S8_fp16_io     w=8.00s trial 1: counter=28.58 sampled=28.711 mJ/launch (ratio 1.005)
+2026/11/18 02:03:24   validate S8_fp16_io     w=8.00s trial 2: counter=28.588 sampled=28.698 mJ/launch (ratio 1.004)
+2026/11/18 02:03:24 
+2026/11/18 02:03:24 Done. results.csv
+2026/11/18 02:03:24 exit=0
+2026/11/18 02:03:24 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --window 0.5 --out /data/cs3406/team03/pro5000/out/validate/attn_window_0.5.csv
+2026/11/18 02:03:38 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 02:03:38 Energy method: counter
+2026/11/18 02:03:38 Measuring idle power for 3.0 s ...
+2026/11/18 02:03:38 Idle power: 76.74 W
+2026/11/18 02:03:38 
+2026/11/18 02:03:38 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 02:03:38   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 02:03:38   trial 1/3 done
+2026/11/18 02:03:38   trial 2/3 done
+2026/11/18 02:03:38   trial 3/3 done
+2026/11/18 02:03:38 
+2026/11/18 02:03:38   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 02:03:38   A9_exp2_sync         128       3846.3    1162.2414     867.0707    300.0   142.93     1.577
+2026/11/18 02:03:38 
+2026/11/18 02:03:38 Done. /data/cs3406/team03/pro5000/out/validate/attn_window_0.5.csv
+2026/11/18 02:03:38 exit=0
+2026/11/18 02:03:38 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --window 1 --out /data/cs3406/team03/pro5000/out/validate/attn_window_1.csv
+2026/11/18 02:03:54 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 02:03:54 Energy method: counter
+2026/11/18 02:03:54 Measuring idle power for 3.0 s ...
+2026/11/18 02:03:54 Idle power: 78.38 W
+2026/11/18 02:03:54 
+2026/11/18 02:03:54 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 02:03:54   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 02:03:54   trial 1/3 done
+2026/11/18 02:03:54   trial 2/3 done
+2026/11/18 02:03:54   trial 3/3 done
+2026/11/18 02:03:54 
+2026/11/18 02:03:54   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 02:03:54   A9_exp2_sync         128       3840.3    1134.8690     833.8672    294.5   143.15     1.517
+2026/11/18 02:03:54 
+2026/11/18 02:03:54 Done. /data/cs3406/team03/pro5000/out/validate/attn_window_1.csv
+2026/11/18 02:03:54 exit=0
+2026/11/18 02:03:54 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --window 2 --out /data/cs3406/team03/pro5000/out/validate/attn_window_2.csv
+2026/11/18 02:04:14 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 02:04:14 Energy method: counter
+2026/11/18 02:04:14 Measuring idle power for 3.0 s ...
+2026/11/18 02:04:14 Idle power: 70.39 W
+2026/11/18 02:04:14 
+2026/11/18 02:04:14 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 02:04:14   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 02:04:14   trial 1/3 done
+2026/11/18 02:04:14   trial 2/3 done
+2026/11/18 02:04:14   trial 3/3 done
+2026/11/18 02:04:14 
+2026/11/18 02:04:14   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 02:04:14   A9_exp2_sync         128       3833.4    1152.4437     882.6163    300.0   143.41     1.605
+2026/11/18 02:04:14 
+2026/11/18 02:04:14 Done. /data/cs3406/team03/pro5000/out/validate/attn_window_2.csv
+2026/11/18 02:04:14 exit=0
+2026/11/18 02:04:14 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --window 5 --out /data/cs3406/team03/pro5000/out/validate/attn_window_5.csv
+2026/11/18 02:04:43 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 02:04:43 Energy method: counter
+2026/11/18 02:04:43 Measuring idle power for 3.0 s ...
+2026/11/18 02:04:43 Idle power: 74.28 W
+2026/11/18 02:04:43 
+2026/11/18 02:04:43 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 02:04:43   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 02:04:43   trial 1/3 done
+2026/11/18 02:04:43   trial 2/3 done
+2026/11/18 02:04:43   trial 3/3 done
+2026/11/18 02:04:43 
+2026/11/18 02:04:43   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 02:04:43   A9_exp2_sync         128       3836.6    1143.7416     858.7499    297.9   143.29     1.562
+2026/11/18 02:04:43 
+2026/11/18 02:04:43 Done. /data/cs3406/team03/pro5000/out/validate/attn_window_5.csv
+2026/11/18 02:04:43 exit=0
+2026/11/18 02:04:43 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --window 10 --out /data/cs3406/team03/pro5000/out/validate/attn_window_10.csv
+2026/11/18 02:05:29 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 02:05:29 Energy method: counter
+2026/11/18 02:05:29 Measuring idle power for 3.0 s ...
+2026/11/18 02:05:29 Idle power: 75.78 W
+2026/11/18 02:05:29 
+2026/11/18 02:05:29 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 02:05:29   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 02:05:29   trial 1/3 done
+2026/11/18 02:05:29   trial 2/3 done
+2026/11/18 02:05:29   trial 3/3 done
+2026/11/18 02:05:29 
+2026/11/18 02:05:29   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 02:05:29   A9_exp2_sync         128       3850.8    1155.0370     863.2443    299.8   142.77     1.570
+2026/11/18 02:05:29 
+2026/11/18 02:05:29 Done. /data/cs3406/team03/pro5000/out/validate/attn_window_10.csv
+2026/11/18 02:05:29 exit=0

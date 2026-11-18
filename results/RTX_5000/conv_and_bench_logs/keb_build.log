@@ -1,0 +1,45 @@
+2026/11/18 02:11:07 $ /data/cs3406/team03/pro5000/.venv/bin/python -m scripts.build_kernels
+2026/11/18 02:11:13 nvcc -O3 -arch=sm_120 -shared -o /data/cs3406/team03/pro5000/kernel-energy-bench/build/libkeb_layernorm.so csrc/layernorm/kernels.cu csrc/layernorm/layernorm_api.cu -Xcompiler -fPIC
+2026/11/18 02:11:13 Built build/libkeb_layernorm.so for sm_120
+2026/11/18 02:11:13 nvcc -O3 -arch=sm_120 -shared -o /data/cs3406/team03/pro5000/kernel-energy-bench/build/libkeb_moe.so csrc/moe/kernels.cu csrc/moe/moe_api.cu -Xcompiler -fPIC
+2026/11/18 02:11:13 Built build/libkeb_moe.so for sm_120
+2026/11/18 02:11:13 nvcc -O3 -arch=sm_120 -shared -o /data/cs3406/team03/pro5000/kernel-energy-bench/build/libkeb_softmax.so csrc/softmax/kernels.cu csrc/softmax/softmax_api.cu -Xcompiler -fPIC
+2026/11/18 02:11:13 Built build/libkeb_softmax.so for sm_120
+2026/11/18 02:11:13 exit=0
+2026/11/18 02:11:13 $ /data/cs3406/team03/pro5000/.venv/bin/python -m scripts.check_kernels
+2026/11/18 02:11:14 
+2026/11/18 02:11:14 == softmax
+2026/11/18 02:11:14 variant            checked skipped   max_rel_err   max_sum_err  result
+2026/11/18 02:11:14 S0_naive                12       0      2.74e-06      2.37e-06  ok
+2026/11/18 02:11:14 S1_online               12       0      6.33e-06      5.97e-06  ok
+2026/11/18 02:11:14 S2_block_smem           12       0      6.78e-07      1.88e-07  ok
+2026/11/18 02:11:14 S3_block_shfl           12       0      6.20e-07      1.89e-07  ok
+2026/11/18 02:11:14 S4_block_vec4            9       3      5.57e-07      1.68e-07  ok
+2026/11/18 02:11:14 S5_warp_per_row         12       0      5.01e-07      1.70e-07  ok
+2026/11/18 02:11:14 S6_smem_cache            9       3      5.96e-07      2.74e-07  ok
+2026/11/18 02:11:14 S7_fastmath             12       0      9.34e-07      2.63e-07  ok
+2026/11/18 02:11:14 S8_fp16_io               9       3      2.25e-03      6.14e-05  ok
+2026/11/18 02:11:14 torch                    4       0      5.33e-07      1.12e-07  reference point
+2026/11/18 02:11:14 
+2026/11/18 02:11:14 == layernorm
+2026/11/18 02:11:14 variant            checked skipped   max_abs_err   max_rel_err  max_row_mean  result
+2026/11/18 02:11:14 L0_naive                12       0      1.26e-05      6.38e-06      7.96e-08  ok
+2026/11/18 02:11:14 L1_block_smem           12       0      7.39e-07      1.15e-06      2.80e-08  ok
+2026/11/18 02:11:14 L2_block_shfl           12       0      7.52e-07      1.33e-06      2.60e-08  ok
+2026/11/18 02:11:14 L3_block_vec4            9       3      7.90e-07      1.30e-06      3.00e-08  ok
+2026/11/18 02:11:14 torch                    4       0      6.69e-07      1.25e-06      2.25e-08  reference point
+2026/11/18 02:11:14 
+2026/11/18 02:11:14 == moe
+2026/11/18 02:11:14 variant            checked skipped max_weight_err    max_id_err  result
+2026/11/18 02:11:14 R0_naive                21       0      8.95e-08      0.00e+00  ok
+2026/11/18 02:11:14 R1_logit_topk           21       0      7.15e-08      0.00e+00  ok
+2026/11/18 02:11:14 R2_reg_topk             21       0      7.37e-08      0.00e+00  ok
+2026/11/18 02:11:14 R3_warp_row             17       4      7.91e-08      0.00e+00  ok
+2026/11/18 02:11:14 R4_group_row            17       4      1.18e-07      0.00e+00  ok
+2026/11/18 02:11:14 R5_group_vec4           15       6      6.73e-08      0.00e+00  ok
+2026/11/18 02:11:14 R6_fp16_io              15       6      6.79e-04      1.24e-05  ok
+2026/11/18 02:11:14 torch                    7       0      9.15e-08      0.00e+00  reference point
+2026/11/18 02:11:14 torch_logit_topk         7       0      8.28e-08      0.00e+00  reference point
+2026/11/18 02:11:14 
+2026/11/18 02:11:14 All variants correct.
+2026/11/18 02:11:14 exit=0

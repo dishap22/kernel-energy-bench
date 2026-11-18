@@ -1,0 +1,29 @@
+2026/11/18 02:09:45 $ /data/cs3406/team03/pro5000/.venv/bin/python -m pip install -q numpy nvidia-ml-py
+2026/11/18 02:09:49 exit=0
+2026/11/18 02:09:49 $ make -C /data/cs3406/team03/pro5000/conv ARCHS=120 CUDNN=1 PY=/data/cs3406/team03/pro5000/.venv/bin/python
+2026/11/18 02:09:49 make: Entering directory '/data/cs3406/team03/pro5000/conv'
+2026/11/18 02:09:49 cuDNN: /data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/nvidia/cudnn/lib/libcudnn.so.9
+2026/11/18 02:09:49 nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_120,code=sm_120 -I/usr/local/cuda/include -DHAVE_CUDNN -I/data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/nvidia/cudnn/include -o build/conv_bench src/main.cu src/kernels.cu -L/usr/local/cuda/lib64/stubs -lnvidia-ml /data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/nvidia/cudnn/lib/libcudnn.so.9 -Xlinker -rpath -Xlinker /data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/nvidia/cudnn/lib/
+2026/11/18 02:09:49 nvcc fatal   : Don't know what to do with '/data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/nvidia/cudnn/lib/libcudnn.so.9'
+2026/11/18 02:09:49 make: *** [Makefile:41: build/conv_bench] Error 1
+2026/11/18 02:09:49 make: Leaving directory '/data/cs3406/team03/pro5000/conv'
+2026/11/18 02:09:49 exit=2
+2026/11/18 02:09:49 $ make -C /data/cs3406/team03/pro5000/conv ARCHS=120
+2026/11/18 02:09:49 make: Entering directory '/data/cs3406/team03/pro5000/conv'
+2026/11/18 02:09:49 nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_120,code=sm_120 -I/usr/local/cuda/include  -o build/conv_bench src/main.cu src/kernels.cu -L/usr/local/cuda/lib64/stubs -lnvidia-ml 
+2026/11/18 02:09:50 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+2026/11/18 02:09:50 src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/18 02:09:50   122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+2026/11/18 02:09:50       |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+2026/11/18 02:09:50 /usr/local/cuda/include/nvml.h:6124:40: note: declared here
+2026/11/18 02:09:50  6124 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+2026/11/18 02:09:50       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/18 02:09:50 src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+2026/11/18 02:09:50 src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/18 02:09:50   127 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+2026/11/18 02:09:50       |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/18 02:09:50 /usr/local/cuda/include/nvml.h:5956:40: note: declared here
+2026/11/18 02:09:50  5956 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+2026/11/18 02:09:50       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/18 02:09:52 make: Leaving directory '/data/cs3406/team03/pro5000/conv'
+2026/11/18 02:09:52 exit=0

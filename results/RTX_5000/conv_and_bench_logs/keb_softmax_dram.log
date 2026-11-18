@@ -1,0 +1,198 @@
+2026/11/18 03:15:03 $ /data/cs3406/team03/pro5000/.venv/bin/python -m scripts.run softmax --shapes 65536x1024,16384x4096,4096x16384,2048x32768 --repeats 3 --out results/NVIDIA_RTX_PRO_5000_Blackwell/softmax_dram.csv
+2026/11/18 03:32:59 GPU: NVIDIA RTX PRO 5000 Blackwell (00000000:02:00.0)   code: 161a527-dirty   power limit: 300 W
+2026/11/18 03:32:59 11 variants x 4 shapes x 3 repeats -> at most ~34.4 min (less if some variants are skipped)
+2026/11/18 03:32:59 Writing results/NVIDIA_RTX_PRO_5000_Blackwell/softmax_dram.csv
+2026/11/18 03:32:59 
+2026/11/18 03:32:59 === softmax M=65536 N=1024 ===
+2026/11/18 03:32:59   11 variants passed the correctness check; calibrating
+2026/11/18 03:32:59   heat soak: 80 -> 81 C in 31 s (levelled off)
+2026/11/18 03:32:59   rep 0  S6_smem_cache/b256            526.8 us    158.034 mJ  300.0 W  1019.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S7_fastmath/b256              484.0 us    145.101 mJ  299.8 W  1109.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  torch_fp16                    244.7 us     73.732 mJ  301.3 W  1097.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S0_naive/b256                2800.6 us    820.746 mJ  293.1 W   191.7 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 0  S3_block_shfl/b256            539.2 us    161.567 mJ  299.6 W   995.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S1_online/b256               2259.8 us    677.526 mJ  299.8 W   237.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S5_warp_per_row/b256          543.6 us    161.691 mJ  297.5 W   987.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S2_block_smem/b256            486.0 us    147.090 mJ  302.6 W  1104.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  torch                         487.1 us    146.037 mJ  299.8 W  1102.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S8_fp16_io/b256               339.3 us    101.778 mJ  300.0 W   791.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S4_block_vec4/b256            513.9 us    154.422 mJ  300.5 W  1044.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S1_online/b256               2259.8 us    675.192 mJ  298.8 W   237.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S3_block_shfl/b256            538.3 us    161.570 mJ  300.2 W   997.4 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S4_block_vec4/b256            515.0 us    154.462 mJ  299.9 W  1042.5 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S5_warp_per_row/b256          543.7 us    163.263 mJ  300.3 W   987.4 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S6_smem_cache/b256            526.7 us    158.083 mJ  300.1 W  1019.3 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S7_fastmath/b256              484.0 us    145.003 mJ  299.6 W  1109.3 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S2_block_smem/b256            486.0 us    145.641 mJ  299.6 W  1104.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  torch_fp16                    244.6 us     73.741 mJ  301.5 W  1097.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  torch                         487.0 us    146.077 mJ  300.0 W  1102.5 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S0_naive/b256                2800.3 us    811.649 mJ  289.8 W   191.7 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 1  S8_fp16_io/b256               338.9 us    101.734 mJ  300.2 W   792.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  torch_fp16                    244.7 us     73.015 mJ  298.4 W  1097.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S2_block_smem/b256            485.7 us    145.573 mJ  299.7 W  1105.5 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  torch                         487.0 us    146.057 mJ  299.9 W  1102.4 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S4_block_vec4/b256            513.8 us    154.467 mJ  300.6 W  1044.9 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S1_online/b256               2260.0 us    671.959 mJ  297.3 W   237.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 2  S8_fp16_io/b256               339.6 us    101.776 mJ  299.7 W   790.5 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S5_warp_per_row/b256          550.3 us    164.852 mJ  299.5 W   975.5 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S7_fastmath/b256              484.0 us    144.991 mJ  299.6 W  1109.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S0_naive/b256                2800.0 us    818.936 mJ  292.5 W   191.7 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 2  S3_block_shfl/b256            537.8 us    161.422 mJ  300.1 W   998.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S6_smem_cache/b256            526.5 us    158.112 mJ  300.3 W  1019.6 GB/s  SwPowerCap
+2026/11/18 03:32:59 
+2026/11/18 03:32:59 === softmax M=16384 N=4096 ===
+2026/11/18 03:32:59   11 variants passed the correctness check; calibrating
+2026/11/18 03:32:59   heat soak: 82 -> 82 C in 31 s (levelled off)
+2026/11/18 03:32:59   rep 0  torch_fp16                    393.0 us    117.188 mJ  298.2 W   683.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S4_block_vec4/b256            487.6 us    146.452 mJ  300.3 W  1101.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S3_block_shfl/b256            488.4 us    146.332 mJ  299.6 W  1099.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  torch                         479.5 us    143.885 mJ  300.1 W  1119.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S0_naive/b256                2389.9 us    679.197 mJ  284.2 W   224.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 0  S2_block_smem/b256            487.6 us    146.190 mJ  299.8 W  1101.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S8_fp16_io/b256               242.8 us     72.922 mJ  300.4 W  1105.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S5_warp_per_row/b256          741.0 us    222.073 mJ  299.7 W   724.6 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S6_smem_cache/b256            488.2 us    146.371 mJ  299.8 W  1099.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S1_online/b256               2021.8 us    560.030 mJ  277.0 W   265.5 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 0  S7_fastmath/b256              488.5 us    146.618 mJ  300.1 W  1099.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S0_naive/b256                2390.8 us    672.710 mJ  281.4 W   224.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 1  S6_smem_cache/b256            488.2 us    146.381 mJ  299.8 W  1099.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  torch                         476.3 us    143.957 mJ  302.2 W  1127.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S2_block_smem/b256            487.6 us    146.131 mJ  299.7 W  1101.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S7_fastmath/b256              488.4 us    146.645 mJ  300.2 W  1099.2 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S3_block_shfl/b256            488.5 us    146.329 mJ  299.5 W  1099.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S1_online/b256               2021.7 us    561.809 mJ  277.9 W   265.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 1  S5_warp_per_row/b256          741.9 us    222.052 mJ  299.3 W   723.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  torch_fp16                    391.6 us    117.275 mJ  299.5 W   685.5 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S8_fp16_io/b256               242.8 us     72.946 mJ  300.5 W  1105.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 1  S4_block_vec4/b256            488.1 us    146.359 mJ  299.8 W  1099.9 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S3_block_shfl/b256            488.4 us    146.331 mJ  299.6 W  1099.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  torch                         479.4 us    143.943 mJ  300.3 W  1119.9 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S0_naive/b256                2390.1 us    680.982 mJ  284.9 W   224.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 2  S5_warp_per_row/b256          740.8 us    222.030 mJ  299.7 W   724.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S7_fastmath/b256              488.5 us    146.540 mJ  300.0 W  1099.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S6_smem_cache/b256            489.1 us    146.349 mJ  299.2 W  1097.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S1_online/b256               2021.5 us    561.607 mJ  277.8 W   265.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 2  torch_fp16                    390.9 us    117.239 mJ  299.9 W   686.8 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S4_block_vec4/b256            487.8 us    146.389 mJ  300.1 W  1100.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S8_fp16_io/b256               242.8 us     72.941 mJ  300.5 W  1105.7 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 2  S2_block_smem/b256            487.6 us    146.164 mJ  299.8 W  1101.0 GB/s  SwPowerCap
+2026/11/18 03:32:59 
+2026/11/18 03:32:59 === softmax M=4096 N=16384 ===
+2026/11/18 03:32:59   skip  S6_smem_cache/b256       kernel can't run N=16384 with block=256
+2026/11/18 03:32:59   10 variants passed the correctness check; calibrating
+2026/11/18 03:32:59   heat soak: 80 -> 82 C in 32 s (levelled off)
+2026/11/18 03:32:59   rep 0  torch_fp16                    240.1 us     71.843 mJ  299.2 W  1117.9 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S4_block_vec4/b256            595.8 us    177.052 mJ  297.1 W   901.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S1_online/b256               6268.9 us   1169.682 mJ  186.6 W    85.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 0  S8_fp16_io/b256               248.1 us     74.187 mJ  299.0 W  1081.9 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S2_block_smem/b256            593.8 us    178.715 mJ  301.0 W   904.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S0_naive/b256                7823.9 us   1449.057 mJ  185.2 W    68.6 GB/s  sm_clock_below_max
+2026/11/18 03:32:59   rep 0  torch                         485.8 us    145.512 mJ  299.5 W  1105.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S5_warp_per_row/b256          788.4 us    235.697 mJ  299.0 W   681.0 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S7_fastmath/b256              601.1 us    181.741 mJ  302.3 W   893.1 GB/s  SwPowerCap
+2026/11/18 03:32:59   rep 0  S3_block_shfl/b256            595.0 us    178.124 mJ  299.4 W   902.3 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  S5_warp_per_row/b256          788.6 us    235.842 mJ  299.1 W   680.8 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  torch_fp16                    236.7 us     71.101 mJ  300.3 W  1134.0 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  S4_block_vec4/b256            595.9 us    178.827 mJ  300.1 W   900.9 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  S1_online/b256               6268.6 us   1156.855 mJ  184.5 W    85.6 GB/s  sm_clock_below_max
+2026/11/18 03:43:36   rep 1  S3_block_shfl/b256            592.4 us    177.999 mJ  300.4 W   906.2 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  S2_block_smem/b256            595.7 us    178.709 mJ  300.0 W   901.2 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  torch                         485.8 us    145.551 mJ  299.6 W  1105.1 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  S8_fp16_io/b256               248.0 us     74.206 mJ  299.3 W  1082.6 GB/s  SwPowerCap
+2026/11/18 03:43:36   rep 1  S0_naive/b256                7825.1 us   1446.253 mJ  184.8 W    68.6 GB/s  sm_clock_below_max
+2026/11/18 03:43:36   rep 1  S7_fastmath/b256              599.7 us    179.904 mJ  300.0 W   895.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S1_online/b256               6269.1 us   1144.309 mJ  182.5 W    85.6 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 2  S0_naive/b256                7825.0 us   1403.374 mJ  179.3 W    68.6 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 2  S5_warp_per_row/b256          788.1 us    235.836 mJ  299.2 W   681.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S8_fp16_io/b256               248.0 us     74.204 mJ  299.2 W  1082.5 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S4_block_vec4/b256            593.3 us    178.860 mJ  301.5 W   904.9 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  torch_fp16                    240.1 us     72.550 mJ  302.2 W  1118.1 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S3_block_shfl/b256            592.9 us    178.090 mJ  300.4 W   905.6 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S2_block_smem/b256            593.9 us    178.743 mJ  301.0 W   904.0 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  torch                         485.8 us    145.461 mJ  299.4 W  1105.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S7_fastmath/b256              601.5 us    179.876 mJ  299.0 W   892.5 GB/s  SwPowerCap
+2026/11/18 03:43:37 
+2026/11/18 03:43:37 === softmax M=2048 N=32768 ===
+2026/11/18 03:43:37   skip  S6_smem_cache/b256       kernel can't run N=32768 with block=256
+2026/11/18 03:43:37   10 variants passed the correctness check; calibrating
+2026/11/18 03:43:37   heat soak: 79 -> 78 C in 31 s (levelled off)
+2026/11/18 03:43:37   rep 0  S1_online/b256              12573.1 us   1854.043 mJ  147.5 W    42.7 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 0  S0_naive/b256               15697.0 us   2257.666 mJ  143.8 W    34.2 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 0  S3_block_shfl/b256            716.5 us    215.078 mJ  300.2 W   749.3 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  S7_fastmath/b256              709.5 us    212.616 mJ  299.7 W   756.7 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  torch_fp16                    241.5 us     72.415 mJ  299.9 W  1111.5 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  S4_block_vec4/b256            697.1 us    208.927 mJ  299.7 W   770.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  S8_fp16_io/b256               294.3 us     88.169 mJ  299.6 W   912.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  S5_warp_per_row/b256          849.5 us    254.697 mJ  299.8 W   632.0 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  S2_block_smem/b256            717.2 us    214.798 mJ  299.5 W   748.6 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 0  torch                         484.1 us    145.116 mJ  299.8 W  1109.0 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S1_online/b256              12575.0 us   1931.582 mJ  153.6 W    42.7 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 1  torch                         484.5 us    145.038 mJ  299.3 W  1108.0 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S3_block_shfl/b256            717.2 us    215.021 mJ  299.8 W   748.5 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S7_fastmath/b256              709.7 us    212.571 mJ  299.5 W   756.5 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S4_block_vec4/b256            697.1 us    208.858 mJ  299.6 W   770.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S0_naive/b256               15742.6 us   2435.499 mJ  154.7 W    34.1 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 1  S5_warp_per_row/b256          848.6 us    254.814 mJ  300.3 W   632.7 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  torch_fp16                    241.7 us     72.484 mJ  299.8 W  1110.5 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S8_fp16_io/b256               294.1 us     88.243 mJ  300.0 W   912.6 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 1  S2_block_smem/b256            717.1 us    214.839 mJ  299.6 W   748.7 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S7_fastmath/b256              709.7 us    212.679 mJ  299.7 W   756.4 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S8_fp16_io/b256               294.2 us     88.153 mJ  299.6 W   912.3 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  torch                         484.2 us    145.060 mJ  299.6 W  1108.7 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S5_warp_per_row/b256          848.9 us    254.572 mJ  299.9 W   632.4 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S4_block_vec4/b256            697.1 us    208.866 mJ  299.6 W   770.2 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S3_block_shfl/b256            717.3 us    215.129 mJ  299.9 W   748.5 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  S1_online/b256              12572.8 us   1874.591 mJ  149.1 W    42.7 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 2  S0_naive/b256               15701.0 us   2285.517 mJ  145.6 W    34.2 GB/s  sm_clock_below_max
+2026/11/18 03:43:37   rep 2  S2_block_smem/b256            716.0 us    214.780 mJ  300.0 W   749.8 GB/s  SwPowerCap
+2026/11/18 03:43:37   rep 2  torch_fp16                    241.3 us     71.728 mJ  297.3 W  1112.7 GB/s  SwPowerCap
+2026/11/18 03:43:37 
+2026/11/18 03:43:37        shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+2026/11/18 03:43:37  65536x1024  torch_fp16                    244.7       73.732      301.3  1097.1  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S8_fp16_io/b256               339.3      101.776      300.0   791.2  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S7_fastmath/b256              484.0      145.003      299.6  1109.2  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S2_block_smem/b256            486.0      145.641      299.7  1104.6  SwPowerCap
+2026/11/18 03:43:37  65536x1024  torch                         487.0      146.057      299.9  1102.4  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S4_block_vec4/b256            513.9      154.462      300.5  1044.6  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S6_smem_cache/b256            526.7      158.083      300.1  1019.3  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S3_block_shfl/b256            538.3      161.567      300.1   997.4  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S5_warp_per_row/b256          543.7      163.263      299.5   987.4  SwPowerCap
+2026/11/18 03:43:37  65536x1024  S1_online/b256               2259.8      675.192      298.8   237.6  SwPowerCap, sm_clock_below_max
+2026/11/18 03:43:37  65536x1024  S0_naive/b256                2800.3      818.936      292.5   191.7  sm_clock_below_max
+2026/11/18 03:43:37 
+2026/11/18 03:43:37  16384x4096  S8_fp16_io/b256               242.8       72.941      300.5  1105.7  SwPowerCap
+2026/11/18 03:43:37  16384x4096  torch_fp16                    391.6      117.239      299.5   685.5  SwPowerCap
+2026/11/18 03:43:37  16384x4096  torch                         479.4      143.943      300.3  1119.9  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S2_block_smem/b256            487.6      146.164      299.8  1101.0  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S4_block_vec4/b256            487.8      146.389      300.1  1100.7  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S6_smem_cache/b256            488.2      146.371      299.8  1099.7  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S3_block_shfl/b256            488.4      146.331      299.6  1099.1  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S7_fastmath/b256              488.5      146.618      300.1  1099.1  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S5_warp_per_row/b256          741.0      222.052      299.7   724.6  SwPowerCap
+2026/11/18 03:43:37  16384x4096  S1_online/b256               2021.7      561.607      277.8   265.6  sm_clock_below_max
+2026/11/18 03:43:37  16384x4096  S0_naive/b256                2390.1      679.197      284.2   224.6  sm_clock_below_max
+2026/11/18 03:43:37 
+2026/11/18 03:43:37   4096x16384 torch_fp16                    240.1       71.843      300.3  1118.1  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S8_fp16_io/b256               248.0       74.204      299.2  1082.5  SwPowerCap
+2026/11/18 03:43:37   4096x16384 torch                         485.8      145.512      299.5  1105.1  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S3_block_shfl/b256            592.9      178.090      300.4   905.6  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S2_block_smem/b256            593.9      178.715      301.0   904.0  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S4_block_vec4/b256            595.8      178.827      300.1   901.0  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S7_fastmath/b256              601.1      179.904      300.0   893.1  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S5_warp_per_row/b256          788.4      235.836      299.1   681.0  SwPowerCap
+2026/11/18 03:43:37   4096x16384 S1_online/b256               6268.9     1156.855      184.5    85.6  sm_clock_below_max
+2026/11/18 03:43:37   4096x16384 S0_naive/b256                7825.0     1446.253      184.8    68.6  sm_clock_below_max
+2026/11/18 03:43:37 
+2026/11/18 03:43:37   2048x32768 torch_fp16                    241.5       72.415      299.8  1111.5  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S8_fp16_io/b256               294.2       88.169      299.6   912.3  SwPowerCap
+2026/11/18 03:43:37   2048x32768 torch                         484.2      145.060      299.6  1108.7  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S4_block_vec4/b256            697.1      208.866      299.6   770.2  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S7_fastmath/b256              709.7      212.616      299.7   756.5  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S2_block_smem/b256            717.1      214.798      299.6   748.7  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S3_block_shfl/b256            717.2      215.078      299.9   748.5  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S5_warp_per_row/b256          848.9      254.697      299.9   632.4  SwPowerCap
+2026/11/18 03:43:37   2048x32768 S1_online/b256              12573.1     1874.591      149.1    42.7  sm_clock_below_max
+2026/11/18 03:43:37   2048x32768 S0_naive/b256               15701.0     2285.517      145.6    34.2  sm_clock_below_max
+2026/11/18 03:43:37 
+2026/11/18 03:43:37 Saved 128 rows to results/NVIDIA_RTX_PRO_5000_Blackwell/softmax_dram.csv
+2026/11/18 03:43:37 exit=0

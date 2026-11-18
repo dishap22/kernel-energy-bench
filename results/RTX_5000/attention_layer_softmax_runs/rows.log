@@ -1,0 +1,94 @@
+2026/11/17 23:56:27 $ /data/cs3406/team03/pro5000/smthrottle/build/smthrottle --device 0 --ops copy,softmax,layernorm --sms 8,16,24,32,48,64,80,96,all --trials 5 --lock 0 --out /data/cs3406/team03/pro5000/out/rows/results_sm.csv
+2026/11/18 00:01:56 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, smem/SM = 100 KB, pad = 52 KB -> 1 block(s)/SM in sms=k mode; native: 6 x 256 threads/SM
+2026/11/18 00:01:56   check copy       native  max_rel=0.00e+00 PASS  (249.3 us)
+2026/11/18 00:01:56   check copy       sms=8   max_rel=0.00e+00 PASS  (517.7 us)
+2026/11/18 00:01:56   check copy       sms=16  max_rel=0.00e+00 PASS  (295.3 us)
+2026/11/18 00:01:56   check copy       sms=24  max_rel=0.00e+00 PASS  (257.4 us)
+2026/11/18 00:01:56   check copy       sms=32  max_rel=0.00e+00 PASS  (251.2 us)
+2026/11/18 00:01:56   check copy       sms=48  max_rel=0.00e+00 PASS  (251.4 us)
+2026/11/18 00:01:56   check copy       sms=64  max_rel=0.00e+00 PASS  (251.2 us)
+2026/11/18 00:01:56   check copy       sms=80  max_rel=0.00e+00 PASS  (248.4 us)
+2026/11/18 00:01:56   check copy       sms=96  max_rel=0.00e+00 PASS  (249.3 us)
+2026/11/18 00:01:56   check copy       sms=110 max_rel=0.00e+00 PASS  (247.7 us)
+2026/11/18 00:01:56   check softmax    native  max_rel=3.79e-04 PASS  (288.3 us)
+2026/11/18 00:01:56   check softmax    sms=8   max_rel=3.79e-04 PASS  (1005.1 us)
+2026/11/18 00:01:56   check softmax    sms=16  max_rel=3.79e-04 PASS  (530.6 us)
+2026/11/18 00:01:56   check softmax    sms=24  max_rel=3.79e-04 PASS  (383.1 us)
+2026/11/18 00:01:56   check softmax    sms=32  max_rel=3.79e-04 PASS  (298.4 us)
+2026/11/18 00:01:56   check softmax    sms=48  max_rel=3.79e-04 PASS  (244.3 us)
+2026/11/18 00:01:56   check softmax    sms=64  max_rel=3.79e-04 PASS  (251.3 us)
+2026/11/18 00:01:56   check softmax    sms=80  max_rel=3.79e-04 PASS  (255.4 us)
+2026/11/18 00:01:56   check softmax    sms=96  max_rel=3.79e-04 PASS  (256.5 us)
+2026/11/18 00:01:56   check softmax    sms=110 max_rel=3.79e-04 PASS  (267.6 us)
+2026/11/18 00:01:56   check layernorm  native  max_rel=4.82e-04 PASS  (254.1 us)
+2026/11/18 00:01:56   check layernorm  sms=8   max_rel=4.82e-04 PASS  (806.9 us)
+2026/11/18 00:01:56   check layernorm  sms=16  max_rel=4.82e-04 PASS  (445.9 us)
+2026/11/18 00:01:56   check layernorm  sms=24  max_rel=4.82e-04 PASS  (334.3 us)
+2026/11/18 00:01:56   check layernorm  sms=32  max_rel=4.82e-04 PASS  (275.2 us)
+2026/11/18 00:01:56   check layernorm  sms=48  max_rel=4.82e-04 PASS  (244.4 us)
+2026/11/18 00:01:56   check layernorm  sms=64  max_rel=4.82e-04 PASS  (248.4 us)
+2026/11/18 00:01:56   check layernorm  sms=80  max_rel=4.82e-04 PASS  (247.0 us)
+2026/11/18 00:01:56   check layernorm  sms=96  max_rel=4.82e-04 PASS  (254.5 us)
+2026/11/18 00:01:56   check layernorm  sms=110 max_rel=4.82e-04 PASS  (261.4 us)
+2026/11/18 00:01:56 Energy method: counter, idle power: 69.78 W
+2026/11/18 00:01:56   trial 1/5 done
+2026/11/18 00:01:56   trial 2/5 done
+2026/11/18 00:01:56   trial 3/5 done
+2026/11/18 00:01:56   trial 4/5 done
+2026/11/18 00:01:56   trial 5/5 done
+2026/11/18 00:01:56 
+2026/11/18 00:01:56   op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+2026/11/18 00:01:56   copy       native       247.2     58.537     306.5     2583     1086    218.1       0.0%
+2026/11/18 00:01:56   copy       sms=8        515.0     75.194     215.8     2590      521    280.1      28.5%
+2026/11/18 00:01:56   copy       sms=16       293.0     61.311     279.0     2581      916    228.4       4.7%
+2026/11/18 00:01:56   copy       sms=24       255.2     57.385     294.7     2586     1052    213.8      -2.0%
+2026/11/18 00:01:56   copy       sms=32       247.8     56.543     297.9     2583     1083    210.6      -3.4%
+2026/11/18 00:01:56   copy       sms=48       249.7     57.702     300.9     2580     1075    215.0      -1.4%
+2026/11/18 00:01:56   copy       sms=64       247.8     56.967     299.6     2583     1083    212.2      -2.7%
+2026/11/18 00:01:56   copy       sms=80       249.2     57.182     299.3     2581     1077    213.0      -2.3%
+2026/11/18 00:01:56   copy       sms=96       246.6     57.444     302.8     2581     1089    214.0      -1.9%
+2026/11/18 00:01:56   copy       sms=110      246.3     57.788     304.4     2580     1090    215.3      -1.3%
+2026/11/18 00:01:56   softmax    native       289.2     74.004     325.7     2523      928    275.7       0.0%
+2026/11/18 00:01:56   softmax    sms=8        999.8    103.702     173.5     2590      268    386.3      40.1%
+2026/11/18 00:01:56   softmax    sms=16       529.0     90.896     241.6     2581      507    338.6      22.8%
+2026/11/18 00:01:56   softmax    sms=24       379.3     82.038     286.1     2587      708    305.6      10.9%
+2026/11/18 00:01:56   softmax    sms=32       300.7     77.438     327.3     2578      893    288.5       4.6%
+2026/11/18 00:01:56   softmax    sms=48       244.3     64.186     332.5     2455     1099    239.1     -13.3%
+2026/11/18 00:01:56   softmax    sms=64       249.4     65.343     331.7     2440     1076    243.4     -11.7%
+2026/11/18 00:01:56   softmax    sms=80       254.7     66.893     332.4     2514     1054    249.2      -9.6%
+2026/11/18 00:01:56   softmax    sms=96       253.8     66.975     333.7     2476     1058    249.5      -9.5%
+2026/11/18 00:01:56   softmax    sms=110      266.1     69.647     331.5     2505     1009    259.5      -5.9%
+2026/11/18 00:01:56   layernorm  native       252.5     66.197     332.0     2485     1063    246.6       0.0%
+2026/11/18 00:01:56   layernorm  sms=8        806.6     92.799     184.8     2592      333    345.7      40.2%
+2026/11/18 00:01:56   layernorm  sms=16       445.2     86.386     263.8     2581      603    321.8      30.5%
+2026/11/18 00:01:56   layernorm  sms=24       330.4     78.563     307.5     2587      812    292.7      18.7%
+2026/11/18 00:01:56   layernorm  sms=32       273.6     70.974     329.2     2524      981    264.4       7.2%
+2026/11/18 00:01:56   layernorm  sms=48       244.1     64.052     332.2     2418     1100    238.6      -3.2%
+2026/11/18 00:01:56   layernorm  sms=64       246.6     64.990     333.4     2439     1089    242.1      -1.8%
+2026/11/18 00:01:56   layernorm  sms=80       252.9     66.567     333.0     2466     1061    248.0       0.6%
+2026/11/18 00:01:56   layernorm  sms=96       250.2     65.559     331.8     2538     1073    244.2      -1.0%
+2026/11/18 00:01:56   layernorm  sms=110      262.0     68.554     331.5     2505     1025    255.4       3.6%
+2026/11/18 00:01:56 
+2026/11/18 00:01:56 Done -> /data/cs3406/team03/pro5000/out/rows/results_sm.csv
+2026/11/18 00:01:57 exit=0
+2026/11/18 00:01:57 $ /data/cs3406/team03/pro5000/smthrottle/build/smthrottle --device 0 --ops softmax,layernorm,add,add_layernorm --sms  --native 1 --trials 5 --lock 0 --out /data/cs3406/team03/pro5000/out/rows/rows_default.csv
+2026/11/18 00:02:47 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, smem/SM = 100 KB, pad = 52 KB -> 1 block(s)/SM in sms=k mode; native: 6 x 256 threads/SM
+2026/11/18 00:02:47   check softmax    native  max_rel=3.79e-04 PASS  (287.7 us)
+2026/11/18 00:02:47   check layernorm  native  max_rel=4.82e-04 PASS  (253.6 us)
+2026/11/18 00:02:47   check add        native  max_rel=0.00e+00 PASS  (359.4 us)
+2026/11/18 00:02:47   check add_layernorm native  max_rel=4.85e-04 PASS  (511.3 us)
+2026/11/18 00:02:47 Energy method: counter, idle power: 67.97 W
+2026/11/18 00:02:47   trial 1/5 done
+2026/11/18 00:02:47   trial 2/5 done
+2026/11/18 00:02:47   trial 3/5 done
+2026/11/18 00:02:47   trial 4/5 done
+2026/11/18 00:02:47   trial 5/5 done
+2026/11/18 00:02:47 
+2026/11/18 00:02:47   op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+2026/11/18 00:02:47   softmax    native       288.6     75.674     330.2     2517      930    281.9       0.0%
+2026/11/18 00:02:47   layernorm  native       253.2     67.036     332.7     2479     1060    249.7       0.0%
+2026/11/18 00:02:47   add        native       358.0     87.381     312.0     2580     1125    217.0       0.0%
+2026/11/18 00:02:47   add_layernorm native       512.0    126.660     315.3     2541     1048    235.9       0.0%
+2026/11/18 00:02:47 
+2026/11/18 00:02:47 Done -> /data/cs3406/team03/pro5000/out/rows/rows_default.csv
+2026/11/18 00:02:47 exit=0

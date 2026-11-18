@@ -1,0 +1,79 @@
+2026/11/17 23:31:15 start: budget 170 min, sm_120, NVIDIA RTX PRO 5000 Blackwell
+2026/11/17 23:31:15 skip probe (done in an earlier run)
+2026/11/17 23:31:15 === build (~8 min) temp 27 C
+2026/11/17 23:32:11 === build done in 0 min
+2026/11/17 23:34:42 soak 151s: 27 -> 76 C, stable (<=1 C rise in 60 s), power 223.31 W, sm 2587 MHz
+2026/11/17 23:34:42 === attn (~25 min) temp 76 C
+2026/11/17 23:36:37 soak 105s: 72 -> 83 C, stable (<=1 C rise in 60 s), power 300.00 W, sm 1920 MHz
+2026/11/17 23:55:12 === attn done in 20 min
+2026/11/17 23:55:12 === rows (~10 min) temp 78 C
+2026/11/17 23:56:27 soak 75s: 78 -> 80 C, stable (<=1 C rise in 60 s), power 276.46 W, sm 1987 MHz
+2026/11/18 00:02:47 === rows done in 7 min
+2026/11/18 00:02:47 === coloc (~12 min) temp 75 C
+2026/11/18 00:04:03 soak 76s: 75 -> 85 C, stable (<=1 C rise in 60 s), power 299.98 W, sm 1912 MHz
+2026/11/18 00:13:09 === coloc done in 10 min
+2026/11/18 00:13:09 === softmax_clk (~25 min) temp 82 C
+2026/11/18 00:13:09 softmax_clk: no clock lock on this machine, skipped
+2026/11/18 00:13:09 === softmax_clk not completed (see out/softmax_clk.log)
+2026/11/18 00:13:09 === layer_clk (~30 min) temp 82 C
+2026/11/18 00:13:09 layer_clk: no clock lock on this machine, skipped
+2026/11/18 00:13:09 === layer_clk not completed (see out/layer_clk.log)
+2026/11/18 00:13:09 === decode (~15 min) temp 82 C
+2026/11/18 00:14:24 soak 75s: 82 -> 79 C, stable (<=1 C rise in 60 s), power 202.71 W, sm 2587 MHz
+2026/11/18 00:23:13 === decode done in 10 min
+2026/11/18 00:23:13 === power (~12 min) temp 75 C
+2026/11/18 00:23:13 power: no power-limit / memory-clock control, skipped
+2026/11/18 00:23:13 === power not completed (see out/power.log)
+2026/11/18 00:23:13 === attn_clk (~12 min) temp 75 C
+2026/11/18 00:23:13 attn_clk: no clock lock, skipped
+2026/11/18 00:23:13 === attn_clk not completed (see out/attn_clk.log)
+2026/11/18 00:23:13 === layer (~15 min) temp 75 C
+2026/11/18 00:24:28 soak 75s: 75 -> 79 C, stable (<=1 C rise in 60 s), power 255.29 W, sm 2467 MHz
+2026/11/18 00:39:07 === layer done in 15 min
+2026/11/18 00:39:08 === ncu (~10 min) temp 81 C
+2026/11/18 00:39:19 === ncu done in 0 min
+2026/11/18 00:39:19 === decode_clk (~8 min) temp 77 C
+2026/11/18 00:39:19 decode_clk: no clock lock, skipped
+2026/11/18 00:39:19 === decode_clk not completed (see out/decode_clk.log)
+2026/11/18 00:39:19 finished. Send back: /data/cs3406/team03/pro5000/pro5000_results.tgz
+2026/11/18 01:45:21 start: budget 170 min, sm_120, NVIDIA RTX PRO 5000 Blackwell
+2026/11/18 01:45:21 skip probe (done in an earlier run)
+2026/11/18 01:45:21 skip build (done in an earlier run)
+2026/11/18 01:45:21 skip attn (done in an earlier run)
+2026/11/18 01:45:21 skip rows (done in an earlier run)
+2026/11/18 01:45:21 skip coloc (done in an earlier run)
+2026/11/18 01:45:21 === softmax_clk (~25 min) temp 26 C
+2026/11/18 01:45:21 softmax_clk: no clock lock on this machine, skipped
+2026/11/18 01:45:21 === softmax_clk not completed (see out/softmax_clk.log)
+2026/11/18 01:45:21 === layer_clk (~30 min) temp 26 C
+2026/11/18 01:45:21 layer_clk: no clock lock on this machine, skipped
+2026/11/18 01:45:21 === layer_clk not completed (see out/layer_clk.log)
+2026/11/18 01:45:21 skip decode (done in an earlier run)
+2026/11/18 01:45:21 === power (~12 min) temp 26 C
+2026/11/18 01:45:21 power: no power-limit / memory-clock control, skipped
+2026/11/18 01:45:21 === power not completed (see out/power.log)
+2026/11/18 01:45:21 === attn_clk (~12 min) temp 26 C
+2026/11/18 01:45:21 attn_clk: no clock lock, skipped
+2026/11/18 01:45:21 === attn_clk not completed (see out/attn_clk.log)
+2026/11/18 01:45:21 skip layer (done in an earlier run)
+2026/11/18 01:45:21 skip ncu (done in an earlier run)
+2026/11/18 01:45:21 === decode_clk (~8 min) temp 26 C
+2026/11/18 01:45:21 decode_clk: no clock lock, skipped
+2026/11/18 01:45:21 === decode_clk not completed (see out/decode_clk.log)
+2026/11/18 01:45:21 === coldhot (~30 min) temp 26 C
+2026/11/18 01:45:21 cooled to 26 C in 0 s
+2026/11/18 01:48:11 soak 151s: 48 -> 78 C, stable (<=1 C rise in 60 s), power 159.62 W, sm 2587 MHz
+2026/11/18 01:50:41 cooled to 45 C in 131 s
+2026/11/18 01:53:32 soak 150s: 56 -> 78 C, stable (<=1 C rise in 60 s), power 186.82 W, sm 2587 MHz
+2026/11/18 01:56:04 cooled to 45 C in 131 s
+2026/11/18 01:58:56 soak 150s: 56 -> 78 C, stable (<=1 C rise in 60 s), power 215.31 W, sm 2587 MHz
+2026/11/18 01:59:16 === coldhot done in 13 min
+2026/11/18 01:59:16 === validate (~10 min) temp 72 C
+2026/11/18 02:00:31 soak 75s: 72 -> 79 C, stable (<=1 C rise in 60 s), power 254.29 W, sm 2580 MHz
+2026/11/18 02:05:29 === validate done in 6 min
+2026/11/18 02:05:29 === coloc_rep (~12 min) temp 85 C
+2026/11/18 02:06:44 soak 75s: 85 -> 79 C, stable (<=1 C rise in 60 s), power 223.52 W, sm 2580 MHz
+2026/11/18 02:09:45 === coloc_rep done in 4 min
+2026/11/18 02:09:45 skip attn_more (done in an earlier run)
+2026/11/18 02:09:45 skip softmax (done in an earlier run)
+2026/11/18 02:09:45 finished. Send back: /data/cs3406/team03/pro5000/pro5000_results.tgz

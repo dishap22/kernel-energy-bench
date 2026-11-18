@@ -1,0 +1,90 @@
+2026/11/18 01:45:21 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --out /data/cs3406/team03/pro5000/out/coldhot/attn_cold.csv
+2026/11/18 01:45:40 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 01:45:40 Energy method: counter
+2026/11/18 01:45:40 Measuring idle power for 3.0 s ...
+2026/11/18 01:45:40 Idle power: 44.11 W
+2026/11/18 01:45:40 
+2026/11/18 01:45:40 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 01:45:40   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 01:45:40   trial 1/3 done
+2026/11/18 01:45:40   trial 2/3 done
+2026/11/18 01:45:40   trial 3/3 done
+2026/11/18 01:45:40 
+2026/11/18 01:45:40   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 01:45:40   A9_exp2_sync         128       3672.1    1105.9295     943.9391    300.6   149.71     1.717
+2026/11/18 01:45:40 
+2026/11/18 01:45:40 Done. /data/cs3406/team03/pro5000/out/coldhot/attn_cold.csv
+2026/11/18 01:45:40 exit=0
+2026/11/18 01:48:11 $ /data/cs3406/team03/pro5000/attention/build/attention_bench --device 0 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 9 --blocks 128 --trials 3 --out /data/cs3406/team03/pro5000/out/coldhot/attn_hot.csv
+2026/11/18 01:48:30 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+2026/11/18 01:48:30 Energy method: counter
+2026/11/18 01:48:30 Measuring idle power for 3.0 s ...
+2026/11/18 01:48:30 Idle power: 77.20 W
+2026/11/18 01:48:30 
+2026/11/18 01:48:30 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/18 01:48:30   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.584e-06 max_rel=7.028e-04  PASS
+2026/11/18 01:48:30   trial 1/3 done
+2026/11/18 01:48:30   trial 2/3 done
+2026/11/18 01:48:30   trial 3/3 done
+2026/11/18 01:48:30 
+2026/11/18 01:48:30   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/18 01:48:30   A9_exp2_sync         128       3830.6    1170.4661     874.7483    305.0   143.52     1.591
+2026/11/18 01:48:30 
+2026/11/18 01:48:30 Done. /data/cs3406/team03/pro5000/out/coldhot/attn_hot.csv
+2026/11/18 01:48:30 exit=0
+2026/11/18 01:50:41 $ /data/cs3406/team03/pro5000/smthrottle/build/smthrottle --device 0 --ops softmax,layernorm --sms  --native 1 --trials 3 --lock 0 --out /data/cs3406/team03/pro5000/out/coldhot/rows_cold.csv
+2026/11/18 01:51:02 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, smem/SM = 100 KB, pad = 52 KB -> 1 block(s)/SM in sms=k mode; native: 6 x 256 threads/SM
+2026/11/18 01:51:02   check softmax    native  max_rel=3.79e-04 PASS  (291.6 us)
+2026/11/18 01:51:02   check layernorm  native  max_rel=4.82e-04 PASS  (253.3 us)
+2026/11/18 01:51:02 Energy method: counter, idle power: 49.25 W
+2026/11/18 01:51:02   trial 1/3 done
+2026/11/18 01:51:02   trial 2/3 done
+2026/11/18 01:51:02   trial 3/3 done
+2026/11/18 01:51:02 
+2026/11/18 01:51:02   op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+2026/11/18 01:51:02   softmax    native       286.7     73.823     306.8     2580      936    275.0       0.0%
+2026/11/18 01:51:02   layernorm  native       251.5     69.114     324.1     2585     1068    257.5       0.0%
+2026/11/18 01:51:02 
+2026/11/18 01:51:02 Done -> /data/cs3406/team03/pro5000/out/coldhot/rows_cold.csv
+2026/11/18 01:51:02 exit=0
+2026/11/18 01:53:33 $ /data/cs3406/team03/pro5000/smthrottle/build/smthrottle --device 0 --ops softmax,layernorm --sms  --native 1 --trials 3 --lock 0 --out /data/cs3406/team03/pro5000/out/coldhot/rows_hot.csv
+2026/11/18 01:53:54 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, smem/SM = 100 KB, pad = 52 KB -> 1 block(s)/SM in sms=k mode; native: 6 x 256 threads/SM
+2026/11/18 01:53:54   check softmax    native  max_rel=3.79e-04 PASS  (288.1 us)
+2026/11/18 01:53:54   check layernorm  native  max_rel=4.82e-04 PASS  (251.4 us)
+2026/11/18 01:53:54 Energy method: counter, idle power: 69.94 W
+2026/11/18 01:53:54   trial 1/3 done
+2026/11/18 01:53:54   trial 2/3 done
+2026/11/18 01:53:54   trial 3/3 done
+2026/11/18 01:53:54 
+2026/11/18 01:53:54   op         mode       time_us     net_mJ   power_W      MHz     GB/s     pJ/B  vs native
+2026/11/18 01:53:54   softmax    native       287.5     74.402     328.7     2532      934    277.2       0.0%
+2026/11/18 01:53:54   layernorm  native       251.7     66.195     332.9     2532     1066    246.6       0.0%
+2026/11/18 01:53:54 
+2026/11/18 01:53:54 Done -> /data/cs3406/team03/pro5000/out/coldhot/rows_hot.csv
+2026/11/18 01:53:54 exit=0
+2026/11/18 01:56:05 $ /data/cs3406/team03/pro5000/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4 --sms 0 --trials 3 --lock 0 --out /data/cs3406/team03/pro5000/out/coldhot/decode_cold.csv
+2026/11/18 01:56:25 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/18 01:56:25   check L=16384  D4_gqa         native  nsplit=2   max_abs=3.64e-05 PASS  (986.9 us)
+2026/11/18 01:56:25 Energy method: counter, idle power: 48.95 W
+2026/11/18 01:56:25   trial 1/3 done
+2026/11/18 01:56:25   trial 2/3 done
+2026/11/18 01:56:25   trial 3/3 done
+2026/11/18 01:56:25 
+2026/11/18 01:56:25   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/18 01:56:25   16384   D4_gqa         native       984.5    260.555     313.6    2540     1091    242.6
+2026/11/18 01:56:25 
+2026/11/18 01:56:25 Done -> /data/cs3406/team03/pro5000/out/coldhot/decode_cold.csv
+2026/11/18 01:56:25 exit=0
+2026/11/18 01:58:56 $ /data/cs3406/team03/pro5000/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4 --sms 0 --trials 3 --lock 0 --out /data/cs3406/team03/pro5000/out/coldhot/decode_hot.csv
+2026/11/18 01:59:16 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/18 01:59:16   check L=16384  D4_gqa         native  nsplit=2   max_abs=3.64e-05 PASS  (987.4 us)
+2026/11/18 01:59:16 Energy method: counter, idle power: 66.45 W
+2026/11/18 01:59:16   trial 1/3 done
+2026/11/18 01:59:16   trial 2/3 done
+2026/11/18 01:59:16   trial 3/3 done
+2026/11/18 01:59:16 
+2026/11/18 01:59:16   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/18 01:59:16   16384   D4_gqa         native      1007.8    252.512     317.0    2410     1066    235.1
+2026/11/18 01:59:16 
+2026/11/18 01:59:16 Done -> /data/cs3406/team03/pro5000/out/coldhot/decode_hot.csv
+2026/11/18 01:59:16 exit=0

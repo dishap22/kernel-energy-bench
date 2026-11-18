@@ -1,0 +1,142 @@
+2026/11/18 00:14:24 $ /data/cs3406/team03/pro5000/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 1024,4096,16384,32768 --variants all --trials 5 --lock 0 --out /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:18:13 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/18 00:18:13   check L=1024   D0_unfused     native  nsplit=1   max_abs=1.22e-04 PASS  (303.9 us)
+2026/11/18 00:18:13   check L=1024   D1_fused_warp  native  nsplit=1   max_abs=1.22e-04 PASS  (77.7 us)
+2026/11/18 00:18:13   check L=1024   D2_fused_vec   native  nsplit=1   max_abs=1.22e-04 PASS  (53.7 us)
+2026/11/18 00:18:13   check L=1024   D3_split_kv    native  nsplit=1   max_abs=1.22e-04 PASS  (54.7 us)
+2026/11/18 00:18:13   check L=1024   D4_gqa         native  nsplit=2   max_abs=1.22e-04 PASS  (48.5 us)
+2026/11/18 00:18:13   check L=4096   D0_unfused     native  nsplit=1   max_abs=5.98e-05 PASS  (1246.0 us)
+2026/11/18 00:18:13   check L=4096   D1_fused_warp  native  nsplit=1   max_abs=5.98e-05 PASS  (484.6 us)
+2026/11/18 00:18:13   check L=4096   D2_fused_vec   native  nsplit=1   max_abs=5.98e-05 PASS  (302.5 us)
+2026/11/18 00:18:13   check L=4096   D3_split_kv    native  nsplit=1   max_abs=5.98e-05 PASS  (300.4 us)
+2026/11/18 00:18:13   check L=4096   D4_gqa         native  nsplit=2   max_abs=5.98e-05 PASS  (256.4 us)
+2026/11/18 00:18:13   check L=16384  D0_unfused     native  nsplit=1   max_abs=3.04e-05 PASS  (4931.4 us)
+2026/11/18 00:18:13   check L=16384  D1_fused_warp  native  nsplit=1   max_abs=3.04e-05 PASS  (1914.4 us)
+2026/11/18 00:18:13   check L=16384  D2_fused_vec   native  nsplit=1   max_abs=3.04e-05 PASS  (1187.1 us)
+2026/11/18 00:18:13   check L=16384  D3_split_kv    native  nsplit=1   max_abs=3.04e-05 PASS  (1188.4 us)
+2026/11/18 00:18:13   check L=16384  D4_gqa         native  nsplit=2   max_abs=3.04e-05 PASS  (988.7 us)
+2026/11/18 00:18:13   check L=32768  D0_unfused     native  nsplit=1   max_abs=2.90e-05 PASS  (9837.9 us)
+2026/11/18 00:18:13   check L=32768  D1_fused_warp  native  nsplit=1   max_abs=2.90e-05 PASS  (3839.2 us)
+2026/11/18 00:18:13   check L=32768  D2_fused_vec   native  nsplit=1   max_abs=2.90e-05 PASS  (2381.4 us)
+2026/11/18 00:18:13   check L=32768  D3_split_kv    native  nsplit=1   max_abs=2.90e-05 PASS  (2386.6 us)
+2026/11/18 00:18:13   check L=32768  D4_gqa         native  nsplit=2   max_abs=2.90e-05 PASS  (1960.4 us)
+2026/11/18 00:18:13 Energy method: counter, idle power: 66.52 W
+2026/11/18 00:18:13   trial 1/5 done
+2026/11/18 00:18:13   trial 2/5 done
+2026/11/18 00:18:13   trial 3/5 done
+2026/11/18 00:18:13   trial 4/5 done
+2026/11/18 00:18:13   trial 5/5 done
+2026/11/18 00:18:13 
+2026/11/18 00:18:13   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/18 00:18:13   1024    D0_unfused     native       302.6     56.222     252.3    2575      223    834.5
+2026/11/18 00:18:13   1024    D1_fused_warp  native        77.7     21.532     343.5    2584      867    319.6
+2026/11/18 00:18:13   1024    D2_fused_vec   native        56.8     15.613     341.2    2581     1185    231.7
+2026/11/18 00:18:13   1024    D3_split_kv    native        56.8     15.854     345.5    2587     1185    235.3
+2026/11/18 00:18:13   1024    D4_gqa         native        46.8     11.552     313.2    2584     1438    171.5
+2026/11/18 00:18:13   4096    D0_unfused     native      1246.5    268.425     281.9    2557      216    999.0
+2026/11/18 00:18:13   4096    D1_fused_warp  native       494.9    123.720     316.5    2433      543    460.4
+2026/11/18 00:18:13   4096    D2_fused_vec   native       327.6     85.772     328.3    2314      820    319.2
+2026/11/18 00:18:13   4096    D3_split_kv    native       327.9     85.163     326.3    2191      820    316.9
+2026/11/18 00:18:13   4096    D4_gqa         native       258.5     70.482     339.2    2568     1039    262.3
+2026/11/18 00:18:13   16384   D0_unfused     native      4945.1    920.310     252.6    2551      217    856.9
+2026/11/18 00:18:13   16384   D1_fused_warp  native      1968.4    439.772     289.9    2460      546    409.5
+2026/11/18 00:18:13   16384   D2_fused_vec   native      1299.9    305.701     301.7    2029      826    284.6
+2026/11/18 00:18:13   16384   D3_split_kv    native      1301.5    300.780     297.6    2022      825    280.1
+2026/11/18 00:18:13   16384   D4_gqa         native      1005.4    253.789     319.0    2445     1068    236.3
+2026/11/18 00:18:13   32768   D0_unfused     native      9861.5   1783.516     247.4    2544      218    830.4
+2026/11/18 00:18:13   32768   D1_fused_warp  native      3950.0    922.266     300.0    2467      544    429.4
+2026/11/18 00:18:13   32768   D2_fused_vec   native      2608.0    592.776     293.8    2055      824    276.0
+2026/11/18 00:18:13   32768   D3_split_kv    native      2604.7    610.602     300.9    2125      825    284.3
+2026/11/18 00:18:13   32768   D4_gqa         native      2007.2    458.990     295.2    2410     1070    213.7
+2026/11/18 00:18:13 
+2026/11/18 00:18:13 Done -> /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:18:13 exit=0
+2026/11/18 00:18:13 $ /data/cs3406/team03/pro5000/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 32 --D 128 --Ls 4096,16384 --variants all --trials 5 --lock 0 --out /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:20:21 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/18 00:20:21   check L=4096   D0_unfused     native  nsplit=1   max_abs=8.35e-05 PASS  (1465.7 us)
+2026/11/18 00:20:21   check L=4096   D1_fused_warp  native  nsplit=1   max_abs=8.35e-05 PASS  (886.0 us)
+2026/11/18 00:20:21   check L=4096   D2_fused_vec   native  nsplit=1   max_abs=8.35e-05 PASS  (878.0 us)
+2026/11/18 00:20:21   check L=4096   D3_split_kv    native  nsplit=1   max_abs=8.35e-05 PASS  (878.5 us)
+2026/11/18 00:20:21   check L=4096   D4_gqa         native  nsplit=1   max_abs=8.35e-05 PASS  (880.5 us)
+2026/11/18 00:20:21   check L=16384  D0_unfused     native  nsplit=1   max_abs=5.16e-05 PASS  (5827.3 us)
+2026/11/18 00:20:21   check L=16384  D1_fused_warp  native  nsplit=1   max_abs=5.16e-05 PASS  (3509.0 us)
+2026/11/18 00:20:21   check L=16384  D2_fused_vec   native  nsplit=1   max_abs=5.16e-05 PASS  (3476.8 us)
+2026/11/18 00:20:21   check L=16384  D3_split_kv    native  nsplit=1   max_abs=5.16e-05 PASS  (3474.8 us)
+2026/11/18 00:20:21   check L=16384  D4_gqa         native  nsplit=1   max_abs=5.16e-05 PASS  (3479.0 us)
+2026/11/18 00:20:21 Energy method: counter, idle power: 63.31 W
+2026/11/18 00:20:21   trial 1/5 done
+2026/11/18 00:20:21   trial 2/5 done
+2026/11/18 00:20:21   trial 3/5 done
+2026/11/18 00:20:21   trial 4/5 done
+2026/11/18 00:20:21   trial 5/5 done
+2026/11/18 00:20:21 
+2026/11/18 00:20:21   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/18 00:20:21   4096    D0_unfused     native      1469.6    362.928     310.2    2554      731    337.9
+2026/11/18 00:20:21   4096    D1_fused_warp  native       884.4    204.918     295.0    2503     1214    190.8
+2026/11/18 00:20:21   4096    D2_fused_vec   native       876.3    201.973     293.8    2553     1226    188.1
+2026/11/18 00:20:21   4096    D3_split_kv    native       876.2    199.762     291.3    2559     1226    186.0
+2026/11/18 00:20:21   4096    D4_gqa         native       876.2    202.830     294.8    2550     1226    188.9
+2026/11/18 00:20:21   16384   D0_unfused     native      5849.7   1335.996     291.7    2574      734    311.0
+2026/11/18 00:20:21   16384   D1_fused_warp  native      3509.6    809.551     294.0    2577     1224    188.5
+2026/11/18 00:20:21   16384   D2_fused_vec   native      3475.8    804.679     294.8    2577     1236    187.3
+2026/11/18 00:20:21   16384   D3_split_kv    native      3475.5    803.302     294.4    2578     1236    187.0
+2026/11/18 00:20:21   16384   D4_gqa         native      3475.7    789.307     290.4    2571     1236    183.8
+2026/11/18 00:20:21 
+2026/11/18 00:20:21 Done -> /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:20:21 exit=0
+2026/11/18 00:20:21 $ /data/cs3406/team03/pro5000/smthrottle/build/decode_bench --device 0 --B 1 --Hq 32 --Hkv 8 --D 128 --Ls 4096,32768 --variants 2,3,4 --trials 5 --lock 0 --out /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:21:35 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/18 00:21:35   check L=4096   D2_fused_vec   native  nsplit=1   max_abs=1.20e-04 PASS  (155.2 us)
+2026/11/18 00:21:35   check L=4096   D3_split_kv    native  nsplit=7   max_abs=1.20e-04 PASS  (29.3 us)
+2026/11/18 00:21:35   check L=4096   D4_gqa         native  nsplit=16  max_abs=1.20e-04 PASS  (27.2 us)
+2026/11/18 00:21:35   check L=32768  D2_fused_vec   native  nsplit=1   max_abs=2.75e-05 PASS  (2089.4 us)
+2026/11/18 00:21:35   check L=32768  D3_split_kv    native  nsplit=7   max_abs=2.75e-05 PASS  (303.3 us)
+2026/11/18 00:21:35   check L=32768  D4_gqa         native  nsplit=28  max_abs=2.75e-05 PASS  (147.4 us)
+2026/11/18 00:21:35 Energy method: counter, idle power: 74.37 W
+2026/11/18 00:21:35   trial 1/5 done
+2026/11/18 00:21:35   trial 2/5 done
+2026/11/18 00:21:35   trial 3/5 done
+2026/11/18 00:21:35   trial 4/5 done
+2026/11/18 00:21:35   trial 5/5 done
+2026/11/18 00:21:35 
+2026/11/18 00:21:35   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/18 00:21:35   4096    D2_fused_vec   native       153.6     11.916     152.0    2592      109    709.6
+2026/11/18 00:21:35   4096    D3_split_kv    native        27.6      5.988     291.4    2592      609    356.6
+2026/11/18 00:21:35   4096    D4_gqa         native        25.4      3.594     215.9    2592      662    214.0
+2026/11/18 00:21:35   32768   D2_fused_vec   native      2083.6    102.459     123.5    2586       64    763.3
+2026/11/18 00:21:35   32768   D3_split_kv    native       301.7     66.914     296.1    2589      445    498.5
+2026/11/18 00:21:35   32768   D4_gqa         native       145.3     37.920     335.3    2583      924    282.5
+2026/11/18 00:21:35 
+2026/11/18 00:21:35 Done -> /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:21:35 exit=0
+2026/11/18 00:21:35 $ /data/cs3406/team03/pro5000/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4 --sms 0,8,16,24,32,48,64,96,all --trials 5 --lock 0 --out /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:23:12 GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), SMs = 110, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/18 00:23:12   check L=16384  D4_gqa         native  nsplit=2   max_abs=3.64e-05 PASS  (988.4 us)
+2026/11/18 00:23:12   check L=16384  D4_gqa         sms=8   nsplit=2   max_abs=3.64e-05 PASS  (7328.0 us)
+2026/11/18 00:23:12   check L=16384  D4_gqa         sms=16  nsplit=2   max_abs=3.64e-05 PASS  (3675.5 us)
+2026/11/18 00:23:12   check L=16384  D4_gqa         sms=24  nsplit=2   max_abs=3.64e-05 PASS  (2538.0 us)
+2026/11/18 00:23:12   check L=16384  D4_gqa         sms=32  nsplit=2   max_abs=3.64e-05 PASS  (1863.3 us)
+2026/11/18 00:23:12   check L=16384  D4_gqa         sms=48  nsplit=2   max_abs=3.64e-05 PASS  (1425.6 us)
+2026/11/18 00:23:12   check L=16384  D4_gqa         sms=64  nsplit=2   max_abs=3.64e-05 PASS  (1015.8 us)
+2026/11/18 00:23:13   check L=16384  D4_gqa         sms=96  nsplit=2   max_abs=3.64e-05 PASS  (925.8 us)
+2026/11/18 00:23:13   check L=16384  D4_gqa         sms=110 nsplit=2   max_abs=3.64e-05 PASS  (1003.2 us)
+2026/11/18 00:23:13 Energy method: counter, idle power: 64.10 W
+2026/11/18 00:23:13   trial 1/5 done
+2026/11/18 00:23:13   trial 2/5 done
+2026/11/18 00:23:13   trial 3/5 done
+2026/11/18 00:23:13   trial 4/5 done
+2026/11/18 00:23:13   trial 5/5 done
+2026/11/18 00:23:13 
+2026/11/18 00:23:13   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/18 00:23:13   16384   D4_gqa         native       999.5    252.185     316.4    2461     1075    234.8
+2026/11/18 00:23:13   16384   D4_gqa         sms=8       7332.2    500.023     132.3    2592      146    465.6
+2026/11/18 00:23:13   16384   D4_gqa         sms=16      3676.7    372.586     165.4    2586      292    346.9
+2026/11/18 00:23:13   16384   D4_gqa         sms=24      2535.8    336.492     196.8    2592      424    313.3
+2026/11/18 00:23:13   16384   D4_gqa         sms=32      1863.3    298.340     224.2    2584      576    277.8
+2026/11/18 00:23:13   16384   D4_gqa         sms=48      1423.6    276.958     258.6    2584      754    257.9
+2026/11/18 00:23:13   16384   D4_gqa         sms=64      1023.7    257.341     315.5    2499     1049    239.6
+2026/11/18 00:23:13   16384   D4_gqa         sms=96       931.7    238.177     319.7    2430     1153    221.8
+2026/11/18 00:23:13   16384   D4_gqa         sms=110     1002.2    255.279     318.8    2475     1072    237.7
+2026/11/18 00:23:13 
+2026/11/18 00:23:13 Done -> /data/cs3406/team03/pro5000/out/decode/results_decode.csv
+2026/11/18 00:23:13 exit=0

@@ -1,0 +1,45 @@
+date: 2026/11/17 23:34:24   user: team03 (uid 1004)   host: server
+Linux 6.8.0-147-generic
+SLURM present (sbatch)
+GPU 0: NVIDIA RTX PRO 5000 Blackwell (UUID: GPU-67b11b63-538f-9e6a-ce9b-6ebf327428f0)
+name, driver_version, compute_cap, pstate, persistence_mode, power.limit [W], power.default_limit [W], power.min_limit [W], power.max_limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], temperature.gpu
+NVIDIA RTX PRO 5000 Blackwell, 595.99.02, 12.0, P1, Disabled, 300.00 W, 300.00 W, 250.00 W, 300.00 W, 3090 MHz, 14001 MHz, 80
+nvcc: /usr/local/cuda/bin
+Cuda compilation tools, release 13.3, V13.3.73
+Build cuda_13.3.r13.3/compiler.38244171_0
+nvcc supports sm_120
+target arch: sm_120
+ncu: /usr/local/cuda/bin/ncu
+Version 2026.2.1.0 (build 38283040) (public-release)
+driver param: RmProfilingAdminOnly: 0
+python with CUDA torch: /data/cs3406/team03/pro5000/.venv/bin/python
+/data/cs3406/team03/pro5000/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:307: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+torch 2.11.0+cu128 cuda 12.8 NVIDIA RTX PRO 5000 Blackwell archs ['sm_75', 'sm_80', 'sm_86', 'sm_90', 'sm_100', 'sm_120']
+pandas: no
+--- NVML
+device 0: NVIDIA RTX PRO 5000 Blackwell, driver 595.99.02
+ENERGY_COUNTER yes: 298.7 W average over 2 s idle (counter in mJ)
+power now          300.0 W
+power limit        300 W (enforced)
+power limit        300 W (default)
+power limit range  250 .. 300 W
+sm clock now       1927 MHz
+sm clock max       3090 MHz
+mem clock now      13365 MHz
+mem clock max      14001 MHz
+temperature        81 C
+slowdown temp      95 C
+shutdown temp      98 C
+throttle reasons   0x4 (0x1 idle, 0x4 power cap, 0x20/0x40 thermal)
+supported mem clocks: 14001 13365 7001 810 405
+OTHER_PROCESSES 1 compute process(es) on this GPU right now  <-- energy numbers are invalid while someone else uses the GPU
+--- admin rights (each test is undone right away)
+CLOCK LOCK: no (no root / sudo) -> locked-clock and power-limit stages are skipped
+POWER LIMIT: no
+supported memory clocks: 405 810 7001 13365 14001 
+MEMORY CLOCK LOCK: no
+--- other GPU processes
+pid, process_name, used_gpu_memory [MiB]
+2624022, /data/cs3406/team03/pro5000/attention/build/attention_bench, 592 MiB
+--- free disk here: /dev/nvme1n1p1  7.3T  4.5T  2.4T  66% /data

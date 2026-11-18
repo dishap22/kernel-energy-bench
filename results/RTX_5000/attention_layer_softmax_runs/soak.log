@@ -1,0 +1,14 @@
+2026/11/17 23:34:42 soak 151s: 27 -> 76 C, stable (<=1 C rise in 60 s), power 223.31 W, sm 2587 MHz
+2026/11/17 23:36:37 soak 105s: 72 -> 83 C, stable (<=1 C rise in 60 s), power 300.00 W, sm 1920 MHz
+2026/11/17 23:56:27 soak 75s: 78 -> 80 C, stable (<=1 C rise in 60 s), power 276.46 W, sm 1987 MHz
+2026/11/18 00:04:03 soak 76s: 75 -> 85 C, stable (<=1 C rise in 60 s), power 299.98 W, sm 1912 MHz
+2026/11/18 00:14:24 soak 75s: 82 -> 79 C, stable (<=1 C rise in 60 s), power 202.71 W, sm 2587 MHz
+2026/11/18 00:24:28 soak 75s: 75 -> 79 C, stable (<=1 C rise in 60 s), power 255.29 W, sm 2467 MHz
+2026/11/18 01:45:21 cooled to 26 C in 0 s
+2026/11/18 01:48:11 soak 151s: 48 -> 78 C, stable (<=1 C rise in 60 s), power 159.62 W, sm 2587 MHz
+2026/11/18 01:50:41 cooled to 45 C in 131 s
+2026/11/18 01:53:32 soak 150s: 56 -> 78 C, stable (<=1 C rise in 60 s), power 186.82 W, sm 2587 MHz
+2026/11/18 01:56:04 cooled to 45 C in 131 s
+2026/11/18 01:58:56 soak 150s: 56 -> 78 C, stable (<=1 C rise in 60 s), power 215.31 W, sm 2587 MHz
+2026/11/18 02:00:31 soak 75s: 72 -> 79 C, stable (<=1 C rise in 60 s), power 254.29 W, sm 2580 MHz
+2026/11/18 02:06:44 soak 75s: 85 -> 79 C, stable (<=1 C rise in 60 s), power 223.52 W, sm 2580 MHz

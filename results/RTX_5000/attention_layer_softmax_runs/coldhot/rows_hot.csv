@@ -1,0 +1,3 @@
+gpu,sms_total,op,mode,sms,block,M,N,bytes_min,trials,time_us,time_us_std,energy_mJ,energy_mJ_std,energy_net_mJ,power_W,idle_W,sm_mhz,temp_c,throttle_mask,GBps,pJ_per_byte_net,lock_mhz,max_rel_err,pass
+"NVIDIA RTX PRO 5000 Blackwell",110,softmax,native,110,256,16384,4096,268435456,3,287.526,0.0205175,94.5129,1.02608,74.4023,328.711,69.9433,2532,74,4,933.604,277.17,0,0.000379,1
+"NVIDIA RTX PRO 5000 Blackwell",110,layernorm,native,110,256,16384,4096,268435456,3,251.73,0.0465657,83.8015,0.112355,66.1947,332.903,69.9433,2532,74,4,1066.36,246.594,0,0.000482,1

@@ -1,0 +1,204 @@
+2026/11/18 02:45:20 $ /data/cs3406/team03/pro5000/.venv/bin/python -m scripts.run moe --shapes 524288x8,262144x16,65536x64,16384x256 --repeats 3 --out results/NVIDIA_RTX_PRO_5000_Blackwell/moe_l2.csv
+2026/11/18 03:03:24 GPU: NVIDIA RTX PRO 5000 Blackwell (00000000:02:00.0)   code: 161a527-dirty   power limit: 300 W
+2026/11/18 03:03:24 11 variants x 4 shapes x 3 repeats -> at most ~34.4 min (less if some variants are skipped)
+2026/11/18 03:03:24 Writing results/NVIDIA_RTX_PRO_5000_Blackwell/moe_l2.csv
+2026/11/18 03:03:24 
+2026/11/18 03:03:24 === moe M=524288 N=8 ===
+2026/11/18 03:03:24   11 variants passed the correctness check; calibrating
+2026/11/18 03:03:24   heat soak: 85 -> 86 C in 31 s (levelled off)
+2026/11/18 03:03:24   rep 0  R4_group_row/b256              13.0 us      3.920 mJ  301.7 W  1936.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R5_group_vec4/b256             11.9 us      3.594 mJ  302.2 W  2115.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch_fp16                   1072.1 us    319.639 mJ  298.1 W    13.7 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch_logit_topk             1031.1 us    306.343 mJ  297.1 W    24.4 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 0  R1_logit_topk/b256             15.7 us      4.713 mJ  301.1 W  1607.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch_logit_topk_fp16         944.0 us    282.970 mJ  299.8 W    15.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R3_warp_row/b256              182.6 us     55.002 mJ  301.2 W   137.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R0_naive/b256                  25.5 us      7.628 mJ  298.6 W   985.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch                        1070.2 us    317.233 mJ  296.4 W    23.5 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R6_fp16_io/b256                11.4 us      3.428 mJ  301.7 W  1292.1 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R2_reg_topk/b256               10.9 us      3.272 mJ  299.6 W  2304.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  torch_logit_topk_fp16         943.4 us    280.531 mJ  297.4 W    15.6 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 1  R1_logit_topk/b256             15.6 us      4.714 mJ  301.9 W  1612.0 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R2_reg_topk/b256               10.9 us      3.306 mJ  302.7 W  2304.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R3_warp_row/b256              182.0 us     54.451 mJ  299.2 W   138.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R4_group_row/b256              12.9 us      3.883 mJ  299.9 W  1943.5 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R5_group_vec4/b256             11.9 us      3.556 mJ  299.7 W  2121.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R0_naive/b256                  25.5 us      7.629 mJ  299.1 W   986.7 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  torch_fp16                   1072.2 us    318.058 mJ  296.6 W    13.7 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 1  torch                        1070.2 us    317.170 mJ  296.4 W    23.5 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 1  torch_logit_topk             1031.2 us    307.590 mJ  298.3 W    24.4 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 1  R6_fp16_io/b256                11.4 us      3.427 mJ  301.6 W  1291.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch_fp16                   1072.1 us    317.347 mJ  296.0 W    13.7 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 2  R0_naive/b256                  25.5 us      7.629 mJ  299.2 W   986.9 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch                        1070.2 us    316.265 mJ  295.5 W    23.5 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 2  R2_reg_topk/b256               10.9 us      3.273 mJ  299.7 W  2304.0 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch_logit_topk_fp16         943.4 us    281.332 mJ  298.2 W    15.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R6_fp16_io/b256                11.4 us      3.428 mJ  301.8 W  1292.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R3_warp_row/b256              182.1 us     54.440 mJ  298.9 W   138.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R5_group_vec4/b256             11.9 us      3.556 mJ  299.8 W  2122.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch_logit_topk             1031.0 us    304.058 mJ  294.9 W    24.4 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 2  R1_logit_topk/b256             15.6 us      4.667 mJ  298.8 W  1611.5 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R4_group_row/b256              12.9 us      3.882 mJ  299.8 W  1943.5 GB/s  SwPowerCap
+2026/11/18 03:03:24 
+2026/11/18 03:03:24 === moe M=262144 N=16 ===
+2026/11/18 03:03:24   11 variants passed the correctness check; calibrating
+2026/11/18 03:03:24   heat soak: 85 -> 85 C in 31 s (levelled off)
+2026/11/18 03:03:24   rep 0  torch_fp16                    589.6 us    176.700 mJ  299.7 W    24.9 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R2_reg_topk/b256               16.6 us      4.976 mJ  299.4 W  1514.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R1_logit_topk/b256             58.6 us     17.557 mJ  299.8 W   429.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch                         587.8 us    176.037 mJ  299.5 W    42.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch_logit_topk              556.6 us    166.536 mJ  299.2 W    45.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R0_naive/b256                  78.7 us     23.645 mJ  300.6 W   319.9 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R6_fp16_io/b256                16.4 us      4.927 mJ  300.8 W   896.1 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R3_warp_row/b256              136.2 us     40.975 mJ  300.8 W   184.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R4_group_row/b256              18.3 us      5.462 mJ  299.0 W  1377.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch_logit_topk_fp16         513.9 us    153.841 mJ  299.4 W    28.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R5_group_vec4/b256             17.1 us      5.114 mJ  299.3 W  1472.7 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  torch_logit_topk              556.4 us    166.518 mJ  299.3 W    45.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R4_group_row/b256              18.3 us      5.520 mJ  302.4 W  1378.7 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  torch                         587.5 us    176.045 mJ  299.7 W    42.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R0_naive/b256                  78.5 us     23.654 mJ  301.2 W   320.4 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R5_group_vec4/b256             17.1 us      5.112 mJ  299.7 W  1475.4 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R1_logit_topk/b256             58.5 us     17.561 mJ  300.2 W   430.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  torch_logit_topk_fp16         513.3 us    153.950 mJ  299.9 W    28.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R3_warp_row/b256              136.1 us     40.986 mJ  301.1 W   184.9 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  torch_fp16                    589.5 us    176.694 mJ  299.7 W    24.9 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R6_fp16_io/b256                16.4 us      4.927 mJ  300.9 W   896.5 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 1  R2_reg_topk/b256               16.6 us      4.978 mJ  299.6 W  1514.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R1_logit_topk/b256             58.5 us     17.567 mJ  300.2 W   430.0 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch                         587.4 us    176.196 mJ  300.0 W    42.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch_logit_topk              556.3 us    166.481 mJ  299.3 W    45.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R3_warp_row/b256              136.1 us     40.569 mJ  298.0 W   184.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R5_group_vec4/b256             17.1 us      5.115 mJ  299.4 W  1473.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R4_group_row/b256              18.2 us      5.516 mJ  302.4 W  1379.7 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch_logit_topk_fp16         513.6 us    153.891 mJ  299.6 W    28.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  torch_fp16                    589.6 us    176.663 mJ  299.6 W    24.9 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R2_reg_topk/b256               16.6 us      4.977 mJ  299.7 W  1515.1 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R6_fp16_io/b256                16.4 us      4.928 mJ  301.3 W   897.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 2  R0_naive/b256                  78.6 us     23.422 mJ  298.1 W   320.3 GB/s  SwPowerCap
+2026/11/18 03:03:24 
+2026/11/18 03:03:24 === moe M=65536 N=64 ===
+2026/11/18 03:03:24   11 variants passed the correctness check; calibrating
+2026/11/18 03:03:24   heat soak: 84 -> 85 C in 31 s (levelled off)
+2026/11/18 03:03:24   rep 0  torch_logit_topk_fp16         223.9 us     66.988 mJ  299.2 W    51.5 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R5_group_vec4/b256             33.0 us      9.880 mJ  299.2 W   635.2 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R6_fp16_io/b256                32.3 us      9.755 mJ  301.6 W   356.7 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch                         255.8 us     76.889 mJ  300.6 W    82.0 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R2_reg_topk/b256               28.7 us      8.369 mJ  291.1 W   729.5 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 0  R0_naive/b256                 346.9 us     83.227 mJ  239.9 W    60.5 GB/s  sm_clock_below_max
+2026/11/18 03:03:24   rep 0  torch_logit_topk              239.8 us     71.579 mJ  298.6 W    87.5 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  torch_fp16                    257.2 us     77.635 mJ  301.8 W    44.8 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R3_warp_row/b256               64.5 us     19.403 mJ  300.9 W   325.3 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R4_group_row/b256              34.1 us     10.205 mJ  299.1 W   614.6 GB/s  SwPowerCap
+2026/11/18 03:03:24   rep 0  R1_logit_topk/b256            305.7 us     68.107 mJ  222.8 W    68.6 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  R6_fp16_io/b256                32.1 us      9.659 mJ  300.5 W   358.8 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R0_naive/b256                 346.9 us     81.491 mJ  234.9 W    60.5 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  R5_group_vec4/b256             32.8 us      9.880 mJ  301.3 W   639.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  torch_logit_topk              239.8 us     72.312 mJ  301.6 W    87.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  torch_fp16                    257.3 us     76.851 mJ  298.7 W    44.8 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  torch_logit_topk_fp16         224.0 us     66.984 mJ  299.1 W    51.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R4_group_row/b256              34.1 us     10.200 mJ  298.8 W   614.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R2_reg_topk/b256               28.7 us      8.344 mJ  290.3 W   729.6 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  R1_logit_topk/b256            305.7 us     68.355 mJ  223.6 W    68.6 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  torch                         254.9 us     76.901 mJ  301.7 W    82.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R3_warp_row/b256               64.4 us     19.393 mJ  300.9 W   325.4 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R0_naive/b256                 346.9 us     83.067 mJ  239.4 W    60.5 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 2  torch_logit_topk_fp16         223.4 us     67.002 mJ  299.9 W    51.6 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R4_group_row/b256              34.1 us     10.205 mJ  299.6 W   615.7 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R1_logit_topk/b256            305.7 us     67.951 mJ  222.3 W    68.6 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 2  R2_reg_topk/b256               28.7 us      8.144 mJ  283.6 W   730.4 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 2  R3_warp_row/b256               64.3 us     19.404 mJ  301.9 W   326.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R6_fp16_io/b256                32.3 us      9.656 mJ  299.2 W   357.4 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  torch                         255.6 us     76.911 mJ  300.9 W    82.1 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  torch_logit_topk              240.9 us     72.310 mJ  300.2 W    87.1 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R5_group_vec4/b256             33.1 us      9.975 mJ  301.4 W   633.8 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  torch_fp16                    258.3 us     77.613 mJ  300.5 W    44.7 GB/s  SwPowerCap
+2026/11/18 03:15:02 
+2026/11/18 03:15:02 === moe M=16384 N=256 ===
+2026/11/18 03:15:02   11 variants passed the correctness check; calibrating
+2026/11/18 03:15:02   heat soak: 85 -> 86 C in 31 s (levelled off)
+2026/11/18 03:15:02   rep 0  R1_logit_topk/b256            447.1 us     73.478 mJ  164.3 W    39.9 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 0  torch_fp16                    194.2 us     58.522 mJ  301.3 W    47.2 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  R4_group_row/b256              23.3 us      7.017 mJ  301.3 W   765.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  torch_logit_topk_fp16         165.8 us     49.567 mJ  298.9 W    55.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  R0_naive/b256                 553.4 us     93.806 mJ  169.5 W    32.2 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 0  R3_warp_row/b256               23.1 us      6.977 mJ  301.4 W   770.1 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  R2_reg_topk/b256               42.7 us      8.367 mJ  195.9 W   417.4 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 0  torch                         189.9 us     56.813 mJ  299.2 W    93.9 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  R5_group_vec4/b256             22.3 us      6.665 mJ  299.4 W   800.7 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  torch_logit_topk              184.6 us     55.227 mJ  299.2 W    96.6 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 0  R6_fp16_io/b256                21.6 us      6.505 mJ  301.4 W   425.1 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R1_logit_topk/b256            447.2 us     72.458 mJ  162.0 W    39.9 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  torch_fp16                    193.9 us     57.948 mJ  298.9 W    47.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R3_warp_row/b256               23.2 us      6.976 mJ  300.2 W   767.0 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  torch                         191.5 us     57.406 mJ  299.7 W    93.1 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R6_fp16_io/b256                21.6 us      6.507 mJ  301.1 W   424.6 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R4_group_row/b256              23.4 us      7.017 mJ  299.4 W   760.7 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R0_naive/b256                 553.4 us     95.405 mJ  172.4 W    32.2 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  R2_reg_topk/b256               42.7 us      8.425 mJ  197.3 W   417.6 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 1  torch_logit_topk              183.3 us     54.719 mJ  298.6 W    97.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  torch_logit_topk_fp16         165.2 us     49.565 mJ  300.1 W    55.6 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 1  R5_group_vec4/b256             22.4 us      6.669 mJ  298.4 W   797.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  torch                         191.8 us     57.405 mJ  299.3 W    92.9 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R0_naive/b256                 553.4 us     94.586 mJ  170.9 W    32.2 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 2  R1_logit_topk/b256            447.1 us     70.786 mJ  158.3 W    39.9 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 2  torch_logit_topk              182.8 us     54.686 mJ  299.2 W    97.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R3_warp_row/b256               23.1 us      6.905 mJ  298.4 W   770.3 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  torch_logit_topk_fp16         165.3 us     49.549 mJ  299.7 W    55.5 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R6_fp16_io/b256                21.6 us      6.441 mJ  298.7 W   425.4 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R2_reg_topk/b256               42.7 us      8.655 mJ  202.7 W   417.6 GB/s  sm_clock_below_max
+2026/11/18 03:15:02   rep 2  R5_group_vec4/b256             22.3 us      6.735 mJ  302.1 W   799.7 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  R4_group_row/b256              23.3 us      6.944 mJ  297.6 W   763.9 GB/s  SwPowerCap
+2026/11/18 03:15:02   rep 2  torch_fp16                    195.6 us     58.537 mJ  299.3 W    46.9 GB/s  SwPowerCap
+2026/11/18 03:15:02 
+2026/11/18 03:15:02        shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+2026/11/18 03:15:02 524288x8     R2_reg_topk/b256               10.9        3.273      299.7  2304.3  SwPowerCap
+2026/11/18 03:15:02 524288x8     R6_fp16_io/b256                11.4        3.428      301.7  1292.1  SwPowerCap
+2026/11/18 03:15:02 524288x8     R5_group_vec4/b256             11.9        3.556      299.8  2121.3  SwPowerCap
+2026/11/18 03:15:02 524288x8     R4_group_row/b256              12.9        3.883      299.9  1943.5  SwPowerCap
+2026/11/18 03:15:02 524288x8     R1_logit_topk/b256             15.6        4.713      301.1  1611.5  SwPowerCap
+2026/11/18 03:15:02 524288x8     R0_naive/b256                  25.5        7.629      299.1   986.7  SwPowerCap
+2026/11/18 03:15:02 524288x8     R3_warp_row/b256              182.1       54.451      299.2   138.2  SwPowerCap
+2026/11/18 03:15:02 524288x8     torch_logit_topk_fp16         943.4      281.332      298.2    15.6  SwPowerCap, sm_clock_below_max
+2026/11/18 03:15:02 524288x8     torch_logit_topk             1031.1      306.343      297.1    24.4  sm_clock_below_max
+2026/11/18 03:15:02 524288x8     torch                        1070.2      317.170      296.4    23.5  SwPowerCap, sm_clock_below_max
+2026/11/18 03:15:02 524288x8     torch_fp16                   1072.1      318.058      296.6    13.7  SwPowerCap, sm_clock_below_max
+2026/11/18 03:15:02 
+2026/11/18 03:15:02 262144x16    R6_fp16_io/b256                16.4        4.927      300.9   896.5  SwPowerCap
+2026/11/18 03:15:02 262144x16    R2_reg_topk/b256               16.6        4.977      299.6  1514.8  SwPowerCap
+2026/11/18 03:15:02 262144x16    R5_group_vec4/b256             17.1        5.114      299.4  1473.3  SwPowerCap
+2026/11/18 03:15:02 262144x16    R4_group_row/b256              18.3        5.516      302.4  1378.7  SwPowerCap
+2026/11/18 03:15:02 262144x16    R1_logit_topk/b256             58.5       17.561      300.2   430.0  SwPowerCap
+2026/11/18 03:15:02 262144x16    R0_naive/b256                  78.6       23.645      300.6   320.3  SwPowerCap
+2026/11/18 03:15:02 262144x16    R3_warp_row/b256              136.1       40.975      300.8   184.8  SwPowerCap
+2026/11/18 03:15:02 262144x16    torch_logit_topk_fp16         513.6      153.891      299.6    28.6  SwPowerCap
+2026/11/18 03:15:02 262144x16    torch_logit_topk              556.4      166.518      299.3    45.2  SwPowerCap
+2026/11/18 03:15:02 262144x16    torch                         587.5      176.045      299.7    42.8  SwPowerCap
+2026/11/18 03:15:02 262144x16    torch_fp16                    589.6      176.694      299.7    24.9  SwPowerCap
+2026/11/18 03:15:02 
+2026/11/18 03:15:02  65536x64    R2_reg_topk/b256               28.7        8.344      290.3   729.6  sm_clock_below_max
+2026/11/18 03:15:02  65536x64    R6_fp16_io/b256                32.3        9.659      300.5   357.4  SwPowerCap
+2026/11/18 03:15:02  65536x64    R5_group_vec4/b256             33.0        9.880      301.3   635.2  SwPowerCap
+2026/11/18 03:15:02  65536x64    R4_group_row/b256              34.1       10.205      299.1   614.6  SwPowerCap
+2026/11/18 03:15:02  65536x64    R3_warp_row/b256               64.4       19.403      300.9   325.4  SwPowerCap
+2026/11/18 03:15:02  65536x64    torch_logit_topk_fp16         223.9       66.988      299.2    51.5  SwPowerCap
+2026/11/18 03:15:02  65536x64    torch_logit_topk              239.8       72.310      300.2    87.5  SwPowerCap
+2026/11/18 03:15:02  65536x64    torch                         255.6       76.901      300.9    82.1  SwPowerCap
+2026/11/18 03:15:02  65536x64    torch_fp16                    257.3       77.613      300.5    44.8  SwPowerCap
+2026/11/18 03:15:02  65536x64    R1_logit_topk/b256            305.7       68.107      222.8    68.6  sm_clock_below_max
+2026/11/18 03:15:02  65536x64    R0_naive/b256                 346.9       83.067      239.4    60.5  sm_clock_below_max
+2026/11/18 03:15:02 
+2026/11/18 03:15:02  16384x256   R6_fp16_io/b256                21.6        6.505      301.1   425.1  SwPowerCap
+2026/11/18 03:15:02  16384x256   R5_group_vec4/b256             22.3        6.669      299.4   799.7  SwPowerCap
+2026/11/18 03:15:02  16384x256   R3_warp_row/b256               23.1        6.976      300.2   770.1  SwPowerCap
+2026/11/18 03:15:02  16384x256   R4_group_row/b256              23.3        7.017      299.4   763.9  SwPowerCap
+2026/11/18 03:15:02  16384x256   R2_reg_topk/b256               42.7        8.425      197.3   417.6  sm_clock_below_max
+2026/11/18 03:15:02  16384x256   torch_logit_topk_fp16         165.3       49.565      299.7    55.5  SwPowerCap
+2026/11/18 03:15:02  16384x256   torch_logit_topk              183.3       54.719      299.2    97.3  SwPowerCap
+2026/11/18 03:15:02  16384x256   torch                         191.5       57.405      299.3    93.1  SwPowerCap
+2026/11/18 03:15:02  16384x256   torch_fp16                    194.2       58.522      299.3    47.2  SwPowerCap
+2026/11/18 03:15:02  16384x256   R1_logit_topk/b256            447.1       72.458      162.0    39.9  sm_clock_below_max
+2026/11/18 03:15:02  16384x256   R0_naive/b256                 553.4       94.586      170.9    32.2  sm_clock_below_max
+2026/11/18 03:15:02 
+2026/11/18 03:15:02 Saved 132 rows to results/NVIDIA_RTX_PRO_5000_Blackwell/moe_l2.csv
+2026/11/18 03:15:03 exit=0
