@@ -28,7 +28,8 @@ ifeq ($(CUDNN),1)
   CUDNN_HOME ?= $(shell $(PY) -c "import nvidia.cudnn as c; print(list(c.__path__)[0])" 2>/dev/null)
   CUDNN_LIB  := $(firstword $(wildcard $(CUDNN_HOME)/lib/libcudnn.so.* $(CUDNN_HOME)/lib64/libcudnn.so.*))
   CUDNN_FLAGS := -DHAVE_CUDNN -I$(CUDNN_HOME)/include
-  CUDNN_LIBS  := $(CUDNN_LIB) -Xlinker -rpath -Xlinker $(dir $(CUDNN_LIB))
+  # nvcc rejects a versioned .so as an input file, so link it by exact name with -l:
+  CUDNN_LIBS  := -L$(dir $(CUDNN_LIB)) -l:$(notdir $(CUDNN_LIB)) -Xlinker -rpath -Xlinker $(dir $(CUDNN_LIB))
 endif
 
 SRC := src/main.cu src/kernels.cu

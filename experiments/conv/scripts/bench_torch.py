@@ -30,6 +30,8 @@ ap.add_argument("--window", type=float, default=2.0)
 ap.add_argument("--warmup", type=float, default=2.0)
 ap.add_argument("--cooldown", type=float, default=0.5)
 ap.add_argument("--idle", type=float, default=3.0)
+ap.add_argument("--idle_W", type=float, default=math.nan,
+                help="use this idle power (W) instead of measuring it (one value for a whole sweep)")
 ap.add_argument("--trials", type=int, default=5)
 ap.add_argument("--G", type=int, default=20)
 ap.add_argument("--seed", type=int, default=1234)
@@ -91,7 +93,10 @@ nv = NVML() if not a.profile else None
 print(f"GPU: {prop.name}  energy counter: {'yes' if nv and nv.ok else 'NO (time only)'}  torch {torch.__version__}"
       f"  cuDNN {torch.backends.cudnn.version()}")
 idle_W = math.nan
-if nv and nv.ok:
+if nv and nv.ok and a.idle_W >= 0:
+    idle_W = a.idle_W
+    print(f"Idle power: {idle_W:.2f} W (given with --idle_W)")
+elif nv and nv.ok:
     time.sleep(0.5)
     e0 = nv.energy_mJ(); time.sleep(a.idle); idle_W = (nv.energy_mJ() - e0) / (a.idle * 1000)
     print(f"Idle power: {idle_W:.2f} W")

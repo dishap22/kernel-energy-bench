@@ -23,10 +23,15 @@ trap 'sudo -n nvidia-smi -i "$DEV" -rgc >/dev/null || true' EXIT INT TERM
 for c in $CLOCKS; do
   echo "### SM clock locked at $c MHz"
   sudo -n nvidia-smi -i "$DEV" -lgc "$c,$c"
-  $BIN --device "$DEV" --shapes "$SHAPES" --N "${NB:-32}" --variants "$VARIANTS" --phases 1 --trials "$TRIALS" --out "$OUT"
+  # idle depends on the locked clock: measure it once per clock, use it for ours and torch's rows
+  sleep "${IDLE_SETTLE:-20}"
+  IDLE_W=$($BIN --device "$DEV" --idle_only 1 --settle 10 --idle 5 | sed -n 's/^IDLE_W=//p')
+  [[ -n "$IDLE_W" ]] || { echo "idle measurement failed"; exit 1; }
+  echo "idle at $c MHz: $IDLE_W W"
+  $BIN --device "$DEV" --shapes "$SHAPES" --N "${NB:-32}" --variants "$VARIANTS" --phases 1 --trials "$TRIALS" --idle_W "$IDLE_W" --out "$OUT"
   if $PY -c "import torch" 2>/dev/null; then
     CUDA_VISIBLE_DEVICES=$DEV $PY scripts/bench_torch.py --shapes "$SHAPES" --N "${NB:-32}" --baselines torch_cudnn_fp32 \
-      --trials "$TRIALS" --out "$TORCH_OUT"
+      --trials "$TRIALS" --idle_W "$IDLE_W" --out "$TORCH_OUT"
   fi
 done
 echo "Done -> $OUT $TORCH_OUT (the sm_mhz column holds the clock each row actually ran at)"

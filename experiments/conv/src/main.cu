@@ -34,6 +34,9 @@ struct Args {
     int phases = 0;                // 1 = also measure each kernel of multi-kernel variants alone
     double window = 2.0;
     double idle = 3.0;
+    double idle_W = NAN;           // >= 0: use this idle power instead of measuring it (same value for every run)
+    int idle_only = 0;             // 1 = measure idle power, print IDLE_W=<W>, exit
+    double settle = 0.5;           // seconds to wait before the idle measurement
     double cooldown = 0.5;
     double warmup = 2.0;
     int trials = 5;
@@ -68,6 +71,8 @@ static void usage() {
         "  --dist normal|relu|zeros  input data (relu = max(0, N(0,1)); zeros = x all 0)\n"
         "  --ws_max_gb 20            skip variants whose workspace is larger\n"
         "  --window 2.0  --trials 5  --idle 3.0  --cooldown 0.5  --warmup 2.0\n"
+        "  --idle_W 80.5             use this idle power (W) instead of measuring it (one value for a whole sweep)\n"
+        "  --idle_only 1 --settle 10 measure idle power after settling, print IDLE_W=<W>, exit\n"
         "  --graph 1|0  --G 20       CUDA-graph batches of up to G calls\n"
         "  --check 1|0               FP64 check on the first and last image\n"
         "  --check_only 1            correctness only (no timing/energy)\n"
@@ -107,6 +112,9 @@ static Args parse(int argc, char** argv) {
         else if (k == "--ws_max_gb") a.ws_max_gb = atof(v.c_str());
         else if (k == "--window") a.window = atof(v.c_str());
         else if (k == "--idle") a.idle = atof(v.c_str());
+        else if (k == "--idle_W") a.idle_W = atof(v.c_str());
+        else if (k == "--idle_only") a.idle_only = atoi(v.c_str());
+        else if (k == "--settle") a.settle = atof(v.c_str());
         else if (k == "--cooldown") a.cooldown = atof(v.c_str());
         else if (k == "--warmup") a.warmup = atof(v.c_str());
         else if (k == "--trials") a.trials = atoi(v.c_str());
@@ -370,22 +378,31 @@ int main(int argc, char** argv) {
     printf("GPU: %s (sm_%d%d), L2 = %d KB, SMs = %d\n", prop.name, prop.major, prop.minor,
            prop.l2CacheSize / 1024, prop.multiProcessorCount);
 
-    const bool want_energy = !(args.check_only || args.profile);
+    const bool want_energy = args.idle_only || !(args.check_only || args.profile);
     EnergyMeter em;
     double idle_W = NAN;
     if (want_energy) {
         if (!em.init(bus)) {
             fprintf(stderr, "WARNING: NVML unavailable -> time-only run (energy columns = nan)\n");
+        } else if (args.idle_W >= 0 && !args.idle_only) {
+            printf("Energy method: %s\n", em.method.c_str());
+            idle_W = args.idle_W;
+            printf("Idle power: %.2f W (given with --idle_W)\n", idle_W);
         } else {
             printf("Energy method: %s\n", em.method.c_str());
-            printf("Measuring idle power for %.1f s ...\n", args.idle);
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            printf("Measuring idle power for %.1f s (after %.1f s settle) ...\n", args.idle, args.settle);
+            std::this_thread::sleep_for(std::chrono::milliseconds((int)(args.settle * 1000)));
             em.begin();
             std::this_thread::sleep_for(std::chrono::milliseconds((int)(args.idle * 1000)));
             double e = em.end_mJ();
             idle_W = e / (args.idle * 1000.0);
             printf("Idle power: %.2f W\n", idle_W);
         }
+    }
+    if (args.idle_only) {
+        if (!em.ok) return 1;
+        printf("IDLE_W=%.4f\n", idle_W);
+        return 0;
     }
     const bool use_em = want_energy && em.ok;
 
@@ -554,8 +571,10 @@ int main(int argc, char** argv) {
             mean_std(c->t_us, t, ts); mean_std(c->e_mJ, e, es); mean_std(c->p_W, p, ps);
             mean_std(c->mhz, mh, mhs); mean_std(c->temp, tp, tps); mean_std(c->mem, mm, mms);
             const double net = e - idle_W * t * 1e-3;
-            const double tflops = flops / (t * 1e-6) / 1e12;
-            const double gfj = flops / (e * 1e-3) / 1e9;
+            // phase rows: FLOPs are the whole call's but time is one kernel's -> rates would be meaningless
+            const bool ph_row = c->phase >= 0;
+            const double tflops = ph_row ? NAN : flops / (t * 1e-6) / 1e12;
+            const double gfj = ph_row ? NAN : flops / (e * 1e-3) / 1e9;
             // phase rows keep the whole-call useful FLOPs, so their pJ/flop add up to the call's
             const double pjf = net * 1e9 / flops;
             const double pja = alg > 0 ? net * 1e9 / alg : NAN;
@@ -570,7 +589,7 @@ int main(int argc, char** argv) {
                     c->phase >= 0 ? 1 : variant_kernels(c->v));
             fprintf(csv, "%d,%lld,%d,", args.trials, launches, (int)c->graphed);
             fprintf(csv, "%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.0f,%.0f,%.6g,%.6g,%.6g,%.6g,%.6g,", t, ts, e, es, net, p,
-                    idle_W, mh, tp, tflops, alg / (t * 1e-6) / 1e12, gfj, pjf, pja);
+                    idle_W, mh, tp, tflops, ph_row ? NAN : alg / (t * 1e-6) / 1e12, gfj, pjf, pja);
             fprintf(csv, "%.6g,%.6g,%.6g,%.0e,%d,%d,%.0f,%llu,%s\n", c->checked ? c->err.max_abs : NAN,
                     c->checked ? c->err.mean_abs : NAN, c->checked ? c->err.max_rel : NAN, variant_tol(c->v),
                     c->checked ? (int)c->err.pass : -1, (int)c->err.nan_found, mm, c->thr_or, variant_plan_step(c->v));

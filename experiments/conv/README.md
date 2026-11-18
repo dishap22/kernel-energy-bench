@@ -6,12 +6,12 @@ Nsight Compute counters. PyTorch/cuDNN baselines (K0 = `cudnn.benchmark = True`)
 each algorithm forced are measured the same way. Follows the Eval plan "2. Convolution": ResNet-50 3×3
 layers 56×56×64, 28×28×128, 14×14×256, 7×7×512, batch 32, stride 1, pad 1, FP32 on every rung.
 
-**Status (2 Nov 2026): not yet run on a GPU.** `src/kernels.cu` compiles with nvcc (checked with CUDA 11.5
-for sm_80/86, no register spills; the server's CUDA 13 build for sm_89/120 is untested). The harness builds and
-links, with and without cuDNN 9. Every kernel was **executed on a CPU emulator** (`make emu`) and matches an
-FP64 reference: 32/32 configs (odd and non-square H×W, partial tiles, GEMM widths that aren't a multiple of
-the tile, each multi-kernel rung run whole and one kernel at a time). `merge_ncu.py` and `plot.py` were tested
-on synthetic CSVs only. Run `--check_only 1` on the GPU first anyway.
+**Status (18 Nov 2026):** first full run on the L40S done on 2 Nov 2026 (all rungs pass the FP64 check on all four layers
+and all three inputs). That run had three problems, now fixed, so **re-run before using its energy numbers**:
+(1) the GPU sat at its 350 W power cap on nearly every row (throttle_mask 4), so energy just tracked time;
+use `LOCK_CLOCK` (below). (2) Each process measured its own idle power (51–103 W), so `energy_net_mJ` was not
+comparable across files; the scripts now measure idle once and pass `--idle_W` to every run.
+(3) the `CUDNN=1` build failed at link time, so no forced-cuDNN rows; fixed in the Makefile.
 
 ## Why convolution
 - **It is compute-bound.** Each input value is reused across 9 filter taps and all K output channels.
@@ -36,6 +36,8 @@ QUICK=1 PY=~/kernel-energy-bench/.venv/bin/python bash scripts/run_sweep.sh   # 
 PY=~/kernel-energy-bench/.venv/bin/python bash scripts/run_sweep.sh           # full: ~1 h on an L40S
 PY=~/kernel-energy-bench/.venv/bin/python bash scripts/profile_ncu.sh         # counters (separate run, never with energy)
 bash scripts/run_clocks.sh                                   # locked-clock sweep (passwordless sudo nvidia-smi)
+LOCK_CLOCK=1200 PY=... bash scripts/run_sweep.sh           # whole sweep at a locked SM clock: no power-cap throttling
+build/conv_bench --idle_only 1 --settle 10                   # print idle power; pass it to runs with --idle_W <W>
 python3 scripts/plot.py results.csv results_torch.csv        # -> plots/
 python3 scripts/plot.py results_dist.csv --dist_plot 1       # -> plots/energy_vs_dist.png
 ```
@@ -94,9 +96,17 @@ Plan step K5 is a stretch goal and the workload is complete at K4. C4 is already
    exact zeros, as after a ReLU) and `zeros` inputs. Any energy difference is data-dependent switching
    power, which time-only benchmarks never see. This matters for CNNs, whose activations are mostly post-ReLU.
 
+## The power cap
+The L40S power limit is 350 W, which is also its maximum (`nvidia-smi -q -d POWER`: "Max Power Limit"), so it
+cannot be raised. At default boost clocks (up to 2520 MHz) the compute-bound rungs draw ≥ 350 W, the GPU lowers
+its clock (throttle_mask bit 0x4 = SW power cap), and energy ≈ 350 W × time: energy and time can't differ.
+Lock the SM clock below the point where any kernel reaches the cap: `LOCK_CLOCK=1200` (in the Nov 2 clock sweep,
+no row throttled at 1200 MHz; at 1500 MHz C2's GEMM still did). Check `throttle_mask` = 0 on every row afterwards.
+The idle power is measured after the clock is locked, since a locked clock also raises idle power.
+
 ## Measurement protocol
 Same as the attention harness (`src/energy.cuh` and `src/common.cuh` are copies). Idle power is measured
-first. Each measurement is a 2 s warm-up, then a ~2 s window of back-to-back CUDA-graph batches. There are 5
+once per sweep by the scripts (`--idle_only`) and passed to every run (`--idle_W`), ours and torch's. Each measurement is a 2 s warm-up, then a ~2 s window of back-to-back CUDA-graph batches. There are 5
 trials with the variant order shuffled. `energy_net_mJ = energy − idle_W × time`. Slow variants get smaller
 graph batches (≈ 20 ms each). SM clock, memory clock, temperature and throttle mask are logged per row.
 `flops` are the *useful* FLOPs of a direct convolution (`2·N·K·H·W·C·9`), the same for every variant, so

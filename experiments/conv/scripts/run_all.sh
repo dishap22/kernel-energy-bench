@@ -6,6 +6,7 @@
 #   nohup bash scripts/run_all.sh > run_all.log 2>&1 &
 #   tail -f run_all.log            # watch (Ctrl+C stops watching, not the run)
 # Stop it: pkill -f scripts/run_all.sh; pkill conv_bench; sudo nvidia-smi -rgc
+#   LOCK_CLOCK=1200 nohup bash scripts/run_all.sh > run_all.log 2>&1 &   # no power-cap throttling (see README)
 #   CUDA=/usr/local/cuda-13.1 PY=~/kernel-energy-bench/.venv/bin/python CUDNN=1 bash scripts/run_all.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -13,8 +14,13 @@ export PATH=${CUDA:-/usr/local/cuda-13.1}/bin:$PATH
 export PY=${PY:-$HOME/kernel-energy-bench/.venv/bin/python}
 CUDNN=${CUDNN:-1}
 
-echo "start: $(date)  host: $(hostname)"
+echo "start: $(date)  host: $(hostname)  LOCK_CLOCK=${LOCK_CLOCK:-none}"
 nvidia-smi
+nvidia-smi -q -d POWER | grep -i -E 'limit' || true
+if ! $PY -c "import matplotlib" 2>/dev/null; then
+  echo "WARNING: matplotlib is not installed for $PY, so the plots step will be skipped."
+  echo "         install it first:  $PY -m pip install matplotlib   (or: uv pip install matplotlib)"
+fi
 if [[ -s results.csv ]]; then
   echo "results.csv already exists: move or delete it first (the sweep appends to it)"; exit 1
 fi
