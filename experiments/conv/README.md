@@ -6,12 +6,13 @@ Nsight Compute counters. PyTorch/cuDNN baselines (K0 = `cudnn.benchmark = True`)
 each algorithm forced are measured the same way. Follows the Eval plan "2. Convolution": ResNet-50 3×3
 layers 56×56×64, 28×28×128, 14×14×256, 7×7×512, batch 32, stride 1, pad 1, FP32 on every rung.
 
-**Status (18 Nov 2026):** first full run on the L40S done on 2 Nov 2026 (all rungs pass the FP64 check on all four layers
-and all three inputs). That run had three problems, now fixed, so **re-run before using its energy numbers**:
-(1) the GPU sat at its 350 W power cap on nearly every row (throttle_mask 4), so energy just tracked time;
-use `LOCK_CLOCK` (below). (2) Each process measured its own idle power (51–103 W), so `energy_net_mJ` was not
-comparable across files; the scripts now measure idle once and pass `--idle_W` to every run.
-(3) the `CUDNN=1` build failed at link time, so no forced-cuDNN rows; fixed in the Makefile.
+**Status (19 Nov 2026): measured on the L40S.** The results in this folder (`results*.csv`, `ncu_*.csv`,
+`plots/`, `run_all.log`) come from the run of 18 Nov 2026: `LOCK_CLOCK=1200 bash scripts/run_all.sh`, built with
+`CUDNN=1`. Every kernel, forced cuDNN algorithm and torch baseline passes the FP64 check on all four layers and
+all three inputs; every energy row ran at exactly 1200 MHz with `throttle_mask` = 0 and one idle value (63.39 W).
+Headline numbers are under [Results](#results-18-nov-2026-l40s-sm-clock-locked-at-1200-mhz).
+An earlier run (2 Nov) is superseded: it sat at the 350 W power cap, measured idle separately per process
+(51–103 W), and had no forced-cuDNN rows because the `CUDNN=1` link failed. All three are fixed.
 
 ## Why convolution
 - **It is compute-bound.** Each input value is reused across 9 filter taps and all K output channels.
@@ -37,12 +38,15 @@ PY=~/kernel-energy-bench/.venv/bin/python bash scripts/run_sweep.sh           # 
 PY=~/kernel-energy-bench/.venv/bin/python bash scripts/profile_ncu.sh         # counters (separate run, never with energy)
 bash scripts/run_clocks.sh                                   # locked-clock sweep (passwordless sudo nvidia-smi)
 LOCK_CLOCK=1200 PY=... bash scripts/run_sweep.sh           # whole sweep at a locked SM clock: no power-cap throttling
+LOCK_CLOCK=1200 nohup bash scripts/run_all.sh > run_all.log 2>&1 &   # everything, as for the results below (~1 h 40 min)
 build/conv_bench --idle_only 1 --settle 10                   # print idle power; pass it to runs with --idle_W <W>
-python3 scripts/plot.py results.csv results_torch.csv        # -> plots/
+python3 scripts/plot.py results.csv results_torch.csv        # -> plots/ (Pareto plot of 64x56 only)
+for s in 128x28 256x14 512x7; do python3 scripts/plot.py results.csv results_torch.csv --shape $s; done  # other Pareto plots
 python3 scripts/plot.py results_dist.csv --dist_plot 1       # -> plots/energy_vs_dist.png
 ```
 On the course server the shell is `sh`, so run the scripts with `bash`, and use the kernel-energy-bench
-venv's python for anything that needs torch.
+venv's python for anything that needs torch. `plot.py` only needs matplotlib, so it also runs on a laptop
+(`python3 -m venv ~/.venvs/plots && ~/.venvs/plots/bin/pip install matplotlib`).
 
 ## The ladder (one change per step; Kx = step in the Eval plan)
 | id | plan | variant | what changes | regime | what it should show |
@@ -96,12 +100,25 @@ Plan step K5 is a stretch goal and the workload is complete at K4. C4 is already
    exact zeros, as after a ReLU) and `zeros` inputs. Any energy difference is data-dependent switching
    power, which time-only benchmarks never see. This matters for CNNs, whose activations are mostly post-ReLU.
 
+## Results (18 Nov 2026, L40S, SM clock locked at 1200 MHz)
+Batch 32, FP32, 5 trials. Time varies < 0.1 % between trials and energy 1–5 %, so energy differences under
+~5 % are ties. "Energy" is net energy per call (total − 63.39 W idle × time) unless it says total.
+
+| # | question | answer |
+|---|---|---|
+| 1 | Reuse, C0 → C1 | Energy falls more than time: 3.51× vs 2.90× at 56×56, 2.36× vs 2.19× at 7×7, because C1 also draws less power (187 vs 212 W at 56×56). |
+| 2 | The im2col buffer, C2 vs C3 | Same GEMM time (404 vs 408 µs at 56×56), but the buffer costs 137 / 77 / 30 / 8 mJ extra per layer for 439 / 193 / 69 / 29 MB of extra DRAM traffic: **270–430 pJ per extra byte**, above softmax's ~190 pJ/B because it also pays for im2col's instructions. Treat it as an upper bound on DRAM cost. |
+| 3 | Winograd, C4 vs C3 | Energy does not fall with the FLOPs. C4 runs 0.45–0.55× the FLOPs (ncu). At 14×14 it takes 0.44× the time but 0.73× the energy, because it draws more power (280 vs 193 W); at 7×7, 0.40× time and 0.75× energy. At 56×56 it loses on both (1.45× time, 1.62× energy): its 205 MB of V/M buffers spill out of L2. 28×28 is a tie on energy (0.99×) at 0.83× time. |
+| 4 | Fastest = cheapest? | On 28×28, 14×14 and 7×7, `cudnn_winograd_nonfused` is both fastest and cheapest among FP32 options, at about half the energy of what `cudnn.benchmark` picks (30.3 vs 60.1, 28.5 vs 52.3, 30.0 vs 55.5 mJ). ncu: torch runs cuDNN's *fused* Winograd on every layer, while the non-fused one uses a larger tile there (0.28–0.34× FLOPs). On 56×56 the fastest (`fft_tiling`, 219 µs) and cheapest (`winograd`, 47 mJ) differ, within noise. Our C4 matches cuDNN's K0 on 14×14 and 7×7 (50.7 vs 52.3, 52.9 vs 55.5 mJ). See `plots/pareto_*.png`. |
+| 5 | Clock sweep | Memory-bound Winograd transforms take the same time from 2100 down to 900 MHz (157–172 µs at 56×56) and use the least energy at 900 MHz. Compute-bound rungs have the lowest *total* energy at high clocks but the lowest *net* energy at low clocks, so state which one you report. At 2100 and 1800 MHz some rows still hit the power cap (`throttle_mask` 4), so their `sm_mhz` is lower than the lock. |
+| 6 | Input data | All-zero inputs cut power by 8–27 % at identical time. ReLU-style inputs (half zeros) cut it by only 0–5 %. |
+
 ## The power cap
 The L40S power limit is 350 W, which is also its maximum (`nvidia-smi -q -d POWER`: "Max Power Limit"), so it
 cannot be raised. At default boost clocks (up to 2520 MHz) the compute-bound rungs draw ≥ 350 W, the GPU lowers
 its clock (throttle_mask bit 0x4 = SW power cap), and energy ≈ 350 W × time: energy and time can't differ.
-Lock the SM clock below the point where any kernel reaches the cap: `LOCK_CLOCK=1200` (in the Nov 2 clock sweep,
-no row throttled at 1200 MHz; at 1500 MHz C2's GEMM still did). Check `throttle_mask` = 0 on every row afterwards.
+Lock the SM clock below the point where any kernel reaches the cap: `LOCK_CLOCK=1200` (at 1500 MHz C2's GEMM
+still throttled; at 1200 MHz no row did, in the Nov 2 clock sweep and in all 248 energy rows of the Nov 18 run). Check `throttle_mask` = 0 on every row afterwards.
 The idle power is measured after the clock is locked, since a locked clock also raises idle power.
 
 ## Measurement protocol
@@ -159,10 +176,20 @@ counts are warm-L2 like the energy runs. Use `CACHE=all TAG=_cold` for cold-cach
 | `scripts/run_sweep.sh`, `run_clocks.sh`, `profile_ncu.sh`, `merge_ncu.py`, `plot.py` | as named |
 
 ## Caveats
-- **Not run on a GPU yet.** The CPU emulator checks indexing, padding, tiling, the Winograd transforms and
-  barrier placement. It cannot catch timing races or say anything about speed. The SGEMM is a plain
-  (not double-buffered) 64×128 tile. Expect roughly 30–50% of FP32 peak, well below cuDNN, and that is fine:
-  the ladder compares algorithms through one kernel.
+- The SGEMM is a plain (not double-buffered) 64×128 tile: C3 reaches 18 TFLOP/s at 1200 MHz (ncu: 48–50 %
+  FP32 pipe use on the two larger layers), below cuDNN's implicit-precomp GEMM. That is fine: the ladder
+  compares algorithms through one kernel.
+- C1 computes whole 8×8 output tiles, so on 28×28, 14×14 and 7×7 (not multiples of 8) it executes 1.31× the
+  useful FLOPs (ncu `hw_flops_per_useful`). This is why it is slower there than at 56×56.
+- **Phase rows are not always additive.** C2's two phases add up to the whole call on every layer, as do C4's
+  four at 14×14 and 7×7. At 56×56 and 28×28, where C4's working set is about the size of L2, they don't
+  (645 vs 591 µs and 278 vs 328 µs): run alone, a kernel finds a different amount of its input in L2 than it
+  does inside the full call. Use whole-call rows for comparisons and phase rows only for breakdowns.
+- **ncu times are at default clocks.** `run_sweep.sh` resets the clock lock when it ends, before
+  `profile_ncu.sh` runs. The counters (bytes, FLOPs, instructions) don't depend on the clock, but don't compare
+  ncu's `gpu_time_ns` with the energy runs' `time_us`.
+- Some forced cuDNN algorithms are very slow on some shapes (`fft_tiling` at 7×7: 3.5 ms, 2.5 GB of DRAM
+  traffic). That is cuDNN's behaviour when forced, not a harness bug.
 - Our Winograd is non-fused (U, V, M go through global memory), like cuDNN's `WINOGRAD_NONFUSED`. A fused
   version would cut most of its traffic and would be the natural K5 follow-up.
 - The filter transform runs on every call (the weights are an input). It is ≤ 17 MB of output and shows up

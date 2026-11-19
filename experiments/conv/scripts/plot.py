@@ -105,18 +105,82 @@ per_layer("pJ_per_flop_net", "net energy per useful FLOP (pJ)", "pj_per_flop_vs_
 per_layer("pJ_per_alg_flop_net", "net energy per executed FLOP (pJ)", "pj_per_alg_flop_vs_layer.png")
 per_layer("power_W", "average board power (W)", "power_vs_layer.png", logy=False)
 
-# energy vs time at one layer
-fig, ax = plt.subplots(figsize=(6, 5))
-for v in variants:
-    r = best.get((v, a.shape))
-    if r:
-        ax.errorbar(f(r, "time_us"), f(r, "energy_mJ"), xerr=f(r, "time_us_std"), yerr=f(r, "energy_mJ_std"),
-                    fmt="o", ms=6, color=color[v], label=v)
+# energy vs time at one layer: every point labelled directly, marker shape = group, Pareto front drawn
+from matplotlib.ticker import LogLocator, ScalarFormatter, NullFormatter
+from matplotlib.transforms import Bbox
+from matplotlib.text import Text
+
+
+def short(v):
+    if v[:1] == "C" and v[1:2].isdigit():
+        return v.split("_", 1)[0] + " " + v.split("_", 1)[1].replace("_", " ")
+    if v.startswith("cudnn_"):
+        return "cuDNN " + v[6:].replace("implicit_precomp_gemm", "precomp GEMM").replace("implicit_gemm",
+               "implicit GEMM").replace("winograd_nonfused", "Winograd nonfused").replace("winograd", "Winograd")\
+               .replace("fft_tiling", "FFT tiling").replace("fft", "FFT").replace("gemm", "GEMM")
+    return {"torch_cudnn_fp32": "torch K0 (benchmark)", "torch_cudnn_fp32_nhwc": "torch K0 NHWC",
+            "torch_cudnn_tf32": "torch TF32 (tensor cores)", "torch_unfold_gemm_fp32": "torch unfold+GEMM"}.get(v, v)
+
+
+def marker(v):
+    return "s" if v.startswith("cudnn") else "^" if v.startswith("torch") else "o"
+
+
+pts = [(v, best[(v, a.shape)]) for v in variants if (v, a.shape) in best]
+fig, ax = plt.subplots(figsize=(8, 6))
+for v, r in pts:
+    ax.errorbar(f(r, "time_us"), f(r, "energy_mJ"), xerr=f(r, "time_us_std"), yerr=f(r, "energy_mJ_std"),
+                fmt=marker(v), ms=7, color=color[v], mec="k", mew=0.4, zorder=3)
+# Pareto front (lower-left hull): fastest-first, keep points that lower the energy. TF32 changes precision,
+# so it is left out of the FP32 front (still plotted).
+front, emin = [], math.inf
+for v, r in sorted(pts, key=lambda p: f(p[1], "time_us")):
+    if v != "torch_cudnn_tf32" and f(r, "energy_mJ") < emin:
+        front.append(r); emin = f(r, "energy_mJ")
+ax.plot([f(r, "time_us") for r in front], [f(r, "energy_mJ") for r in front], "o", ms=15, mfc="none",
+        mec="0.4", mew=1, zorder=2, label="FP32 Pareto front (no point both faster and cheaper)")
+if len(front) > 1:
+    ax.step([f(r, "time_us") for r in front], [f(r, "energy_mJ") for r in front], where="post",
+            color="0.5", lw=1, ls="--", zorder=1)
+ax.legend(fontsize=8, frameon=False, loc="lower right")
 ax.set_xscale("log"); ax.set_yscale("log")
-ax.set_xlabel("time per call (us)"); ax.set_ylabel("energy per call (mJ)")
-ax.set_title(f"layer {a.shape}: energy vs time", fontsize=10)
-ax.legend(fontsize=7, frameon=False)
-fig.tight_layout(); fig.savefig(os.path.join(a.out, f"pareto_{a.shape}.png"), dpi=150); plt.close(fig)
+for axis in (ax.xaxis, ax.yaxis):
+    axis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+    axis.set_major_formatter(ScalarFormatter())
+    axis.set_minor_formatter(NullFormatter())
+ax.set_xlabel("time per call (µs)")
+ax.set_ylabel("total energy per call (mJ, includes idle power)")
+clk = sorted({r["sm_mhz"] for _, r in pts})
+ax.set_title(f"layer {a.shape}: energy vs time  (● our rungs  ■ cuDNN forced  ▲ torch;  SM clock "
+             f"{'/'.join(clk)} MHz)", fontsize=9)
+ax.margins(x=0.15, y=0.1)
+fig.tight_layout()
+# labels: greedy placement. Each label tries offsets around its point and takes the first whose box overlaps
+# no label placed before it and no other marker (lowest energy first, so the interesting corner wins).
+fig.canvas.draw()
+rend = fig.canvas.get_renderer()
+pix = {v: ax.transData.transform((f(r, "time_us"), f(r, "energy_mJ"))) for v, r in pts}
+axbb = ax.get_window_extent(rend)
+offsets = [(10, 6), (10, -14), (-10, 6), (-10, -14), (14, 18), (14, -26), (-14, 18), (-14, -26), (18, 30),
+           (18, -38), (-18, 30), (-18, -38), (22, 42), (22, -50), (-22, 42), (-22, -50), (30, 56), (30, -64),
+           (-30, 56), (-30, -64), (40, 0), (-40, 0), (40, 72), (40, -80), (-40, 72), (-40, -80)]
+placed = []
+for v, r in sorted(pts, key=lambda p: f(p[1], "energy_mJ")):
+    xy = (f(r, "time_us"), f(r, "energy_mJ"))
+    for k, (dx, dy) in enumerate(offsets):
+        t = ax.annotate(short(v), xy, xytext=(dx, dy), textcoords="offset points", fontsize=7, color="0.15",
+                        ha="left" if dx > 0 else "right", zorder=4,
+                        arrowprops=dict(arrowstyle="-", color="0.55", lw=0.5, shrinkA=0, shrinkB=4))
+        t.update_positions(rend)          # an annotation's text position is only resolved at draw time
+        bb = Text.get_window_extent(t, rend).expanded(1.04, 1.15)   # text only, not the leader line
+        hits_label = any(bb.overlaps(p) for p in placed)
+        hits_point = any(bb.overlaps(Bbox.from_bounds(px - 7, py - 7, 14, 14)) for w, (px, py) in pix.items() if w != v)
+        outside = not (axbb.x0 <= bb.x0 and bb.x1 <= axbb.x1 and axbb.y0 <= bb.y0 and bb.y1 <= axbb.y1)
+        if not (hits_label or hits_point or outside) or k == len(offsets) - 1:
+            placed.append(bb)
+            break
+        t.remove()
+fig.savefig(os.path.join(a.out, f"pareto_{a.shape}.png"), dpi=150); plt.close(fig)
 
 # per-kernel net energy of the multi-kernel rungs (--phases 1 rows), next to the whole call's
 ph = [r for r in rows if r.get("phase", "all") != "all"]
