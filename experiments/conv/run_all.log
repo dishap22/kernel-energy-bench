@@ -1,6 +1,6 @@
 nohup: ignoring input
-start: Mon Nov  2 09:15:13 AM UTC 2026  host: server
-Mon Nov  2 09:15:13 2026       
+start: Wed Nov 18 04:34:16 PM UTC 2026  host: server  LOCK_CLOCK=1200
+Wed Nov 18 16:34:16 2026       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 610.57.04              KMD Version: 610.57.04     CUDA UMD Version: 13.3     |
 +-----------------------------------------+------------------------+----------------------+
@@ -9,7 +9,7 @@ Mon Nov  2 09:15:13 2026
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA L40S                    On  |   00000000:B1:00.0 Off |                  Off |
-| N/A   22C    P8             33W /  350W |      20MiB /  49140MiB |      0%      Default |
+| N/A   32C    P8             35W /  350W |      34MiB /  49140MiB |      0%      Default |
 |                                         |                        |                  N/A |
 +-----------------------------------------+------------------------+----------------------+
 
@@ -20,13 +20,20 @@ Mon Nov  2 09:15:13 2026
 |=========================================================================================|
 |  No running processes found                                                             |
 +-----------------------------------------------------------------------------------------+
+        GPU Ceiling Power Limit
+            Current Power Limit                        : 350.00 W
+            Requested Power Limit                      : 350.00 W
+            Default Power Limit                        : 350.00 W
+        Min Power Limit                                : 100.00 W
+        Max Power Limit                                : 350.00 W
+        Current Power Limit                            : N/A
+        Requested Power Limit                          : N/A
+        Default Power Limit                            : N/A
+        Min Power Limit                                : N/A
+        Max Power Limit                                : N/A
 ### build
 cuDNN: /home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/lib/libcudnn.so.9
-nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include -DHAVE_CUDNN -I/home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/include -o build/conv_bench src/main.cu src/kernels.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml /home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/lib/libcudnn.so.9 -Xlinker -rpath -Xlinker /home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/lib/
-nvcc fatal   : Don't know what to do with '/home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/lib/libcudnn.so.9'
-make: *** [Makefile:41: build/conv_bench] Error 1
-build with CUDNN=1 failed, retrying without cuDNN
-nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include  -o build/conv_bench src/main.cu src/kernels.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml 
+nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include -DHAVE_CUDNN -I/home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/include -o build/conv_bench src/main.cu src/kernels.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml -L/home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/lib/ -l:libcudnn.so.9 -Xlinker -rpath -Xlinker /home/sachi/kernel-energy-bench/.venv/lib/python3.10/site-packages/nvidia/cudnn/lib/
 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
 src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
   122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
@@ -46,40 +53,53 @@ src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDev
  2  C2_im2col_gemm               K3    2 kernel(s)  [im2col, gemm]  fixed block
  3  C3_implicit_gemm             K4    1 kernel(s)  fixed block
  4  C4_winograd                  K5    4 kernel(s)  [filter_tf, input_tf, gemm, output_tf]  fixed block
- 5  cudnn_implicit_gemm          cudnn (not built: make CUDNN=1)
- 6  cudnn_implicit_precomp_gemm  cudnn (not built: make CUDNN=1)
- 7  cudnn_gemm                   cudnn (not built: make CUDNN=1)
- 8  cudnn_direct                 cudnn (not built: make CUDNN=1)
- 9  cudnn_fft                    cudnn (not built: make CUDNN=1)
-10  cudnn_fft_tiling             cudnn (not built: make CUDNN=1)
-11  cudnn_winograd               cudnn (not built: make CUDNN=1)
-12  cudnn_winograd_nonfused      cudnn (not built: make CUDNN=1)
-### 1/4 energy sweep  Mon Nov  2 09:15:16 AM UTC 2026
+ 5  cudnn_implicit_gemm          cudnn cuDNN kernels  
+ 6  cudnn_implicit_precomp_gemm  cudnn cuDNN kernels  
+ 7  cudnn_gemm                   cudnn cuDNN kernels  
+ 8  cudnn_direct                 cudnn cuDNN kernels  
+ 9  cudnn_fft                    cudnn cuDNN kernels  
+10  cudnn_fft_tiling             cudnn cuDNN kernels  
+11  cudnn_winograd               cudnn cuDNN kernels  
+12  cudnn_winograd_nonfused      cudnn cuDNN kernels  
+### 1/4 energy sweep  Wed Nov 18 04:34:19 PM UTC 2026
+GPU clocks set to "(gpuClkMin 1200, gpuClkMax 1200)" for GPU 00000000:B1:00.0
+All done.
+SM clock locked at 1200 MHz
+### idle power: resting 30s, then measuring once for the whole sweep
+idle power used for every run: 63.3892 W
  0  C0_naive_direct              K1    1 kernel(s)  block from --blocks
  1  C1_tiled_direct              K2    1 kernel(s)  fixed block
  2  C2_im2col_gemm               K3    2 kernel(s)  [im2col, gemm]  fixed block
  3  C3_implicit_gemm             K4    1 kernel(s)  fixed block
  4  C4_winograd                  K5    4 kernel(s)  [filter_tf, input_tf, gemm, output_tf]  fixed block
- 5  cudnn_implicit_gemm          cudnn (not built: make CUDNN=1)
- 6  cudnn_implicit_precomp_gemm  cudnn (not built: make CUDNN=1)
- 7  cudnn_gemm                   cudnn (not built: make CUDNN=1)
- 8  cudnn_direct                 cudnn (not built: make CUDNN=1)
- 9  cudnn_fft                    cudnn (not built: make CUDNN=1)
-10  cudnn_fft_tiling             cudnn (not built: make CUDNN=1)
-11  cudnn_winograd               cudnn (not built: make CUDNN=1)
-12  cudnn_winograd_nonfused      cudnn (not built: make CUDNN=1)
+ 5  cudnn_implicit_gemm          cudnn cuDNN kernels  
+ 6  cudnn_implicit_precomp_gemm  cudnn cuDNN kernels  
+ 7  cudnn_gemm                   cudnn cuDNN kernels  
+ 8  cudnn_direct                 cudnn cuDNN kernels  
+ 9  cudnn_fft                    cudnn cuDNN kernels  
+10  cudnn_fft_tiling             cudnn cuDNN kernels  
+11  cudnn_winograd               cudnn cuDNN kernels  
+12  cudnn_winograd_nonfused      cudnn cuDNN kernels  
 name, clocks.current.sm [MHz], clocks.max.sm [MHz], power.limit [W], temperature.gpu
-NVIDIA L40S, 300 MHz, 2520 MHz, 350.00 W, 23
+NVIDIA L40S, 1200 MHz, 2520 MHz, 350.00 W, 31
 ### 1/4 correctness vs FP64 (normal + relu inputs)
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=1.884e-06 mean_abs=2.034e-07 max_rel=4.138e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.248e-06 mean_abs=1.814e-07 max_rel=2.740e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.297e-06 mean_abs=2.085e-07 max_rel=2.849e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.706e-06 mean_abs=2.046e-07 max_rel=3.745e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.644e-05 mean_abs=1.002e-06 max_rel=8.003e-06 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -88,14 +108,29 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 === dist=normal  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=2.009e-06 mean_abs=2.702e-07 max_rel=4.127e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.503e-06 mean_abs=2.455e-07 max_rel=3.089e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.503e-06 mean_abs=2.455e-07 max_rel=3.089e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.034e-06 mean_abs=2.713e-07 max_rel=4.178e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.202e-05 mean_abs=1.326e-06 max_rel=8.634e-06 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -104,14 +139,29 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=2.780e-06 mean_abs=3.737e-07 max_rel=6.571e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.770e-06 mean_abs=3.076e-07 max_rel=4.182e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.005e-06 mean_abs=1.739e-07 max_rel=2.374e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.482e-06 mean_abs=3.741e-07 max_rel=5.866e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.644e-05 mean_abs=1.847e-06 max_rel=1.097e-05 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -120,14 +170,29 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 === dist=normal  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=3.339e-06 mean_abs=4.714e-07 max_rel=7.546e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.285e-06 mean_abs=2.135e-07 max_rel=2.905e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=8.238e-07 mean_abs=1.292e-07 max_rel=1.862e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=3.280e-06 mean_abs=4.710e-07 max_rel=7.413e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=7.416e-05 mean_abs=2.321e-06 max_rel=1.676e-05 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -136,17 +201,32 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 Done. check_normal.csv
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 
 === dist=relu  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=9.946e-07 mean_abs=1.244e-07 max_rel=3.159e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=7.662e-07 mean_abs=1.198e-07 max_rel=2.433e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=9.894e-07 mean_abs=1.337e-07 max_rel=3.142e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.073e-06 mean_abs=1.248e-07 max_rel=3.408e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=1.823e-05 mean_abs=5.868e-07 max_rel=5.789e-06 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -155,14 +235,29 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 === dist=relu  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=1.541e-06 mean_abs=1.656e-07 max_rel=4.818e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.308e-06 mean_abs=1.597e-07 max_rel=4.088e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.308e-06 mean_abs=1.597e-07 max_rel=4.088e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.541e-06 mean_abs=1.662e-07 max_rel=4.818e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=2.333e-05 mean_abs=7.818e-07 max_rel=7.293e-06 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -171,14 +266,29 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 === dist=relu  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=1.838e-06 mean_abs=2.277e-07 max_rel=6.201e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.222e-06 mean_abs=2.010e-07 max_rel=4.120e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=7.575e-07 mean_abs=1.173e-07 max_rel=2.555e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.749e-06 mean_abs=2.281e-07 max_rel=5.900e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.079e-05 mean_abs=1.075e-06 max_rel=1.038e-05 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -187,14 +297,29 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 === dist=relu  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=2.611e-06 mean_abs=2.864e-07 max_rel=7.971e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=8.667e-07 mean_abs=1.441e-07 max_rel=2.646e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=6.047e-07 mean_abs=8.935e-08 max_rel=1.846e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.372e-06 mean_abs=2.871e-07 max_rel=7.243e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.464e-05 mean_abs=1.374e-06 max_rel=1.058e-05 tol=1e-03  PASS
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
   C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
@@ -203,21 +328,35 @@ GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
   C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
   C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
   C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd               all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
 
 Done. check_relu.csv
 ### 2/4 energy sweep (whole calls + one row per kernel of C2 / C4)
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 78.70 W
+Idle power: 63.39 W (given with --idle_W)
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=1.884e-06 mean_abs=2.034e-07 max_rel=4.138e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.248e-06 mean_abs=1.814e-07 max_rel=2.740e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.297e-06 mean_abs=2.085e-07 max_rel=2.849e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.706e-06 mean_abs=2.046e-07 max_rel=3.745e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.644e-05 mean_abs=1.002e-06 max_rel=8.003e-06 tol=1e-03  PASS
   trial 1/5 done
   trial 2/5 done
   trial 3/5 done
@@ -225,26 +364,41 @@ Idle power: 78.70 W
   trial 5/5 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          128      1584.2    551.2427    426.5696    346.4     4.67    57.654
-  C0_naive_direct              all          256      1517.6    526.7855    407.3534    345.3     4.88    55.057
-  C1_tiled_direct              all          256       507.1    175.1760    135.2712    343.4    14.59    18.283
-  C2_im2col_gemm               all          256       731.9    256.9122    199.3097    348.8    10.11    26.938
-  C2_im2col_gemm               im2col       256       361.7    127.8347     99.3678    351.6    20.45    13.430
-  C2_im2col_gemm               gemm         256       376.3    130.9092    101.2949    345.9    19.66    13.691
-  C3_implicit_gemm             all          256       264.2     89.8801     69.0868    338.3    28.00     9.338
-  C4_winograd                  all          256       519.0    180.3120    139.4638    345.6    14.25    18.850
-  C4_winograd                  filter_tf    256         1.3      0.1749      0.0749    136.8  5818.46     0.010
-  C4_winograd                  input_tf     256       167.7     51.6280     38.4321    306.0    44.12     5.194
-  C4_winograd                  gemm         256       268.4     94.6137     73.4932    350.8    27.57     9.933
-  C4_winograd                  output_tf    256       155.9     45.3918     33.1222    289.3    47.46     4.477
+  C0_naive_direct              all          128      2733.6    610.8438    437.5661    221.8     2.71    59.141
+  C0_naive_direct              all          256      2732.7    584.1605    410.9340    211.7     2.71    55.541
+  C1_tiled_direct              all          256       941.0    176.6654    117.0158    186.8     7.86    15.816
+  C2_im2col_gemm               all          256       909.5    266.8856    209.2304    291.4     8.13    28.279
+  C2_im2col_gemm               im2col       256       503.3    140.6581    108.7547    277.9      nan    14.699
+  C2_im2col_gemm               gemm         256       403.7    134.1224    108.5328    330.5      nan    14.669
+  C3_implicit_gemm             all          256       407.8     97.6072     71.7597    237.8    18.14     9.699
+  C4_winograd                  all          256       590.6    153.7778    116.3393    258.7    12.53    15.724
+  C4_winograd                  filter_tf    256         2.2      0.2024      0.0600     89.7      nan     0.008
+  C4_winograd                  input_tf     256       170.5     40.3275     29.5185    234.7      nan     3.990
+  C4_winograd                  gemm         256       315.7     91.0073     70.9923    286.3      nan     9.595
+  C4_winograd                  output_tf    256       157.2     34.6333     24.6715    218.9      nan     3.335
+  cudnn_implicit_gemm          all            0       540.5    148.2067    113.9459    272.7    13.69    15.401
+  cudnn_implicit_precomp_gemm  all            0       354.6     88.5194     66.0433    248.4    20.87     8.926
+  cudnn_gemm                   all            0      1151.8    319.9422    246.9292    275.9     6.42    33.374
+  cudnn_fft                    all            0       470.1    138.4604    108.6635    292.8    15.74    14.687
+  cudnn_fft_tiling             all            0       218.8     62.7010     48.8306    284.6    33.81     6.600
+  cudnn_winograd               all            0       249.8     62.6389     46.8039    249.5    29.62     6.326
+  cudnn_winograd_nonfused      all            0       363.4     99.0581     76.0255    271.0    20.36    10.275
 
 === dist=normal  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=2.009e-06 mean_abs=2.702e-07 max_rel=4.127e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.503e-06 mean_abs=2.455e-07 max_rel=3.089e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.503e-06 mean_abs=2.455e-07 max_rel=3.089e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.034e-06 mean_abs=2.713e-07 max_rel=4.178e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.202e-05 mean_abs=1.326e-06 max_rel=8.634e-06 tol=1e-03  PASS
   trial 1/5 done
   trial 2/5 done
   trial 3/5 done
@@ -252,26 +406,41 @@ Idle power: 78.70 W
   trial 5/5 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          128      1536.4    533.9283    413.0192    345.6     4.82    55.823
-  C0_naive_direct              all          256      1524.7    536.6854    416.6942    350.3     4.85    56.320
-  C1_tiled_direct              all          256       648.1    228.0075    177.0049    349.2    11.42    23.924
-  C2_im2col_gemm               all          256       519.9    182.5127    141.5954    349.2    14.23    19.138
-  C2_im2col_gemm               im2col       256       187.8     64.6478     49.8659    342.4    39.39     6.740
-  C2_im2col_gemm               gemm         256       336.6    118.8760     92.3879    351.5    21.98    12.487
-  C3_implicit_gemm             all          256       262.1     90.5172     69.8940    342.9    28.23     9.447
-  C4_winograd                  all          256       260.4     88.3920     67.9015    337.5    28.42     9.177
-  C4_winograd                  filter_tf    256         1.4      0.2753      0.1681    200.7  5428.51     0.023
-  C4_winograd                  input_tf     256        23.6      8.1894      6.3303    344.0   313.20     0.856
-  C4_winograd                  gemm         256       183.3     62.6866     48.2577    340.2    40.35     6.522
-  C4_winograd                  output_tf    256        13.1      4.6075      3.5794    351.0   566.36     0.484
+  C0_naive_direct              all          128      2768.0    587.0577    411.5964    211.0     2.67    55.631
+  C0_naive_direct              all          256      2770.4    567.7016    392.0853    203.5     2.67    52.993
+  C1_tiled_direct              all          256      1229.4    235.7886    157.8554    190.6     6.02    21.335
+  C2_im2col_gemm               all          256       631.2    189.5527    149.5406    298.0    11.72    20.212
+  C2_im2col_gemm               im2col       256       253.6     73.1336     57.0570    286.9      nan     7.712
+  C2_im2col_gemm               gemm         256       384.6    119.7139     95.3355    309.0      nan    12.885
+  C3_implicit_gemm             all          256       397.2     97.8826     72.7051    244.8    18.63     9.827
+  C4_winograd                  all          256       328.2     93.0101     72.2085    281.5    22.55     9.760
+  C4_winograd                  filter_tf    256         2.4      0.2743      0.1221    113.6      nan     0.017
+  C4_winograd                  input_tf     256        29.0      8.8728      7.0314    303.5      nan     0.950
+  C4_winograd                  gemm         256       228.0     67.7977     53.3456    295.7      nan     7.210
+  C4_winograd                  output_tf    256        18.3      4.8380      3.6789    262.9      nan     0.497
+  cudnn_implicit_gemm          all            0       495.3    123.1447     91.7466    247.0    14.94    12.400
+  cudnn_implicit_precomp_gemm  all            0       362.0     90.8433     67.8952    249.2    20.44     9.177
+  cudnn_gemm                   all            0       630.8    178.3834    138.3997    281.0    11.73    18.706
+  cudnn_fft                    all            0       253.2     73.7816     57.7294    289.8    29.22     7.803
+  cudnn_fft_tiling             all            0       247.3     72.6786     57.0016    291.5    29.92     7.704
+  cudnn_winograd               all            0       266.2     68.9946     52.1180    257.5    27.79     7.044
+  cudnn_winograd_nonfused      all            0       143.4     39.3608     30.2734    273.2    51.61     4.092
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=2.780e-06 mean_abs=3.737e-07 max_rel=6.571e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.770e-06 mean_abs=3.076e-07 max_rel=4.182e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.005e-06 mean_abs=1.739e-07 max_rel=2.374e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.482e-06 mean_abs=3.741e-07 max_rel=5.866e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.644e-05 mean_abs=1.847e-06 max_rel=1.097e-05 tol=1e-03  PASS
   trial 1/5 done
   trial 2/5 done
   trial 3/5 done
@@ -279,26 +448,41 @@ Idle power: 78.70 W
   trial 5/5 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          128      1560.0    552.6603    429.8888    352.5     4.74    58.103
-  C0_naive_direct              all          256      1500.4    525.0108    406.9295    348.4     4.93    55.000
-  C1_tiled_direct              all          256       686.3    240.0799    186.0687    347.8    10.78    25.149
-  C2_im2col_gemm               all          256       360.4    126.6886     98.3266    349.7    20.53    13.290
-  C2_im2col_gemm               im2col       256        91.4     31.9483     24.7544    348.2    80.94     3.346
-  C2_im2col_gemm               gemm         256       276.9     96.3192     74.5277    346.1    26.72    10.073
-  C3_implicit_gemm             all          256       290.5    100.0038     77.1434    342.2    25.47    10.427
-  C4_winograd                  all          256       176.0     61.5006     47.6469    347.7    42.03     6.440
-  C4_winograd                  filter_tf    256         2.5      0.6990      0.5052    282.2  3004.29     0.068
-  C4_winograd                  input_tf     256        11.4      4.0228      3.1223    349.6   646.57     0.422
-  C4_winograd                  gemm         256       134.8     44.9718     34.3613    332.0    54.88     4.644
-  C4_winograd                  output_tf    256         7.3      2.5243      1.9509    344.4  1015.46     0.264
+  C0_naive_direct              all          128      2797.2    563.6300    386.3161    200.2     2.65    52.214
+  C0_naive_direct              all          256      2799.7    543.4793    366.0061    192.8     2.64    49.469
+  C1_tiled_direct              all          256      1317.9    233.2915    149.7490    176.2     5.61    20.240
+  C2_im2col_gemm               all          256       604.7    137.0715     98.7386    224.5    12.23    13.345
+  C2_im2col_gemm               im2col       256       125.7     34.7717     26.8056    274.1      nan     3.623
+  C2_im2col_gemm               gemm         256       478.9    101.3102     70.9560    210.1      nan     9.590
+  C3_implicit_gemm             all          256       526.1    102.3709     69.0190    193.2    14.06     9.328
+  C4_winograd                  all          256       231.8     65.4194     50.7255    280.5    31.92     6.856
+  C4_winograd                  filter_tf    256         3.8      0.5733      0.3307    148.9      nan     0.045
+  C4_winograd                  input_tf     256        16.3      3.3291      2.2933    202.5      nan     0.310
+  C4_winograd                  gemm         256       200.8     48.4178     35.6875    239.3      nan     4.823
+  C4_winograd                  output_tf    256        10.5      2.4913      1.8245    235.3      nan     0.247
+  cudnn_implicit_gemm          all            0       655.5    127.9712     86.4183    193.9    11.29    11.680
+  cudnn_implicit_precomp_gemm  all            0       405.4     85.2075     59.5073    208.8    18.25     8.043
+  cudnn_gemm                   all            0       653.6    134.7019     93.2722    205.0    11.32    12.606
+  cudnn_fft                    all            0       269.7     71.4488     54.3501    263.2    27.43     7.346
+  cudnn_fft_tiling             all            0       986.0    275.0093    212.5095    277.2     7.50    28.722
+  cudnn_winograd               all            0       275.0     73.2067     55.7726    264.5    26.90     7.538
+  cudnn_winograd_nonfused      all            0       168.2     39.1518     28.4922    231.3    44.00     3.851
 
 === dist=normal  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=128  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C0_naive_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=3.339e-06 mean_abs=4.714e-07 max_rel=7.546e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.285e-06 mean_abs=2.135e-07 max_rel=2.905e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=8.238e-07 mean_abs=1.292e-07 max_rel=1.862e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=3.280e-06 mean_abs=4.710e-07 max_rel=7.413e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=7.416e-05 mean_abs=2.321e-06 max_rel=1.676e-05 tol=1e-03  PASS
   trial 1/5 done
   trial 2/5 done
   trial 3/5 done
@@ -306,26 +490,33 @@ Idle power: 78.70 W
   trial 5/5 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          128      1524.6    534.1184    414.1368    348.6     4.85    55.974
-  C0_naive_direct              all          256      1539.0    533.9563    412.8364    345.2     4.81    55.798
-  C1_tiled_direct              all          256       690.1    240.3636    186.0550    346.0    10.72    25.147
-  C2_im2col_gemm               all          256       379.0    134.6936    104.8703    353.8    19.52    14.174
-  C2_im2col_gemm               im2col       256        35.6     12.2258      9.4218    341.6   207.66     1.273
-  C2_im2col_gemm               gemm         256       342.8    118.7099     91.7337    344.7    21.58    12.399
-  C3_implicit_gemm             all          256       358.1    125.3105     97.1295    348.3    20.66    13.128
-  C4_winograd                  all          256       198.7     66.7673     51.1278    334.6    37.23     6.910
-  C4_winograd                  filter_tf    256         7.4      2.5403      1.9599    343.0  1003.26     0.265
-  C4_winograd                  input_tf     256         7.7      2.7159      2.1069    349.2   956.10     0.285
-  C4_winograd                  gemm         256       168.0     54.6376     41.4148    323.6    44.04     5.598
-  C4_winograd                  output_tf    256         5.2      1.8038      1.3957    346.1  1427.06     0.189
+  C0_naive_direct              all          128      2852.3    532.2563    351.4521    185.7     2.59    47.502
+  C0_naive_direct              all          256      2931.9    517.3550    331.5047    175.4     2.52    44.805
+  C1_tiled_direct              all          256      1341.6    225.6546    140.6132    166.9     5.51    19.005
+  C2_im2col_gemm               all          256       723.1    124.4712     78.6352    171.0    10.23    10.628
+  C2_im2col_gemm               im2col       256        63.9     12.3124      8.2590    191.1      nan     1.116
+  C2_im2col_gemm               gemm         256       659.1    112.6263     70.8436    170.0      nan     9.575
+  C3_implicit_gemm             all          256       702.8    115.3205     70.7698    162.8    10.53     9.565
+  C4_winograd                  all          256       277.8     70.5429     52.9319    252.6    26.63     7.154
+  C4_winograd                  filter_tf    256        10.8      1.9057      1.2231    176.0      nan     0.165
+  C4_winograd                  input_tf     256        11.6      2.1272      1.3927    182.6      nan     0.188
+  C4_winograd                  gemm         256       247.5     57.5721     41.8841    231.3      nan     5.661
+  C4_winograd                  output_tf    256         7.6      1.6139      1.1295    210.1      nan     0.153
+  cudnn_implicit_gemm          all            0       596.7    153.9582    116.1349    256.6    12.40    15.697
+  cudnn_implicit_precomp_gemm  all            0       616.4    102.7153     63.6426    165.5    12.00     8.602
+  cudnn_gemm                   all            0       794.6    132.9919     82.6250    166.3     9.31    11.167
+  cudnn_fft                    all            0      1175.9    308.8798    234.3407    261.3     6.29    31.673
+  cudnn_fft_tiling             all            0      3537.4   1007.6963    783.4652    283.3     2.09   105.892
+  cudnn_winograd               all            0       267.9     70.5776     53.5978    262.0    27.62     7.244
+  cudnn_winograd_nonfused      all            0       218.6     43.8467     29.9924    199.2    33.85     4.054
 
 Done. results.csv
 ### 3/4 torch baselines (K0 cuDNN benchmark=True, NHWC, unfold+GEMM, TF32)
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 51.87 W
+Idle power: 63.39 W (given with --idle_W)
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
-  check torch_cudnn_fp32         max_abs=1.598e-06 tol=1e-03 PASS
+  check torch_cudnn_fp32         max_abs=1.385e-06 tol=1e-03 PASS
   check torch_cudnn_fp32_nhwc    max_abs=1.598e-06 tol=1e-03 PASS
   check torch_unfold_gemm_fp32   max_abs=4.275e-06 tol=1e-04 PASS
   check torch_cudnn_tf32         max_abs=1.665e-03 tol=1e-02 PASS
@@ -336,14 +527,14 @@ Idle power: 51.87 W
   trial 5/5 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                194.2      67.3739    345.1    38.10     7.745
-  torch_cudnn_fp32_nhwc           252.8      87.5343    344.3    29.26    10.058
-  torch_cudnn_tf32                140.0      48.9193    347.8    52.84     5.630
-  torch_unfold_gemm_fp32          764.3     265.9971    345.7     9.68    30.594
+  torch_cudnn_fp32                230.9      67.3013    289.8    32.04     7.118
+  torch_cudnn_fp32_nhwc           311.1      90.5949    289.5    23.78     9.579
+  torch_cudnn_tf32                158.9      49.1961    306.9    46.56     5.288
+  torch_unfold_gemm_fp32         1019.3     282.6797    275.5     7.26    29.473
 
 === dist=normal N=32 C=128 H=28 W=28 K=128 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.251e-06 tol=1e-03 PASS
-  check torch_cudnn_fp32_nhwc    max_abs=2.251e-06 tol=1e-03 PASS
+  check torch_cudnn_fp32_nhwc    max_abs=1.434e-06 tol=1e-03 PASS
   check torch_unfold_gemm_fp32   max_abs=6.849e-06 tol=1e-04 PASS
   check torch_cudnn_tf32         max_abs=1.406e-03 tol=1e-02 PASS
   trial 1/5 done
@@ -353,10 +544,10 @@ Idle power: 51.87 W
   trial 5/5 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                203.0      70.9514    347.8    36.44     8.166
-  torch_cudnn_fp32_nhwc           217.6      74.8814    342.6    34.00     8.595
-  torch_cudnn_tf32                101.2      35.0962    345.3    73.09     4.034
-  torch_unfold_gemm_fp32          463.1     157.8200    338.9    15.98    18.084
+  torch_cudnn_fp32                266.4      76.9603    286.9    27.78     8.120
+  torch_cudnn_fp32_nhwc           278.4      81.5574    291.2    26.58     8.638
+  torch_cudnn_tf32                131.1      36.8025    278.9    56.45     3.851
+  torch_unfold_gemm_fp32          636.8     173.8587    271.2    11.62    18.043
 
 === dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.864e-06 tol=1e-03 PASS
@@ -370,16 +561,16 @@ Idle power: 51.87 W
   trial 5/5 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                184.2      65.0294    351.6    40.16     7.498
-  torch_cudnn_fp32_nhwc           193.9      67.3137    345.2    38.15     7.738
-  torch_cudnn_tf32                 86.2      29.8995    344.8    85.78     3.437
-  torch_unfold_gemm_fp32          373.9     129.3566    344.0    19.79    14.862
+  torch_cudnn_fp32                255.2      68.4891    266.7    28.99     7.070
+  torch_cudnn_fp32_nhwc           275.4      72.0724    260.3    26.87     7.382
+  torch_cudnn_tf32                145.3      33.4516    228.9    50.93     3.277
+  torch_unfold_gemm_fp32          608.0     141.4861    230.8    12.17    13.914
 
 === dist=normal N=32 C=512 H=7 W=7 K=512 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=3.696e-06 tol=1e-03 PASS
   check torch_cudnn_fp32_nhwc    max_abs=3.696e-06 tol=1e-03 PASS
   check torch_unfold_gemm_fp32   max_abs=8.794e-06 tol=1e-04 PASS
-  check torch_cudnn_tf32         max_abs=1.270e-03 tol=1e-02 PASS
+  check torch_cudnn_tf32         max_abs=1.260e-03 tol=1e-02 PASS
   trial 1/5 done
   trial 2/5 done
   trial 3/5 done
@@ -387,98 +578,331 @@ Idle power: 51.87 W
   trial 5/5 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                198.3      68.5096    343.9    37.31     7.869
-  torch_cudnn_fp32_nhwc           212.5      75.2196    352.4    34.82     8.677
-  torch_cudnn_tf32                 91.8      32.2970    349.8    80.63     3.722
-  torch_unfold_gemm_fp32          573.5     200.1828    346.9    12.90    23.036
+  torch_cudnn_fp32                268.1      72.4714    268.5    27.60     7.498
+  torch_cudnn_fp32_nhwc           295.9      78.1609    262.2    25.00     8.029
+  torch_cudnn_tf32                154.8      39.3529    252.7    47.80     3.993
+  torch_unfold_gemm_fp32          987.4     215.6297    216.6     7.49    20.685
 
 Done. results_torch.csv
-### 4/4 input data: dist=relu (same work, different bit patterns: data-dependent power)
+### 4/4 input data: dist=normal (same work, different bit patterns: data-dependent power)
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 103.36 W
+Idle power: 63.39 W (given with --idle_W)
 
-=== dist=relu  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
-  check C0_naive_direct              block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
-  check C1_tiled_direct              block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
-  check C2_im2col_gemm               block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
-  check C3_implicit_gemm             block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
-  check C4_winograd                  block=256  max_abs=9.946e-07 mean_abs=1.244e-07 max_rel=3.159e-07 tol=1e-03  PASS
+=== dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=1.884e-06 mean_abs=2.034e-07 max_rel=4.138e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.248e-06 mean_abs=1.814e-07 max_rel=2.740e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.297e-06 mean_abs=2.085e-07 max_rel=2.849e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.706e-06 mean_abs=2.046e-07 max_rel=3.745e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.644e-05 mean_abs=1.002e-06 max_rel=8.003e-06 tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1523.8    534.4453    376.9438    349.3     4.86    50.947
-  C1_tiled_direct              all          256       514.8    181.2060    127.9988    350.4    14.37    17.300
-  C2_im2col_gemm               all          256       710.1    250.2200    176.8275    350.4    10.42    23.900
-  C3_implicit_gemm             all          256       258.7     88.2738     61.5382    339.2    28.60     8.317
-  C4_winograd                  all          256       520.1    182.2964    128.5390    348.3    14.23    17.373
+  C0_naive_direct              all          256      2732.8    596.7973    423.5656    217.2     2.71    57.248
+  C1_tiled_direct              all          256       941.0    188.4621    128.8120    199.2     7.86    17.410
+  C2_im2col_gemm               all          256       909.6    278.3995    220.7383    304.3     8.13    29.835
+  C3_implicit_gemm             all          256       407.8    100.3531     74.5060    244.5    18.15    10.070
+  C4_winograd                  all          256       590.8    159.4540    122.0009    267.7    12.52    16.489
+  cudnn_implicit_gemm          all            0       540.5    153.2052    118.9425    281.8    13.69    16.076
+  cudnn_implicit_precomp_gemm  all            0       354.6     92.9971     70.5203    260.8    20.87     9.531
+  cudnn_gemm                   all            0      1152.2    327.6009    254.5632    281.8     6.42    34.406
+  cudnn_fft                    all            0       470.1    145.5323    115.7350    307.8    15.74    15.643
+  cudnn_fft_tiling             all            0       220.4     64.2158     50.2440    289.7    33.57     6.791
+  cudnn_winograd               all            0       249.8     64.5188     48.6845    257.0    29.62     6.580
+  cudnn_winograd_nonfused      all            0       363.4    101.6768     78.6406    277.6    20.36    10.629
 
-=== dist=relu  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
-  check C0_naive_direct              block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
-  check C1_tiled_direct              block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
-  check C2_im2col_gemm               block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
-  check C3_implicit_gemm             block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
-  check C4_winograd                  block=256  max_abs=1.541e-06 mean_abs=1.656e-07 max_rel=4.818e-07 tol=1e-03  PASS
+=== dist=normal  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=2.009e-06 mean_abs=2.702e-07 max_rel=4.127e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.503e-06 mean_abs=2.455e-07 max_rel=3.089e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.503e-06 mean_abs=2.455e-07 max_rel=3.089e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.034e-06 mean_abs=2.713e-07 max_rel=4.178e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.202e-05 mean_abs=1.326e-06 max_rel=8.634e-06 tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1511.9    531.4438    375.1703    349.7     4.89    50.707
-  C1_tiled_direct              all          256       645.5    225.1934    158.4728    347.1    11.46    21.419
-  C2_im2col_gemm               all          256       482.6    170.0100    120.1253    350.3    15.33    16.236
-  C3_implicit_gemm             all          256       249.8     86.4053     60.5839    343.7    29.62     8.188
-  C4_winograd                  all          256       258.7     88.9366     62.1962    342.1    28.60     8.406
+  C0_naive_direct              all          256      2770.5    565.4084    389.7916    203.1     2.67    52.683
+  C1_tiled_direct              all          256      1229.5    235.5284    157.5944    190.6     6.02    21.300
+  C2_im2col_gemm               all          256       631.2    190.4531    150.4416    299.3    11.72    20.333
+  C3_implicit_gemm             all          256       397.2     98.6585     73.4803    246.9    18.63     9.931
+  C4_winograd                  all          256       328.1     94.2036     73.4041    285.2    22.55     9.921
+  cudnn_implicit_gemm          all            0       495.3    124.6589     93.2619    249.9    14.94    12.605
+  cudnn_implicit_precomp_gemm  all            0       362.0     91.4428     68.4949    251.4    20.44     9.258
+  cudnn_gemm                   all            0       630.9    177.2808    137.2898    279.4    11.73    18.556
+  cudnn_fft                    all            0       253.2     75.3941     59.3435    296.1    29.22     8.021
+  cudnn_fft_tiling             all            0       247.2     71.9900     56.3205    289.4    29.93     7.612
+  cudnn_winograd               all            0       266.2     68.5553     51.6787    255.7    27.79     6.985
+  cudnn_winograd_nonfused      all            0       143.5     40.3687     31.2750    280.0    51.57     4.227
 
-=== dist=relu  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
-  check C0_naive_direct              block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
-  check C1_tiled_direct              block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
-  check C2_im2col_gemm               block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
-  check C3_implicit_gemm             block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
-  check C4_winograd                  block=256  max_abs=1.838e-06 mean_abs=2.277e-07 max_rel=6.201e-07 tol=1e-03  PASS
+=== dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=2.780e-06 mean_abs=3.737e-07 max_rel=6.571e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.770e-06 mean_abs=3.076e-07 max_rel=4.182e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.005e-06 mean_abs=1.739e-07 max_rel=2.374e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.482e-06 mean_abs=3.741e-07 max_rel=5.866e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.644e-05 mean_abs=1.847e-06 max_rel=1.097e-05 tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1496.4    527.4123    372.7473    351.1     4.94    50.380
-  C1_tiled_direct              all          256       689.9    237.5976    166.2848    342.4    10.72    22.475
-  C2_im2col_gemm               all          256       351.9    121.9709     85.6001    344.9    21.03    11.570
-  C3_implicit_gemm             all          256       288.3     98.1487     68.3454    339.0    25.66     9.237
-  C4_winograd                  all          256       173.7     61.4157     43.4580    351.2    42.59     5.874
+  C0_naive_direct              all          256      2799.7    546.9995    369.5290    194.1     2.64    49.945
+  C1_tiled_direct              all          256      1317.9    233.4468    149.9061    176.1     5.61    20.261
+  C2_im2col_gemm               all          256       604.7    140.3831    102.0538    230.5    12.24    13.793
+  C3_implicit_gemm             all          256       526.1    104.4011     71.0510    196.8    14.06     9.603
+  C4_winograd                  all          256       232.1     65.5365     50.8260    280.7    31.88     6.870
+  cudnn_implicit_gemm          all            0       655.5    130.0495     88.5000    197.4    11.29    11.961
+  cudnn_implicit_precomp_gemm  all            0       405.4     88.6706     62.9709    217.3    18.25     8.511
+  cudnn_gemm                   all            0       653.5    140.7547     99.3312    214.1    11.32    13.425
+  cudnn_fft                    all            0       270.2     72.3059     55.1770    265.8    27.38     7.458
+  cudnn_fft_tiling             all            0       986.7    277.5266    214.9783    279.8     7.50    29.056
+  cudnn_winograd               all            0       275.1     73.4582     56.0221    265.5    26.90     7.572
+  cudnn_winograd_nonfused      all            0       168.2     39.9173     29.2546    235.8    43.99     3.954
 
-=== dist=relu  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
-  check C0_naive_direct              block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
-  check C1_tiled_direct              block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
-  check C2_im2col_gemm               block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
-  check C3_implicit_gemm             block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
-  check C4_winograd                  block=256  max_abs=2.611e-06 mean_abs=2.864e-07 max_rel=7.971e-07 tol=1e-03  PASS
+=== dist=normal  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=3.339e-06 mean_abs=4.714e-07 max_rel=7.546e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.285e-06 mean_abs=2.135e-07 max_rel=2.905e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=8.238e-07 mean_abs=1.292e-07 max_rel=1.862e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=3.280e-06 mean_abs=4.710e-07 max_rel=7.413e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=7.416e-05 mean_abs=2.321e-06 max_rel=1.676e-05 tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1532.3    531.0567    372.6805    344.1     4.83    50.371
-  C1_tiled_direct              all          256       685.0    236.6669    165.8628    344.0    10.80    22.418
-  C2_im2col_gemm               all          256       371.3    129.6421     91.2669    347.2    19.93    12.335
-  C3_implicit_gemm             all          256       353.4    123.6722     87.1493    348.0    20.94    11.779
-  C4_winograd                  all          256       195.7     65.6456     45.4196    333.6    37.81     6.139
+  C0_naive_direct              all          256      2932.0    535.9020    350.0464    181.7     2.52    47.312
+  C1_tiled_direct              all          256      1341.6    228.7846    143.7430    169.0     5.51    19.428
+  C2_im2col_gemm               all          256       723.1    126.7073     80.8711    174.4    10.23    10.930
+  C3_implicit_gemm             all          256       702.9    119.1386     74.5816    168.3    10.53    10.080
+  C4_winograd                  all          256       277.9     71.2815     53.6686    255.3    26.63     7.254
+  cudnn_implicit_gemm          all            0       596.7    154.1551    116.3333    256.9    12.40    15.723
+  cudnn_implicit_precomp_gemm  all            0       616.4    104.6421     65.5684    168.8    12.00     8.862
+  cudnn_gemm                   all            0       795.0    137.7464     87.3533    172.4     9.31    11.806
+  cudnn_fft                    all            0      1175.9    317.5485    243.0094    268.4     6.29    32.845
+  cudnn_fft_tiling             all            0      3537.6   1019.8773    795.6289    286.7     2.09   107.536
+  cudnn_winograd               all            0       267.9     70.2181     53.2368    260.5    27.62     7.195
+  cudnn_winograd_nonfused      all            0       218.7     44.3187     30.4555    201.6    33.83     4.116
 
 Done. results_dist.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 51.27 W
+Idle power: 63.39 W (given with --idle_W)
 
-=== dist=relu N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
-  check torch_cudnn_fp32         max_abs=9.965e-07 tol=1e-03 PASS
+=== dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
+  check torch_cudnn_fp32         max_abs=1.385e-06 tol=1e-03 PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                190.6      66.1644    345.7    38.83     7.622
+  torch_cudnn_fp32                229.7      67.1343    290.6    32.21     7.105
+
+=== dist=normal N=32 C=128 H=28 W=28 K=128 (7.40 GFLOP) ===
+  check torch_cudnn_fp32         max_abs=2.251e-06 tol=1e-03 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp32                266.2      76.8462    286.9    27.80     8.106
+
+=== dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
+  check torch_cudnn_fp32         max_abs=2.864e-06 tol=1e-03 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp32                255.4      68.3594    266.1    28.97     7.051
+
+=== dist=normal N=32 C=512 H=7 W=7 K=512 (7.40 GFLOP) ===
+  check torch_cudnn_fp32         max_abs=3.696e-06 tol=1e-03 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp32                268.0      71.4774    265.1    27.61     7.365
+
+Done. results_dist.csv
+### 4/4 input data: dist=relu (same work, different bit patterns: data-dependent power)
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+Energy method: counter
+Idle power: 63.39 W (given with --idle_W)
+
+=== dist=relu  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=9.946e-07 mean_abs=1.244e-07 max_rel=3.159e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=2.130e-06 mean_abs=1.477e-07 max_rel=6.767e-07 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=7.662e-07 mean_abs=1.198e-07 max_rel=2.433e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=9.894e-07 mean_abs=1.337e-07 max_rel=3.142e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.073e-06 mean_abs=1.248e-07 max_rel=3.408e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=1.823e-05 mean_abs=5.868e-07 max_rel=5.789e-06 tol=1e-03  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          256      2732.8    569.8785    396.6457    207.2     2.71    53.610
+  C1_tiled_direct              all          256       941.0    180.1204    120.4683    190.4     7.86    16.282
+  C2_im2col_gemm               all          256       909.6    265.1062    207.4453    289.5     8.13    28.038
+  C3_implicit_gemm             all          256       407.8     95.6534     69.8027    233.1    18.14     9.434
+  C4_winograd                  all          256       590.4    157.5220    120.0973    264.8    12.53    16.232
+  cudnn_implicit_gemm          all            0       540.5    149.9442    115.6808    276.0    13.69    15.635
+  cudnn_implicit_precomp_gemm  all            0       354.6     90.1902     67.7138    252.9    20.87     9.152
+  cudnn_gemm                   all            0      1152.1    319.4019    246.3719    275.4     6.42    33.299
+  cudnn_fft                    all            0       470.1    146.0132    116.2145    308.6    15.74    15.707
+  cudnn_fft_tiling             all            0       220.4     64.1995     50.2314    289.4    33.58     6.789
+  cudnn_winograd               all            0       249.8     63.4655     47.6289    252.5    29.62     6.437
+  cudnn_winograd_nonfused      all            0       363.4    101.8870     78.8505    278.6    20.36    10.657
+
+=== dist=relu  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=1.541e-06 mean_abs=1.656e-07 max_rel=4.818e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=3.072e-06 mean_abs=2.029e-07 max_rel=9.601e-07 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.308e-06 mean_abs=1.597e-07 max_rel=4.088e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.308e-06 mean_abs=1.597e-07 max_rel=4.088e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.541e-06 mean_abs=1.662e-07 max_rel=4.818e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=2.333e-05 mean_abs=7.818e-07 max_rel=7.293e-06 tol=1e-03  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          256      2770.5    550.5449    374.9236    197.3     2.67    50.674
+  C1_tiled_direct              all          256      1229.5    227.1534    149.2190    183.8     6.02    20.168
+  C2_im2col_gemm               all          256       631.2    181.9996    141.9875    286.1    11.72    19.191
+  C3_implicit_gemm             all          256       397.2     94.1973     69.0188    235.7    18.63     9.328
+  C4_winograd                  all          256       328.1     91.3217     70.5268    276.3    22.55     9.532
+  cudnn_implicit_gemm          all            0       495.2    123.6666     92.2749    247.9    14.94    12.472
+  cudnn_implicit_precomp_gemm  all            0       362.0     89.3843     66.4362    245.7    20.44     8.979
+  cudnn_gemm                   all            0       630.8    171.9739    131.9879    271.1    11.73    17.839
+  cudnn_fft                    all            0       253.2     73.7370     57.6852    289.5    29.22     7.797
+  cudnn_fft_tiling             all            0       247.4     70.9516     55.2697    285.1    29.91     7.470
+  cudnn_winograd               all            0       266.2     67.6265     50.7498    252.3    27.79     6.859
+  cudnn_winograd_nonfused      all            0       143.0     40.2602     31.1929    280.1    51.72     4.216
+
+=== dist=relu  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=1.838e-06 mean_abs=2.277e-07 max_rel=6.201e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=4.078e-06 mean_abs=2.728e-07 max_rel=1.375e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.222e-06 mean_abs=2.010e-07 max_rel=4.120e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=7.575e-07 mean_abs=1.173e-07 max_rel=2.555e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=1.749e-06 mean_abs=2.281e-07 max_rel=5.900e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.079e-05 mean_abs=1.075e-06 max_rel=1.038e-05 tol=1e-03  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          256      2799.7    540.2182    362.7461    191.8     2.64    49.028
+  C1_tiled_direct              all          256      1317.8    238.2283    154.6919    179.9     5.61    20.908
+  C2_im2col_gemm               all          256       604.7    133.3694     95.0370    218.4    12.24    12.845
+  C3_implicit_gemm             all          256       526.0    101.1444     67.7990    191.0    14.06     9.164
+  C4_winograd                  all          256       232.2     64.5955     49.8763    276.5    31.86     6.741
+  cudnn_implicit_gemm          all            0       655.4    128.4180     86.8745    195.0    11.29    11.742
+  cudnn_implicit_precomp_gemm  all            0       405.4     84.6173     58.9173    207.6    18.25     7.963
+  cudnn_gemm                   all            0       653.2    133.7802     92.3759    203.5    11.33    12.485
+  cudnn_fft                    all            0       270.6     71.6823     54.5263    263.2    27.34     7.370
+  cudnn_fft_tiling             all            0       987.8    274.3724    211.7553    274.8     7.49    28.620
+  cudnn_winograd               all            0       275.1     72.4200     54.9838    261.8    26.90     7.431
+  cudnn_winograd_nonfused      all            0       168.3     38.6182     27.9512    227.7    43.97     3.778
+
+=== dist=relu  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  check C0_naive_direct              block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=2.611e-06 mean_abs=2.864e-07 max_rel=7.971e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=6.617e-06 mean_abs=3.467e-07 max_rel=2.020e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=8.667e-07 mean_abs=1.441e-07 max_rel=2.646e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=6.047e-07 mean_abs=8.935e-08 max_rel=1.846e-07 tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=2.372e-06 mean_abs=2.871e-07 max_rel=7.243e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.464e-05 mean_abs=1.374e-06 max_rel=1.058e-05 tol=1e-03  PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          256      2931.6    526.1925    340.3614    178.6     2.52    46.003
+  C1_tiled_direct              all          256      1341.4    230.6012    145.5680    170.3     5.52    19.675
+  C2_im2col_gemm               all          256       722.9    125.2550     79.4339    171.9    10.24    10.736
+  C3_implicit_gemm             all          256       702.7    114.5121     69.9706    161.8    10.53     9.457
+  C4_winograd                  all          256       278.2     69.1257     51.4914    246.4    26.60     6.959
+  cudnn_implicit_gemm          all            0       596.5    149.7325    111.9180    249.5    12.40    15.127
+  cudnn_implicit_precomp_gemm  all            0       616.4    104.0514     64.9785    167.5    12.00     8.782
+  cudnn_gemm                   all            0       794.5    134.1606     83.7994    167.8     9.31    11.326
+  cudnn_fft                    all            0      1176.4    308.7107    234.1419    260.9     6.29    31.646
+  cudnn_fft_tiling             all            0      3544.7   1008.0171    783.3245    282.6     2.09   105.873
+  cudnn_winograd               all            0       268.0     68.8934     51.9060    255.4    27.61     7.016
+  cudnn_winograd_nonfused      all            0       218.3     44.6301     30.7897    203.0    33.89     4.161
+
+Done. results_dist.csv
+GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
+Idle power: 63.39 W (given with --idle_W)
+
+=== dist=relu N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
+  check torch_cudnn_fp32         max_abs=8.711e-07 tol=1e-03 PASS
+  trial 1/3 done
+  trial 2/3 done
+  trial 3/3 done
+
+  variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+  torch_cudnn_fp32                231.2      66.2735    284.6    32.00     6.977
 
 === dist=relu N=32 C=128 H=28 W=28 K=128 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.316e-06 tol=1e-03 PASS
@@ -487,7 +911,7 @@ Idle power: 51.27 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                206.5      72.3324    348.7    35.83     8.345
+  torch_cudnn_fp32                266.3      75.6211    282.3    27.79     7.939
 
 === dist=relu N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.675e-06 tol=1e-03 PASS
@@ -496,7 +920,7 @@ Idle power: 51.27 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                183.0      63.5854    346.1    40.43     7.326
+  torch_cudnn_fp32                255.4      66.0139    257.0    28.97     6.734
 
 === dist=relu N=32 C=512 H=7 W=7 K=512 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.489e-06 tol=1e-03 PASS
@@ -505,86 +929,145 @@ Idle power: 51.27 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                196.9      69.1388    349.4    37.58     7.981
+  torch_cudnn_fp32                268.0      70.8329    262.8    27.61     7.277
 
 Done. results_dist.csv
 ### 4/4 input data: dist=zeros (same work, different bit patterns: data-dependent power)
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 102.42 W
+Idle power: 63.39 W (given with --idle_W)
 
 === dist=zeros  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1437.5    487.6749    340.4539    337.5     5.15    46.015
-  C1_tiled_direct              all          256       515.3    158.1853    105.4081    305.4    14.36    14.247
-  C2_im2col_gemm               all          256       659.5    232.0888    164.5497    350.4    11.22    22.240
-  C3_implicit_gemm             all          256       244.3     69.1841     44.1651    281.5    30.29     5.969
-  C4_winograd                  all          256       517.4    158.9800    105.9870    305.8    14.30    14.325
+  C0_naive_direct              all          256      2732.8    521.4608    348.2279    189.5     2.71    47.066
+  C1_tiled_direct              all          256       941.0    157.7830     98.1316    166.8     7.86    13.263
+  C2_im2col_gemm               all          256       909.5    221.5368    163.8826    242.3     8.13    22.150
+  C3_implicit_gemm             all          256       408.0     75.7131     49.8490    184.5    18.13     6.737
+  C4_winograd                  all          256       592.0    122.0382     84.5098    205.1    12.50    11.422
+  cudnn_implicit_gemm          all            0       540.5    132.8375     98.5779    243.9    13.69    13.324
+  cudnn_implicit_precomp_gemm  all            0       354.6     72.2400     49.7624    202.5    20.87     6.726
+  cudnn_gemm                   all            0      1153.2    265.5111    192.4103    228.9     6.42    26.006
+  cudnn_fft                    all            0       469.8    115.6693     85.8920    244.8    15.75    11.609
+  cudnn_fft_tiling             all            0       212.3     49.0685     35.6130    229.9    34.86     4.813
+  cudnn_winograd               all            0       249.9     52.6565     36.8183    209.4    29.61     4.976
+  cudnn_winograd_nonfused      all            0       363.5     80.9697     57.9286    221.5    20.35     7.830
 
 === dist=zeros  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1441.8    517.0636    369.3961    356.9     5.13    49.927
-  C1_tiled_direct              all          256       645.3    211.2868    145.1964    325.5    11.47    19.624
-  C2_im2col_gemm               all          256       391.2    134.4023     94.3351    340.8    18.91    12.750
-  C3_implicit_gemm             all          256       229.8     65.1800     41.6461    282.2    32.20     5.629
-  C4_winograd                  all          256       241.9     78.0604     53.2872    320.9    30.59     7.202
+  C0_naive_direct              all          256      2770.6    494.0247    318.3991    177.2     2.67    43.034
+  C1_tiled_direct              all          256      1229.5    199.4152    121.4803    161.3     6.02    16.419
+  C2_im2col_gemm               all          256       631.3    145.9782    105.9593    229.7    11.72    14.321
+  C3_implicit_gemm             all          256       397.2     72.1509     46.9702    180.6    18.63     6.348
+  C4_winograd                  all          256       328.9     70.4918     49.6430    212.8    22.50     6.710
+  cudnn_implicit_gemm          all            0       495.5     99.5135     68.1052    199.7    14.93     9.205
+  cudnn_implicit_precomp_gemm  all            0       362.0     70.8616     47.9120    194.8    20.44     6.476
+  cudnn_gemm                   all            0       630.9    144.5234    104.5284    227.4    11.73    14.128
+  cudnn_fft                    all            0       246.4     61.7999     46.1825    249.5    30.03     6.242
+  cudnn_fft_tiling             all            0       241.2     59.5379     44.2514    245.6    30.68     5.981
+  cudnn_winograd               all            0       266.4     55.6584     38.7703    207.5    27.77     5.240
+  cudnn_winograd_nonfused      all            0       140.0     30.6530     21.7779    217.7    52.85     2.943
 
 === dist=zeros  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1440.5    503.0375    355.5017    346.9     5.14    48.049
-  C1_tiled_direct              all          256       697.5    224.9258    153.4939    320.7    10.61    20.746
-  C2_im2col_gemm               all          256       335.6    104.5958     70.2202    309.8    22.04     9.491
-  C3_implicit_gemm             all          256       293.3     82.7911     52.7550    280.5    25.23     7.130
-  C4_winograd                  all          256       153.0     48.6639     32.9891    316.4    48.34     4.459
+  C0_naive_direct              all          256      2799.8    484.8109    307.3366    172.1     2.64    41.539
+  C1_tiled_direct              all          256      1317.9    204.4577    120.9140    154.1     5.61    16.342
+  C2_im2col_gemm               all          256       604.8    107.9616     69.6243    177.2    12.23     9.410
+  C3_implicit_gemm             all          256       526.2     79.8640     46.5114    150.9    14.06     6.286
+  C4_winograd                  all          256       232.5     48.3183     33.5801    206.6    31.82     4.539
+  cudnn_implicit_gemm          all            0       655.5    109.1542     67.6038    165.5    11.29     9.137
+  cudnn_implicit_precomp_gemm  all            0       405.5     69.0836     43.3822    169.5    18.25     5.863
+  cudnn_gemm                   all            0       653.3    112.0511     70.6357    170.5    11.32     9.547
+  cudnn_fft                    all            0       265.9     60.6699     43.8135    226.8    27.82     5.922
+  cudnn_fft_tiling             all            0       989.4    236.2080    173.4880    237.4     7.48    23.448
+  cudnn_winograd               all            0       275.0     59.4424     42.0092    214.9    26.90     5.678
+  cudnn_winograd_nonfused      all            0       168.3     30.9724     20.3055    182.8    43.97     2.744
 
 === dist=zeros  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
   check C0_naive_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C1_tiled_direct              block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C2_im2col_gemm               block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C3_implicit_gemm             block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
   check C4_winograd                  block=256  max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd               block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=0.000e+00 mean_abs=0.000e+00 max_rel=nan tol=1e-03  PASS
   trial 1/3 done
   trial 2/3 done
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C0_naive_direct              all          256      1502.3    533.5160    379.6595    353.2     4.93    51.314
-  C1_tiled_direct              all          256       695.5    226.7876    155.5596    324.3    10.64    21.025
-  C2_im2col_gemm               all          256       353.7    112.9261     76.6962    317.9    20.92    10.366
-  C3_implicit_gemm             all          256       342.2    106.4696     71.4257    309.1    21.62     9.654
-  C4_winograd                  all          256       181.2     53.5426     34.9864    294.2    40.84     4.729
+  C0_naive_direct              all          256      2931.8    494.5117    308.6647    167.7     2.52    41.718
+  C1_tiled_direct              all          256      1341.5    206.3233    121.2852    152.5     5.52    16.393
+  C2_im2col_gemm               all          256       723.0    100.6354     54.8028    138.1    10.23     7.407
+  C3_implicit_gemm             all          256       702.8     95.8476     51.2969    135.4    10.53     6.933
+  C4_winograd                  all          256       278.6     52.2435     34.5806    186.4    26.55     4.674
+  cudnn_implicit_gemm          all            0       596.6    133.5942     95.7750    222.8    12.40    12.945
+  cudnn_implicit_precomp_gemm  all            0       616.4     86.6989     47.6246    140.0    12.00     6.437
+  cudnn_gemm                   all            0       794.5    115.3968     65.0337    144.5     9.31     8.790
+  cudnn_fft                    all            0      1176.5    278.1620    203.5866    235.3     6.29    27.516
+  cudnn_fft_tiling             all            0      3551.1    892.9404    667.8372    250.0     2.08    90.263
+  cudnn_winograd               all            0       268.0     56.6527     39.6645    210.3    27.61     5.361
+  cudnn_winograd_nonfused      all            0       218.6     37.0848     23.2252    168.6    33.84     3.139
 
 Done. results_dist.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 56.09 W
+Idle power: 63.39 W (given with --idle_W)
 
 === dist=zeros N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=0.000e+00 tol=1e-03 PASS
@@ -593,7 +1076,7 @@ Idle power: 56.09 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                160.2      53.4194    331.3    46.19     6.006
+  torch_cudnn_fp32                222.6      50.7220    226.6    33.24     4.948
 
 === dist=zeros N=32 C=128 H=28 W=28 K=128 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=0.000e+00 tol=1e-03 PASS
@@ -602,7 +1085,7 @@ Idle power: 56.09 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                162.5      56.9503    348.6    45.52     6.465
+  torch_cudnn_fp32                266.2      62.2835    232.6    27.79     6.137
 
 === dist=zeros N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=0.000e+00 tol=1e-03 PASS
@@ -611,7 +1094,7 @@ Idle power: 56.09 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                146.4      50.6163    343.5    50.55     5.732
+  torch_cudnn_fp32                255.6      55.1474    214.7    28.95     5.264
 
 === dist=zeros N=32 C=512 H=7 W=7 K=512 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=0.000e+00 tol=1e-03 PASS
@@ -620,44 +1103,76 @@ Idle power: 56.09 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                157.8      55.5452    350.1    46.90     6.311
+  torch_cudnn_fp32                268.0      57.8161    214.5    27.61     5.518
 
 Done. results_dist.csv
 Done -> results.csv, results_torch.csv, results_dist.csv (+ check_*.csv). Next: scripts/profile_ncu.sh, scripts/plot.py
-### 2/4 Nsight Compute  Mon Nov  2 09:51:35 AM UTC 2026
+### 2/4 Nsight Compute  Wed Nov 18 05:45:32 PM UTC 2026
 metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__t_bytes.sum,l1tex__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum,smsp__sass_thread_inst_executed_op_fadd_pred_on.sum,smsp__sass_thread_inst_executed_op_fmul_pred_on.sum,smsp__inst_executed_pipe_lsu.sum,smsp__inst_executed_pipe_xu.sum,sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_active,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active,smsp__average_warps_issue_stalled_long_scoreboard_per_issue_active.ratio,smsp__average_warps_issue_stalled_barrier_per_issue_active.ratio,smsp__average_warps_issue_stalled_mio_throttle_per_issue_active.ratio,smsp__average_warps_issue_stalled_math_pipe_throttle_per_issue_active.ratio,gpu__time_duration.sum
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
 
 === dist=normal  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
 
 === dist=normal  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
 
 Done. profile_manifest.csv
-20 calls -> ncu_metrics.csv, 36 kernels -> ncu_kernels.csv
-  C0_naive_direct              C=  64 HW= 56  dram_x=   0.00 l2_x=   53.18 hw_flops/useful= 0.98 fma=  9.7% time=   1399.6us  k_naive_direct
-  C1_tiled_direct              C=  64 HW= 56  dram_x=   0.00 l2_x=    8.12 hw_flops/useful= 1.00 fma= 26.0% time=    522.7us  k_tiled_direct
-  C2_im2col_gemm               C=  64 HW= 56  dram_x=   8.60 l2_x=   16.70 hw_flops/useful= 1.00 fma= 30.7% time=    609.0us  k_im2col;void k_sgemm<0, 1>
-  C3_implicit_gemm             C=  64 HW= 56  dram_x=   0.00 l2_x=    4.65 hw_flops/useful= 1.00 fma= 48.0% time=    262.1us  void k_sgemm<1, 1>
-  C4_winograd                  C=  64 HW= 56  dram_x=   6.34 l2_x=   15.77 hw_flops/useful= 0.46 fma= 10.8% time=    467.8us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
-  C0_naive_direct              C= 128 HW= 28  dram_x=   0.00 l2_x=   78.19 hw_flops/useful= 0.95 fma=  9.3% time=   1387.5us  k_naive_direct
-  C1_tiled_direct              C= 128 HW= 28  dram_x=   0.00 l2_x=   17.83 hw_flops/useful= 1.31 fma= 25.8% time=    650.0us  k_tiled_direct
-  C2_im2col_gemm               C= 128 HW= 28  dram_x=   7.36 l2_x=   23.58 hw_flops/useful= 1.00 fma= 42.0% time=    420.6us  k_im2col;void k_sgemm<0, 1>
-  C3_implicit_gemm             C= 128 HW= 28  dram_x=   0.00 l2_x=    7.37 hw_flops/useful= 1.00 fma= 50.0% time=    252.7us  void k_sgemm<1, 1>
-  C4_winograd                  C= 128 HW= 28  dram_x=   4.27 l2_x=   18.43 hw_flops/useful= 0.45 fma= 22.9% time=    230.6us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
-  C0_naive_direct              C= 256 HW= 14  dram_x=   0.00 l2_x=   85.36 hw_flops/useful= 0.91 fma=  9.1% time=   1374.8us  k_naive_direct
-  C1_tiled_direct              C= 256 HW= 14  dram_x=   0.00 l2_x=   28.07 hw_flops/useful= 1.31 fma= 25.5% time=    692.9us  k_tiled_direct
-  C2_im2col_gemm               C= 256 HW= 14  dram_x=   4.03 l2_x=   32.26 hw_flops/useful= 1.00 fma= 40.3% time=    341.2us  k_im2col;void k_sgemm<0, 1>
-  C3_implicit_gemm             C= 256 HW= 14  dram_x=   0.00 l2_x=   11.67 hw_flops/useful= 1.00 fma= 42.7% time=    287.3us  void k_sgemm<1, 1>
-  C4_winograd                  C= 256 HW= 14  dram_x=   2.78 l2_x=   21.10 hw_flops/useful= 0.48 fma= 35.3% time=    177.2us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
-  C0_naive_direct              C= 512 HW=  7  dram_x=   0.00 l2_x=   40.18 hw_flops/useful= 0.82 fma=  8.7% time=   1434.8us  k_naive_direct
-  C1_tiled_direct              C= 512 HW=  7  dram_x=   0.00 l2_x=   22.53 hw_flops/useful= 1.31 fma= 25.0% time=    682.8us  k_tiled_direct
-  C2_im2col_gemm               C= 512 HW=  7  dram_x=   1.41 l2_x=   27.02 hw_flops/useful= 1.06 fma= 34.6% time=    380.6us  k_im2col;void k_sgemm<0, 1>
-  C3_implicit_gemm             C= 512 HW=  7  dram_x=   0.00 l2_x=   10.64 hw_flops/useful= 1.06 fma= 37.1% time=    345.2us  void k_sgemm<1, 1>
-  C4_winograd                  C= 512 HW=  7  dram_x=   2.36 l2_x=   20.84 hw_flops/useful= 0.58 fma= 40.0% time=    196.4us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+48 calls -> ncu_metrics.csv, 125 kernels -> ncu_kernels.csv
+  C0_naive_direct              C=  64 HW= 56  dram_x=   0.00 l2_x=   52.82 hw_flops/useful= 0.98 fma=  9.7% time=   1380.0us  k_naive_direct
+  C1_tiled_direct              C=  64 HW= 56  dram_x=   0.00 l2_x=    8.12 hw_flops/useful= 1.00 fma= 26.0% time=    509.4us  k_tiled_direct
+  C2_im2col_gemm               C=  64 HW= 56  dram_x=   8.52 l2_x=   16.71 hw_flops/useful= 1.00 fma= 30.4% time=    602.6us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C=  64 HW= 56  dram_x=   0.00 l2_x=    4.65 hw_flops/useful= 1.00 fma= 47.9% time=    256.8us  void k_sgemm<1, 1>
+  C4_winograd                  C=  64 HW= 56  dram_x=   6.35 l2_x=   15.77 hw_flops/useful= 0.46 fma= 10.6% time=    466.5us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C=  64 HW= 56  dram_x=   0.00 l2_x=    9.82 hw_flops/useful= 1.00 fma= 48.3% time=    340.4us  void implicit_convolve_sgemm<float, float, 128, 5, 5, 3, 3, 
+  cudnn_implicit_precomp_gemm  C=  64 HW= 56  dram_x=   0.00 l2_x=    3.76 hw_flops/useful= 1.00 fma= 52.0% time=    219.0us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C=  64 HW= 56  dram_x=   8.64 l2_x=   15.89 hw_flops/useful= 2.00 fma= 31.7% time=    814.2us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C=  64 HW= 56  dram_x=   3.29 l2_x=   16.11 hw_flops/useful= 0.44 fma= 20.7% time=    334.4us  void flip_filter<float, float>;void fft2d_r2c_64x64<float>;v
+  cudnn_fft_tiling             C=  64 HW= 56  dram_x=   2.61 l2_x=    5.76 hw_flops/useful= 0.30 fma= 13.5% time=    256.6us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C=  64 HW= 56  dram_x=   0.01 l2_x=    7.33 hw_flops/useful= 0.54 fma= 39.5% time=    152.8us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C=  64 HW= 56  dram_x=   2.64 l2_x=    6.64 hw_flops/useful= 0.54 fma= 31.3% time=    225.3us  void winograd_nonfused::winogradForwardData4x4<float, float>
+  C0_naive_direct              C= 128 HW= 28  dram_x=   0.00 l2_x=   78.22 hw_flops/useful= 0.95 fma=  9.3% time=   1372.0us  k_naive_direct
+  C1_tiled_direct              C= 128 HW= 28  dram_x=   0.00 l2_x=   17.83 hw_flops/useful= 1.31 fma= 25.8% time=    630.5us  k_tiled_direct
+  C2_im2col_gemm               C= 128 HW= 28  dram_x=   7.35 l2_x=   23.57 hw_flops/useful= 1.00 fma= 41.7% time=    412.4us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C= 128 HW= 28  dram_x=   0.00 l2_x=    7.33 hw_flops/useful= 1.00 fma= 50.1% time=    247.6us  void k_sgemm<1, 1>
+  C4_winograd                  C= 128 HW= 28  dram_x=   4.37 l2_x=   18.41 hw_flops/useful= 0.45 fma= 22.1% time=    235.8us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C= 128 HW= 28  dram_x=   0.00 l2_x=   14.88 hw_flops/useful= 1.00 fma= 44.8% time=    297.7us  void implicit_convolve_sgemm<float, float, 1024, 6, 7, 3, 3,
+  cudnn_implicit_precomp_gemm  C= 128 HW= 28  dram_x=   0.00 l2_x=    6.60 hw_flops/useful= 1.00 fma= 51.0% time=    214.8us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C= 128 HW= 28  dram_x=   7.13 l2_x=   19.76 hw_flops/useful= 1.00 fma= 31.5% time=    420.9us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C= 128 HW= 28  dram_x=   4.62 l2_x=    9.87 hw_flops/useful= 0.31 fma= 17.7% time=    203.9us  void flip_filter<float, float>;void fft2d_r2c_32x32<float, 0
+  cudnn_fft_tiling             C= 128 HW= 28  dram_x=   4.61 l2_x=    9.76 hw_flops/useful= 0.31 fma= 17.9% time=    193.3us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C= 128 HW= 28  dram_x=   0.04 l2_x=   14.67 hw_flops/useful= 0.61 fma= 44.6% time=    162.4us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C= 128 HW= 28  dram_x=   2.29 l2_x=    7.05 hw_flops/useful= 0.28 fma= 35.9% time=    134.5us  void winograd_nonfused::winogradForwardData4x4<float, float>
+  C0_naive_direct              C= 256 HW= 14  dram_x=   0.00 l2_x=   85.48 hw_flops/useful= 0.91 fma=  9.1% time=   1360.7us  k_naive_direct
+  C1_tiled_direct              C= 256 HW= 14  dram_x=   0.00 l2_x=   28.07 hw_flops/useful= 1.31 fma= 25.5% time=    667.6us  k_tiled_direct
+  C2_im2col_gemm               C= 256 HW= 14  dram_x=   4.53 l2_x=   32.27 hw_flops/useful= 1.00 fma= 40.0% time=    337.9us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C= 256 HW= 14  dram_x=   0.00 l2_x=   11.67 hw_flops/useful= 1.00 fma= 42.6% time=    285.9us  void k_sgemm<1, 1>
+  C4_winograd                  C= 256 HW= 14  dram_x=   3.66 l2_x=   21.08 hw_flops/useful= 0.48 fma= 32.7% time=    187.6us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C= 256 HW= 14  dram_x=   0.00 l2_x=   23.10 hw_flops/useful= 1.00 fma= 39.8% time=    354.4us  void implicit_convolve_sgemm<float, float, 1024, 6, 7, 3, 3,
+  cudnn_implicit_precomp_gemm  C= 256 HW= 14  dram_x=   0.00 l2_x=    9.40 hw_flops/useful= 1.00 fma= 60.6% time=    210.4us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C= 256 HW= 14  dram_x=   4.59 l2_x=   29.06 hw_flops/useful= 1.00 fma= 33.8% time=    361.0us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C= 256 HW= 14  dram_x=   7.13 l2_x=   15.67 hw_flops/useful= 0.30 fma= 17.2% time=    213.4us  void flip_filter<float, float>;void fft2d_r2c_16x16<float>;a
+  cudnn_fft_tiling             C= 256 HW= 14  dram_x=  39.38 l2_x=   54.19 hw_flops/useful= 1.19 fma= 14.8% time=    813.8us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C= 256 HW= 14  dram_x=   0.28 l2_x=   33.10 hw_flops/useful= 0.61 fma= 42.0% time=    176.9us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C= 256 HW= 14  dram_x=   3.11 l2_x=   10.46 hw_flops/useful= 0.34 fma= 42.3% time=    139.0us  void winograd_nonfused::winogradForwardData4x4<float, float>
+  C0_naive_direct              C= 512 HW=  7  dram_x=   0.00 l2_x=   40.18 hw_flops/useful= 0.82 fma=  8.7% time=   1424.7us  k_naive_direct
+  C1_tiled_direct              C= 512 HW=  7  dram_x=   0.00 l2_x=   22.54 hw_flops/useful= 1.31 fma= 25.0% time=    664.9us  k_tiled_direct
+  C2_im2col_gemm               C= 512 HW=  7  dram_x=   1.82 l2_x=   27.02 hw_flops/useful= 1.06 fma= 34.1% time=    386.5us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C= 512 HW=  7  dram_x=   0.00 l2_x=   10.64 hw_flops/useful= 1.06 fma= 37.1% time=    344.8us  void k_sgemm<1, 1>
+  C4_winograd                  C= 512 HW=  7  dram_x=   3.18 l2_x=   20.79 hw_flops/useful= 0.58 fma= 36.9% time=    206.1us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C= 512 HW=  7  dram_x=   0.00 l2_x=   32.09 hw_flops/useful= 1.00 fma= 42.9% time=    356.0us  void implicit_convolve_sgemm<float, float, 128, 5, 5, 3, 3, 
+  cudnn_implicit_precomp_gemm  C= 512 HW=  7  dram_x=   0.00 l2_x=    9.99 hw_flops/useful= 1.06 fma= 39.7% time=    299.5us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C= 512 HW=  7  dram_x=   1.83 l2_x=   25.23 hw_flops/useful= 1.02 fma= 28.3% time=    466.1us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C= 512 HW=  7  dram_x=  38.15 l2_x=   53.70 hw_flops/useful= 1.17 fma= 13.7% time=    955.4us  void flip_filter<float, float>;void fft2d_r2c_16x16<float>;a
+  cudnn_fft_tiling             C= 512 HW=  7  dram_x= 154.65 l2_x=  191.41 hw_flops/useful= 4.64 fma= 14.3% time=   3186.3us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C= 512 HW=  7  dram_x=   1.06 l2_x=   25.64 hw_flops/useful= 0.61 fma= 43.5% time=    171.7us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C= 512 HW=  7  dram_x=   3.58 l2_x=   10.13 hw_flops/useful= 0.34 fma= 40.0% time=    154.8us  void winograd_nonfused::winogradForwardData4x4<float, float>
 GPU: NVIDIA L40S  energy counter: NO (time only)  torch 2.13.0+cu130  cuDNN 92000
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
@@ -670,31 +1185,31 @@ GPU: NVIDIA L40S  energy counter: NO (time only)  torch 2.13.0+cu130  cuDNN 9200
 
 Done. profile_manifest_torch.csv
 16 calls -> ncu_metrics_torch.csv, 175 kernels -> ncu_kernels_torch.csv
-  torch_cudnn_fp32             C=  64 HW= 56  dram_x=   0.00 l2_x=    7.33 hw_flops/useful= 0.54 fma= 39.6% time=    156.8us  void winograd::generateWinogradTilesKernel<0, float, float>;
-  torch_cudnn_fp32_nhwc        C=  64 HW= 56  dram_x=   1.82 l2_x=   11.68 hw_flops/useful= 0.47 fma= 22.2% time=    267.0us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
-  torch_unfold_gemm_fp32       C=  64 HW= 56  dram_x=   4.79 l2_x=   12.44 hw_flops/useful= 2.04 fma= 50.1% time=    621.8us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
-  torch_cudnn_tf32             C=  64 HW= 56  dram_x=   0.50 l2_x=    8.15 hw_flops/useful= 0.00 fma=  4.8% time=    127.4us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
-  torch_cudnn_fp32             C= 128 HW= 28  dram_x=   0.25 l2_x=   14.69 hw_flops/useful= 0.61 fma= 44.4% time=    173.4us  void winograd::generateWinogradTilesKernel<0, float, float>;
-  torch_cudnn_fp32_nhwc        C= 128 HW= 28  dram_x=   1.57 l2_x=   16.73 hw_flops/useful= 0.61 fma= 36.9% time=    213.5us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
-  torch_unfold_gemm_fp32       C= 128 HW= 28  dram_x=   4.67 l2_x=   15.09 hw_flops/useful= 1.14 fma= 51.7% time=    393.0us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
-  torch_cudnn_tf32             C= 128 HW= 28  dram_x=   1.23 l2_x=    8.86 hw_flops/useful= 0.00 fma=  3.2% time=    108.4us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
-  torch_cudnn_fp32             C= 256 HW= 14  dram_x=   0.16 l2_x=   22.67 hw_flops/useful= 0.61 fma= 46.5% time=    158.0us  void winograd::generateWinogradTilesKernel<0, float, float>;
-  torch_cudnn_fp32_nhwc        C= 256 HW= 14  dram_x=   1.47 l2_x=   24.91 hw_flops/useful= 0.61 fma= 42.0% time=    185.8us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
-  torch_unfold_gemm_fp32       C= 256 HW= 14  dram_x=   3.98 l2_x=   23.48 hw_flops/useful= 1.31 fma= 51.8% time=    386.7us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
-  torch_cudnn_tf32             C= 256 HW= 14  dram_x=   1.14 l2_x=   11.37 hw_flops/useful= 0.00 fma=  4.0% time=     98.5us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
-  torch_cudnn_fp32             C= 512 HW=  7  dram_x=   1.07 l2_x=   25.64 hw_flops/useful= 0.61 fma= 43.6% time=    174.6us  void winograd::generateWinogradTilesKernel<0, float, float>;
-  torch_cudnn_fp32_nhwc        C= 512 HW=  7  dram_x=   2.24 l2_x=   28.10 hw_flops/useful= 0.61 fma= 39.0% time=    200.0us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
-  torch_unfold_gemm_fp32       C= 512 HW=  7  dram_x=   1.96 l2_x=   29.55 hw_flops/useful= 2.61 fma= 55.6% time=    571.3us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
-  torch_cudnn_tf32             C= 512 HW=  7  dram_x=   1.02 l2_x=   12.48 hw_flops/useful= 0.00 fma=  4.3% time=    101.3us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C=  64 HW= 56  dram_x=   0.00 l2_x=    7.33 hw_flops/useful= 0.54 fma= 39.6% time=    150.6us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C=  64 HW= 56  dram_x=   1.80 l2_x=   11.67 hw_flops/useful= 0.47 fma= 22.2% time=    265.1us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C=  64 HW= 56  dram_x=   4.80 l2_x=   12.44 hw_flops/useful= 2.04 fma= 50.2% time=    610.7us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C=  64 HW= 56  dram_x=   0.50 l2_x=    8.15 hw_flops/useful= 0.00 fma=  5.8% time=    115.8us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C= 128 HW= 28  dram_x=   0.28 l2_x=   18.90 hw_flops/useful= 0.53 fma= 37.6% time=    175.2us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C= 128 HW= 28  dram_x=   1.57 l2_x=   16.73 hw_flops/useful= 0.61 fma= 36.8% time=    211.2us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C= 128 HW= 28  dram_x=   4.67 l2_x=   15.08 hw_flops/useful= 1.14 fma= 51.6% time=    388.7us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C= 128 HW= 28  dram_x=   1.19 l2_x=    8.84 hw_flops/useful= 0.00 fma=  3.3% time=    106.0us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C= 256 HW= 14  dram_x=   0.18 l2_x=   22.67 hw_flops/useful= 0.61 fma= 46.5% time=    159.9us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C= 256 HW= 14  dram_x=   1.52 l2_x=   24.90 hw_flops/useful= 0.61 fma= 41.9% time=    185.1us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C= 256 HW= 14  dram_x=   3.98 l2_x=   23.48 hw_flops/useful= 1.31 fma= 51.7% time=    384.2us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C= 256 HW= 14  dram_x=   1.15 l2_x=   11.36 hw_flops/useful= 0.00 fma=  4.0% time=     97.1us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C= 512 HW=  7  dram_x=   1.07 l2_x=   25.64 hw_flops/useful= 0.61 fma= 43.5% time=    170.2us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C= 512 HW=  7  dram_x=   2.29 l2_x=   28.10 hw_flops/useful= 0.61 fma= 39.0% time=    199.7us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C= 512 HW=  7  dram_x=   1.93 l2_x=   29.55 hw_flops/useful= 2.61 fma= 55.6% time=    569.2us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C= 512 HW=  7  dram_x=   1.01 l2_x=   12.48 hw_flops/useful= 0.00 fma=  4.3% time=    102.5us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
 wrote ncu_metrics.csv ncu_kernels.csv (+ _torch)
-### 3/4 locked-clock sweep  Mon Nov  2 09:52:10 AM UTC 2026
+### 3/4 locked-clock sweep  Wed Nov 18 05:46:33 PM UTC 2026
 ### SM clock locked at 2100 MHz
 GPU clocks set to "(gpuClkMin 2100, gpuClkMax 2100)" for GPU 00000000:B1:00.0
 All done.
+idle at 2100 MHz: 70.2214 W
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 77.08 W
+Idle power: 70.22 W (given with --idle_W)
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
@@ -706,16 +1221,16 @@ Idle power: 77.08 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256       540.4    156.2360    114.5845    287.4    13.69    15.487
-  C2_im2col_gemm               all          256       748.2    257.7729    200.1026    342.7     9.89    27.045
-  C2_im2col_gemm               im2col       256       370.5    129.4383    100.8795    347.2    19.97    13.635
-  C2_im2col_gemm               gemm         256       380.7    130.5928    101.2505    340.9    19.44    13.685
-  C3_implicit_gemm             all          256       266.4     90.0262     69.4902    336.2    27.77     9.392
-  C4_winograd                  all          256       526.9    157.0141    116.3973    296.3    14.04    15.732
-  C4_winograd                  filter_tf    256         1.5      0.1618      0.0468    107.9  4959.88     0.006
-  C4_winograd                  input_tf     256       168.3     42.6438     29.6736    251.9    43.97     4.011
-  C4_winograd                  gemm         256       270.8     90.1944     69.3242    331.5    27.33     9.370
-  C4_winograd                  output_tf    256       156.1     37.5463     25.5126    239.3    47.39     3.448
+  C1_tiled_direct              all          256       540.4    153.3250    115.3799    282.2    13.69    15.595
+  C2_im2col_gemm               all          256       724.2    253.5076    202.6518    347.8    10.22    27.390
+  C2_im2col_gemm               im2col       256       357.6    126.1718    101.0582    351.0      nan    13.659
+  C2_im2col_gemm               gemm         256       366.7    129.5166    103.7683    351.2      nan    14.025
+  C3_implicit_gemm             all          256       263.2     88.4033     69.9189    334.2    28.11     9.450
+  C4_winograd                  all          256       531.4    153.1568    115.8388    286.8    13.92    15.657
+  C4_winograd                  filter_tf    256         1.5      0.1533      0.0490    102.7      nan     0.007
+  C4_winograd                  input_tf     256       169.0     41.5403     29.6734    244.5      nan     4.011
+  C4_winograd                  gemm         256       270.0     87.2352     68.2729    321.2      nan     9.228
+  C4_winograd                  output_tf    256       156.5     36.5145     25.5221    231.9      nan     3.450
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
@@ -727,20 +1242,20 @@ Idle power: 77.08 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256       756.1    204.7283    146.4450    269.4     9.78    19.793
-  C2_im2col_gemm               all          256       360.4    125.5661     97.7853    346.5    20.53    13.216
-  C2_im2col_gemm               im2col       256        87.0     29.7480     23.0441    340.2    85.07     3.115
-  C2_im2col_gemm               gemm         256       283.0     92.7239     70.9074    325.5    26.14     9.584
-  C3_implicit_gemm             all          256       307.7     92.8752     69.1584    300.0    24.05     9.347
-  C4_winograd                  all          256       177.7     60.6615     46.9638    339.9    41.63     6.348
-  C4_winograd                  filter_tf    256         2.9      0.5422      0.3219    188.9  2588.41     0.044
-  C4_winograd                  input_tf     256        12.5      3.3093      2.3439    263.0   590.75     0.317
-  C4_winograd                  gemm         256       137.1     45.4046     34.8392    329.4    53.98     4.709
-  C4_winograd                  output_tf    256         7.4      2.4170      1.8445    323.8   996.08     0.249
+  C1_tiled_direct              all          256       756.4    202.5372    149.4216    265.9     9.78    20.196
+  C2_im2col_gemm               all          256       361.4    122.2737     96.8954    336.6    20.47    13.096
+  C2_im2col_gemm               im2col       256        90.3     31.7473     25.4080    350.3      nan     3.434
+  C2_im2col_gemm               gemm         256       282.9     92.3799     72.5149    324.9      nan     9.801
+  C3_implicit_gemm             all          256       308.0     94.4903     72.8606    304.9    24.02     9.848
+  C4_winograd                  all          256       177.6     62.7300     50.2596    351.2    41.66     6.793
+  C4_winograd                  filter_tf    256         2.8      0.5449      0.3468    192.4      nan     0.047
+  C4_winograd                  input_tf     256        12.5      3.3241      2.4466    264.9      nan     0.331
+  C4_winograd                  gemm         256       136.6     44.6660     35.0758    325.2      nan     4.741
+  C4_winograd                  output_tf    256         7.5      2.4049      1.8793    319.6      nan     0.254
 
 Done. results_clocks.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 83.34 W
+Idle power: 70.22 W (given with --idle_W)
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.598e-06 tol=1e-03 PASS
@@ -749,7 +1264,7 @@ Idle power: 83.34 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                192.6      68.1111    352.0    38.42     7.037
+  torch_cudnn_fp32                193.5      67.0211    344.7    38.25     7.222
 
 === dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.864e-06 tol=1e-03 PASS
@@ -758,16 +1273,16 @@ Idle power: 83.34 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                183.6      64.0897    347.6    40.29     6.594
+  torch_cudnn_fp32                184.3      64.9092    350.4    40.14     7.023
 
 Done. results_clocks_torch.csv
 ### SM clock locked at 1800 MHz
 GPU clocks set to "(gpuClkMin 1800, gpuClkMax 1800)" for GPU 00000000:B1:00.0
 All done.
+idle at 1800 MHz: 73.8336 W
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 82.42 W
+Idle power: 73.83 W (given with --idle_W)
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
@@ -779,16 +1294,16 @@ Idle power: 82.42 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256       628.1    162.3380    110.5698    256.8    11.78    14.944
-  C2_im2col_gemm               all          256       753.7    262.0374    199.9175    346.0     9.82    27.020
-  C2_im2col_gemm               im2col       256       371.6    129.9629     99.3391    348.1    19.91    13.426
-  C2_im2col_gemm               gemm         256       384.8    133.2291    101.5140    344.5    19.23    13.720
-  C3_implicit_gemm             all          256       286.2     95.1180     71.5311    330.5    25.85     9.668
-  C4_winograd                  all          256       543.0    160.2299    115.4746    293.4    13.63    15.607
-  C4_winograd                  filter_tf    256         1.7      0.1792      0.0386    104.4  4335.39     0.005
-  C4_winograd                  input_tf     256       169.3     42.3634     28.4104    248.6    43.70     3.840
-  C4_winograd                  gemm         256       278.7     90.6494     67.6770    322.9    26.54     9.147
-  C4_winograd                  output_tf    256       156.3     37.2208     24.3380    236.8    47.33     3.289
+  C1_tiled_direct              all          256       628.2    158.9071    112.5271    251.3    11.78    15.209
+  C2_im2col_gemm               all          256       734.0    253.9846    199.7898    344.4    10.08    27.003
+  C2_im2col_gemm               im2col       256       363.6    128.0124    101.1659    349.7      nan    13.673
+  C2_im2col_gemm               gemm         256       376.0    132.3408    104.5779    350.2      nan    14.135
+  C3_implicit_gemm             all          256       285.2     93.5842     72.5235    325.9    25.94     9.802
+  C4_winograd                  all          256       545.4    154.6286    114.3590    281.5    13.57    15.457
+  C4_winograd                  filter_tf    256         1.7      0.1704      0.0435     98.6      nan     0.006
+  C4_winograd                  input_tf     256       169.7     42.7849     30.2544    250.8      nan     4.089
+  C4_winograd                  gemm         256       278.6     88.8480     68.2745    317.3      nan     9.228
+  C4_winograd                  output_tf    256       156.8     36.4589     24.8839    231.0      nan     3.363
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
@@ -800,20 +1315,20 @@ Idle power: 82.42 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256       910.6    215.3474    140.2934    234.5     8.12    18.962
-  C2_im2col_gemm               all          256       411.0    125.8485     91.9756    304.5    18.00    12.431
-  C2_im2col_gemm               im2col       256        86.3     30.4086     23.2978    350.2    85.76     3.149
-  C2_im2col_gemm               gemm         256       321.6     93.8129     67.3106    289.8    23.01     9.098
-  C3_implicit_gemm             all          256       354.6     96.0548     66.8259    269.1    20.86     9.032
-  C4_winograd                  all          256       177.1     60.7063     46.1112    340.9    41.78     6.232
-  C4_winograd                  filter_tf    256         3.2      0.5605      0.2973    174.6  2316.45     0.040
-  C4_winograd                  input_tf     256        13.9      3.3357      2.1883    238.5   531.45     0.296
-  C4_winograd                  gemm         256       146.1     45.0368     32.9941    306.0    50.64     4.459
-  C4_winograd                  output_tf    256         8.2      2.4097      1.7343    292.7   902.80     0.234
+  C1_tiled_direct              all          256       880.6    210.3849    145.3671    236.8     8.40    19.648
+  C2_im2col_gemm               all          256       411.1    125.7999     95.4435    303.6    18.00    12.900
+  C2_im2col_gemm               im2col       256        90.0     31.4319     24.7903    347.5      nan     3.351
+  C2_im2col_gemm               gemm         256       321.6     93.0637     69.3211    287.9      nan     9.369
+  C3_implicit_gemm             all          256       354.9     95.6566     69.4560    268.1    20.85     9.388
+  C4_winograd                  all          256       177.9     62.1541     49.0199    347.2    41.59     6.625
+  C4_winograd                  filter_tf    256         3.1      0.5582      0.3262    176.9      nan     0.044
+  C4_winograd                  input_tf     256        13.9      3.3537      2.3297    240.5      nan     0.315
+  C4_winograd                  gemm         256       146.5     45.4682     34.6517    308.9      nan     4.683
+  C4_winograd                  output_tf    256         8.2      2.4247      1.8178    293.5      nan     0.246
 
 Done. results_clocks.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 81.48 W
+Idle power: 73.83 W (given with --idle_W)
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.598e-06 tol=1e-03 PASS
@@ -822,7 +1337,7 @@ Idle power: 81.48 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                191.6      65.8920    342.3    38.62     6.796
+  torch_cudnn_fp32                193.1      66.9722    344.9    38.31     7.125
 
 === dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.864e-06 tol=1e-03 PASS
@@ -831,16 +1346,16 @@ Idle power: 81.48 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                183.0      64.5266    350.5    40.42     6.706
+  torch_cudnn_fp32                184.3      62.5392    336.9    40.15     6.614
 
 Done. results_clocks_torch.csv
 ### SM clock locked at 1500 MHz
 GPU clocks set to "(gpuClkMin 1500, gpuClkMax 1500)" for GPU 00000000:B1:00.0
 All done.
+idle at 1500 MHz: 73.1140 W
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 80.66 W
+Idle power: 73.11 W (given with --idle_W)
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
@@ -852,16 +1367,16 @@ Idle power: 80.66 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256       753.3    171.2119    110.4459    226.1     9.82    14.928
-  C2_im2col_gemm               all          256       783.4    272.4750    209.2820    345.7     9.44    28.286
-  C2_im2col_gemm               im2col       256       414.3    135.6224    102.2042    325.3    17.86    13.814
-  C2_im2col_gemm               gemm         256       383.2    132.8323    101.9190    344.4    19.31    13.775
-  C3_implicit_gemm             all          256       332.6     95.6719     68.8432    285.9    22.24     9.305
-  C4_winograd                  all          256       569.4    161.1005    115.1744    281.2    12.99    15.567
-  C4_winograd                  filter_tf    256         2.0      0.1939      0.0360     98.5  3778.78     0.005
-  C4_winograd                  input_tf     256       171.0     41.4040     27.6081    240.8    43.26     3.731
-  C4_winograd                  gemm         256       300.9     92.7734     68.5022    306.7    24.59     9.259
-  C4_winograd                  output_tf    256       156.6     36.0715     23.4408    228.7    47.25     3.168
+  C1_tiled_direct              all          256       753.3    164.9357    109.8561    217.6     9.82    14.848
+  C2_im2col_gemm               all          256       784.1    259.2329    201.9014    328.2     9.44    27.289
+  C2_im2col_gemm               im2col       256       414.4    131.1700    100.8695    314.6      nan    13.633
+  C2_im2col_gemm               gemm         256       372.9    129.6054    102.3386    345.4      nan    13.832
+  C3_implicit_gemm             all          256       332.8     96.9195     72.5879    289.0    22.23     9.811
+  C4_winograd                  all          256       571.6    155.8227    114.0292    271.1    12.94    15.412
+  C4_winograd                  filter_tf    256         2.0      0.1855      0.0416     93.7      nan     0.006
+  C4_winograd                  input_tf     256       170.9     40.7584     28.2666    237.2      nan     3.820
+  C4_winograd                  gemm         256       300.9     90.5630     68.5617    299.3      nan     9.267
+  C4_winograd                  output_tf    256       157.1     35.5392     24.0564    224.9      nan     3.251
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
@@ -873,20 +1388,20 @@ Idle power: 80.66 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256      1380.5    258.2372    146.8821    188.8     5.36    19.852
-  C2_im2col_gemm               all          256       595.4    147.7375     99.7075    253.2    12.43    13.476
-  C2_im2col_gemm               im2col       256       123.6     34.0405     24.0696    282.4    59.85     3.253
-  C2_im2col_gemm               gemm         256       402.1    100.3230     67.8907    249.0    18.40     9.176
-  C3_implicit_gemm             all          256       423.9     99.8975     65.7069    233.8    17.46     8.881
-  C4_winograd                  all          256       199.6     62.7516     46.6485    312.6    37.06     6.305
-  C4_winograd                  filter_tf    256         4.2      0.6556      0.3162    155.9  1758.42     0.043
-  C4_winograd                  input_tf     256        18.9      3.7466      2.2196    198.6   390.85     0.300
-  C4_winograd                  gemm         256       204.8     51.2872     34.7682    255.2    36.13     4.699
-  C4_winograd                  output_tf    256        10.9      2.6232      1.7427    246.2   677.81     0.236
+  C1_tiled_direct              all          256      1056.0    222.5681    145.3581    209.7     7.01    19.646
+  C2_im2col_gemm               all          256       486.4    131.1049     95.5438    268.0    15.21    12.914
+  C2_im2col_gemm               im2col       256       102.0     32.5029     25.0425    316.5      nan     3.385
+  C2_im2col_gemm               gemm         256       384.3     97.0018     68.9030    250.9      nan     9.313
+  C3_implicit_gemm             all          256       423.9     99.5585     68.5634    233.6    17.45     9.267
+  C4_winograd                  all          256       200.3     64.1449     49.4995    318.0    36.94     6.690
+  C4_winograd                  filter_tf    256         3.5      0.5815      0.3250    164.9      nan     0.044
+  C4_winograd                  input_tf     256        15.5      3.4062      2.2752    219.0      nan     0.308
+  C4_winograd                  gemm         256       168.0     46.1675     33.8845    273.1      nan     4.580
+  C4_winograd                  output_tf    256         9.2      2.4602      1.7887    266.5      nan     0.242
 
 Done. results_clocks.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 77.06 W
+Idle power: 73.11 W (given with --idle_W)
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.598e-06 tol=1e-03 PASS
@@ -895,7 +1410,7 @@ Idle power: 77.06 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                204.7      65.8276    320.0    36.15     6.766
+  torch_cudnn_fp32                204.9      67.5543    327.8    36.12     7.106
 
 === dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.864e-06 tol=1e-03 PASS
@@ -904,16 +1419,16 @@ Idle power: 77.06 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                205.9      64.2806    310.5    35.94     6.544
+  torch_cudnn_fp32                205.8      64.6251    311.8    35.95     6.701
 
 Done. results_clocks_torch.csv
 ### SM clock locked at 1200 MHz
 GPU clocks set to "(gpuClkMin 1200, gpuClkMax 1200)" for GPU 00000000:B1:00.0
 All done.
+idle at 1200 MHz: 71.7494 W
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 78.08 W
+Idle power: 71.75 W (given with --idle_W)
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
@@ -925,16 +1440,16 @@ Idle power: 78.08 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256       940.9    180.0799    106.6074    190.5     7.86    14.409
-  C2_im2col_gemm               all          256       909.3    274.3791    203.3792    299.5     8.14    27.488
-  C2_im2col_gemm               im2col       256       503.2    141.8137    102.5217    280.1    14.70    13.857
-  C2_im2col_gemm               gemm         256       403.6    136.5438    105.0264    335.7    18.33    14.195
-  C3_implicit_gemm             all          256       407.5    101.8993     70.0778    248.3    18.15     9.472
-  C4_winograd                  all          256       588.3    158.3644    112.4268    267.2    12.58    15.195
-  C4_winograd                  filter_tf    256         2.3      0.2017      0.0249     88.5  3268.06     0.003
-  C4_winograd                  input_tf     256       171.5     40.4152     27.0223    234.0    43.14     3.652
-  C4_winograd                  gemm         256       316.9     91.2932     66.5452    286.1    23.34     8.994
-  C4_winograd                  output_tf    256       156.9     35.5754     23.3277    225.3    47.17     3.153
+  C1_tiled_direct              all          256       940.9    181.1129    113.6011    191.5     7.86    15.354
+  C2_im2col_gemm               all          256       909.5    270.3148    205.0594    295.3     8.14    27.715
+  C2_im2col_gemm               im2col       256       503.3    141.7019    105.5894    280.0      nan    14.271
+  C2_im2col_gemm               gemm         256       404.1    131.9601    102.9688    325.0      nan    13.917
+  C3_implicit_gemm             all          256       407.7     96.8400     67.5863    235.9    18.15     9.135
+  C4_winograd                  all          256       591.5    153.6863    111.2431    258.3    12.51    15.035
+  C4_winograd                  filter_tf    256         2.3      0.2073      0.0432     90.1      nan     0.006
+  C4_winograd                  input_tf     256       171.2     39.5747     27.2904    230.0      nan     3.689
+  C4_winograd                  gemm         256       316.0     90.1401     67.4684    283.6      nan     9.119
+  C4_winograd                  output_tf    256       157.2     34.7030     23.4215    219.1      nan     3.166
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
@@ -946,20 +1461,20 @@ Idle power: 78.08 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256      1317.9    233.1155    130.2064    175.9     5.61    17.598
-  C2_im2col_gemm               all          256       604.8    136.7481     89.5200    224.5    12.23    12.099
-  C2_im2col_gemm               im2col       256       125.7     33.2970     23.4824    262.9    58.86     3.174
-  C2_im2col_gemm               gemm         256       479.0    101.6730     64.2739    211.1    15.45     8.687
-  C3_implicit_gemm             all          256       526.2    103.7468     62.6586    195.9    14.06     8.469
-  C4_winograd                  all          256       231.9     64.6865     46.5804    277.5    31.91     6.296
-  C4_winograd                  filter_tf    256         3.8      0.5789      0.2808    150.9  1938.00     0.038
-  C4_winograd                  input_tf     256        16.2      3.3546      2.0902    206.0   456.90     0.283
-  C4_winograd                  gemm         256       200.9     47.7125     32.0273    235.8    36.83     4.329
-  C4_winograd                  output_tf    256        10.4      2.4937      1.6807    238.2   710.58     0.227
+  C1_tiled_direct              all          256      1317.9    235.1623    140.6056    177.4     5.61    19.004
+  C2_im2col_gemm               all          256       604.8    136.3621     92.9679    223.8    12.23    12.565
+  C2_im2col_gemm               im2col       256       125.7     34.3060     25.2868    271.6      nan     3.418
+  C2_im2col_gemm               gemm         256       478.9    100.9734     66.6123    209.5      nan     9.003
+  C3_implicit_gemm             all          256       526.1    105.0186     67.2706    198.3    14.06     9.092
+  C4_winograd                  all          256       232.1     64.3109     47.6610    275.3    31.88     6.442
+  C4_winograd                  filter_tf    256         3.8      0.5754      0.3046    151.6      nan     0.041
+  C4_winograd                  input_tf     256        16.2      3.3160      2.1529    203.6      nan     0.291
+  C4_winograd                  gemm         256       200.9     47.3530     32.9389    234.2      nan     4.452
+  C4_winograd                  output_tf    256        10.6      2.4735      1.7158    233.1      nan     0.232
 
 Done. results_clocks.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 76.06 W
+Idle power: 71.75 W (given with --idle_W)
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.385e-06 tol=1e-03 PASS
@@ -968,7 +1483,7 @@ Idle power: 76.06 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                230.3      67.2441    290.5    32.12     6.721
+  torch_cudnn_fp32                230.8      67.7272    291.2    32.06     6.916
 
 === dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=2.864e-06 tol=1e-03 PASS
@@ -977,16 +1492,16 @@ Idle power: 76.06 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                255.3      66.2631    257.7    28.98     6.331
+  torch_cudnn_fp32                255.3      66.4433    258.6    28.98     6.504
 
 Done. results_clocks_torch.csv
 ### SM clock locked at 900 MHz
 GPU clocks set to "(gpuClkMin 900, gpuClkMax 900)" for GPU 00000000:B1:00.0
 All done.
+idle at 900 MHz: 69.9786 W
 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
 Energy method: counter
-Measuring idle power for 3.0 s ...
-Idle power: 73.75 W
+Idle power: 69.98 W (given with --idle_W)
 
 === dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
@@ -998,16 +1513,16 @@ Idle power: 73.75 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256      1254.1    194.3036    101.8209    154.1     5.90    13.762
-  C2_im2col_gemm               all          256      1178.9    293.4484    206.5091    247.7     6.28    27.911
-  C2_im2col_gemm               im2col       256       660.8    153.6225    104.8887    230.8    11.20    14.177
-  C2_im2col_gemm               gemm         256       518.0    148.6369    110.4337    285.1    14.28    14.926
-  C3_implicit_gemm             all          256       541.4    105.0081     65.0822    192.9    13.67     8.796
-  C4_winograd                  all          256       676.4    161.6698    111.7865    237.5    10.94    15.109
-  C4_winograd                  filter_tf    256         2.8      0.2363      0.0315     84.6  2664.39     0.004
-  C4_winograd                  input_tf     256       171.8     38.7248     26.0585    223.8    43.08     3.522
-  C4_winograd                  gemm         256       389.3     97.9250     69.2166    249.8    19.01     9.355
-  C4_winograd                  output_tf    256       157.3     33.6532     22.0553    212.5    47.05     2.981
+  C1_tiled_direct              all          256      1254.0    193.2474    105.4918    153.2     5.90    14.258
+  C2_im2col_gemm               all          256      1178.6    298.8561    216.3809    252.2     6.28    29.246
+  C2_im2col_gemm               im2col       256       660.9    151.9908    105.7441    228.3      nan    14.292
+  C2_im2col_gemm               gemm         256       518.1    144.0503    107.7928    276.2      nan    14.569
+  C3_implicit_gemm             all          256       541.5    101.9364     64.0441    187.1    13.66     8.656
+  C4_winograd                  all          256       679.9    160.5847    113.0041    234.7    10.88    15.273
+  C4_winograd                  filter_tf    256         2.8      0.2329      0.0351     81.7      nan     0.005
+  C4_winograd                  input_tf     256       171.9     38.7021     26.6758    224.0      nan     3.605
+  C4_winograd                  gemm         256       388.5     97.8906     70.7047    250.7      nan     9.556
+  C4_winograd                  output_tf    256       157.7     33.2642     22.2312    209.5      nan     3.005
 
 === dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
   check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
@@ -1019,20 +1534,20 @@ Idle power: 73.75 W
   trial 3/3 done
 
   variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
-  C1_tiled_direct              all          256      1753.9    252.0953    122.7536    142.9     4.22    16.591
-  C2_im2col_gemm               all          256       803.7    146.3959     87.1227    181.0     9.21    11.775
-  C2_im2col_gemm               im2col       256       166.6     36.2076     23.9216    215.8    44.41     3.233
-  C2_im2col_gemm               gemm         256       637.2    107.5102     60.5201    167.6    11.61     8.180
-  C3_implicit_gemm             all          256       697.7    112.9693     61.5186    160.7    10.60     8.315
-  C4_winograd                  all          256       300.2     68.8529     46.7149    228.3    24.65     6.314
-  C4_winograd                  filter_tf    256         4.6      0.6101      0.2708    131.9  1608.13     0.037
-  C4_winograd                  input_tf     256        18.2      3.3043      1.9609    180.3   406.17     0.265
-  C4_winograd                  gemm         256       263.9     50.7534     31.2893    191.2    28.03     4.229
-  C4_winograd                  output_tf    256        13.5      2.5647      1.5656    188.1   546.08     0.212
+  C1_tiled_direct              all          256      1753.9    250.5300    127.7934    142.1     4.22    17.272
+  C2_im2col_gemm               all          256       803.8    145.0788     88.8307    179.0     9.20    12.006
+  C2_im2col_gemm               im2col       256       166.6     37.2695     25.6101    222.3      nan     3.461
+  C2_im2col_gemm               gemm         256       637.2    106.9193     62.3293    166.7      nan     8.424
+  C3_implicit_gemm             all          256       697.7    109.7293     60.9076    156.3    10.61     8.232
+  C4_winograd                  all          256       300.3     67.9884     46.9721    225.3    24.64     6.349
+  C4_winograd                  filter_tf    256         4.6      0.6026      0.2798    129.6      nan     0.038
+  C4_winograd                  input_tf     256        18.2      3.2718      1.9982    178.9      nan     0.270
+  C4_winograd                  gemm         256       264.0     49.2266     30.7529    185.6      nan     4.156
+  C4_winograd                  output_tf    256        13.7      2.5557      1.5994    185.9      nan     0.216
 
 Done. results_clocks.csv
 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130  cuDNN 92000
-Idle power: 71.66 W
+Idle power: 69.98 W (given with --idle_W)
 
 === dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.385e-06 tol=1e-03 PASS
@@ -1041,7 +1556,7 @@ Idle power: 71.66 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                279.7      70.5296    250.6    26.45     6.823
+  torch_cudnn_fp32                279.8      70.3701    249.8    26.45     6.865
 
 === dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
   check torch_cudnn_fp32         max_abs=1.681e-06 tol=1e-03 PASS
@@ -1050,17 +1565,11 @@ Idle power: 71.66 W
   trial 3/3 done
 
   variant                       time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
-  torch_cudnn_fp32                331.2      74.9863    225.1    22.34     6.927
+  torch_cudnn_fp32                331.1      73.2007    219.6    22.35     6.762
 
 Done. results_clocks_torch.csv
 Done -> results_clocks.csv results_clocks_torch.csv (the sm_mhz column holds the clock each row actually ran at)
-### 4/4 plots  Mon Nov  2 10:18:11 AM UTC 2026
-Traceback (most recent call last):
-  File "/home/sachi/kernel-energy-bench/experiments/conv/scripts/plot.py", line 10, in <module>
-    import matplotlib
-ModuleNotFoundError: No module named 'matplotlib'
-Traceback (most recent call last):
-  File "/home/sachi/kernel-energy-bench/experiments/conv/scripts/plot.py", line 10, in <module>
-    import matplotlib
-ModuleNotFoundError: No module named 'matplotlib'
-done: Mon Nov  2 10:18:11 AM UTC 2026
+### 4/4 plots  Wed Nov 18 06:14:46 PM UTC 2026
+plots -> plots
+plots -> plots
+done: Wed Nov 18 06:14:49 PM UTC 2026
