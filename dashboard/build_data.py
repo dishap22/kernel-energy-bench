@@ -57,11 +57,22 @@ def kernels_at_default_clock():
             g = g[g.setting == "default"].assign(workload=name, setup=setup)
             parts.append(g)
 
-    # conv: whole convolutions only (phase "all"), with normal, ReLU and all-zero inputs
+    # conv: whole convolutions only (phase "all"), with normal, ReLU and all-zero inputs.
+    # Normal inputs come from the main sweep (5 trials); results_dist.csv also holds a 3-trial normal run, used
+    # only as the reference inside that file, so it is dropped here rather than mixed into the median.
     normal = pd.concat([pd.read_csv(CONV / "results.csv"), pd.read_csv(CONV / "results_torch.csv")]).assign(dist="normal")
-    conv = pd.concat([normal, pd.read_csv(CONV / "results_dist.csv")])
+    dist = pd.read_csv(CONV / "results_dist.csv")
+    conv = pd.concat([normal, dist[dist.dist != "normal"]])
     conv = conv[conv.phase == "all"].copy()
-    conv["setup"] = conv.dist.map({"normal": "Normal inputs", "relu": "ReLU inputs (half zeros)", "zeros": "All-zero inputs"})
+    # C0 runs at two block sizes: keep its lowest-energy one, as the conv plots do
+    conv = conv.sort_values("energy_mJ").drop_duplicates(["dist", "C", "H", "W", "K", "variant"])
+    # the conv sweep may run with the SM clock locked (LOCK_CLOCK): name the clock in the setup. An unthrottled
+    # row below the boost clock (~2520 MHz) was locked; anything else is the default clock.
+    locked = (conv.throttle_mask == 0) & (conv.sm_mhz < 2400)
+    lock = conv.sm_mhz.where(locked).median()
+    clock = f" · SM locked at {lock:.0f} MHz" if locked.all() else ""
+    conv["setup"] = conv.dist.map({"normal": "Normal inputs", "relu": "ReLU inputs (half zeros)",
+                                   "zeros": "All-zero inputs"}) + clock
     conv["shape"] = conv_shape(conv)
     conv = conv.sort_values("H", ascending=False)
     parts.append(conv.groupby(["setup", "shape", "variant"], sort=False)

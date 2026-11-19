@@ -107,7 +107,7 @@
   <section id="overview">
     <div class="tiles">
       <div class="tile"><span class="label">Fastest kernel used least energy</span><span class="big" id="tile-same">—</span>
-        <span class="muted">Shapes across all five workloads, default clock</span></div>
+        <span class="muted">Shapes across all five workloads, default clock (convolution: SM locked at 1200 MHz)</span></div>
       <div class="tile"><span class="label">Worst extra energy from picking the fastest</span><span class="big bad" id="tile-worst">—</span>
         <span class="muted" id="tile-worst-where"></span></div>
       <div class="tile"><span class="label">Energy saved by the best SM clock lock</span><span class="big good" id="tile-clock">—</span>
@@ -137,7 +137,7 @@
   <section id="kernels" hidden>
     <div class="block">
       <h2>Time and energy of every kernel, one shape at a time</h2>
-      <p class="muted">Default clock, median of repeats, both axes logarithmic. Green is the least-energy kernel, the ringed dot the fastest.
+      <p class="muted">Default clock (convolution: SM clock locked, as named in its setup), median of repeats, both axes logarithmic. Green is the least-energy kernel, the ringed dot the fastest.
         Kernels on the dashed line are not beaten on both time and energy by any other kernel.</p>
       <div class="controls">
         <label>Workload <select id="k-workload"></select></label>
@@ -240,9 +240,10 @@
     <dl>
       <dt>Energy per call</dt><dd>Whole-board energy from the GPU's NVML energy counter. One call is far shorter than the counter's update, so each kernel is replayed back to back for 5 to 10 seconds and the energy divided by the number of calls. Idle power is not subtracted.</dd>
       <dt>Default clock</dt><dd>No clock lock: the SM clock boosts to about 2520 MHz until the 350 W power cap pulls it down.</dd>
+      <dt>Convolution clock</dt><dd>The convolution kernels were measured with the SM clock locked at 1200 MHz, below the power cap, so no row was throttled and energy is not simply 350 W × time. At the default clock every convolution kernel sits at the cap. The conv rows also include cuDNN with each algorithm forced (<code>cudnn_*</code>).</dd>
       <dt>Locked clock</dt><dd>Set with nvidia-smi. Heavy kernels can still run below the lock when they hit the power cap; the SM clock view shows the clock actually reached.</dd>
-      <dt>Repeats</dt><dd>Softmax, LayerNorm and MoE: median of 5 repeats (spread about 1%). Conv and attention: single runs averaged over 3 trials.</dd>
-      <dt>Setup</dt><dd>Softmax, LayerNorm, MoE: 256 MB tensors that come from DRAM, or 16 MB tensors that stay in the 96 MB L2. Conv: normal inputs, ReLU outputs (half zeros) or all zeros.</dd>
+      <dt>Repeats</dt><dd>Softmax, LayerNorm and MoE: median of 5 repeats (spread about 1%). Conv: 5 trials (3 for the ReLU and all-zero inputs) with the variant order shuffled. Attention: single runs averaged over 3 trials.</dd>
+      <dt>Setup</dt><dd>Softmax, LayerNorm, MoE: 256 MB tensors that come from DRAM, or 16 MB tensors that stay in the 96 MB L2. Conv: normal inputs, ReLU outputs (half zeros) or all zeros; whole convolutions only, C0 at its lowest-energy block size.</dd>
     </dl>
   </details>
 </main>
