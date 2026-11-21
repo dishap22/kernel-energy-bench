@@ -93,6 +93,10 @@ Scored against the committed profiles and clock sweeps. Each run writes one row 
 python experiments/profiling/predict_clock.py results/NVIDIA_L40S/profile_softmax_main.csv results/NVIDIA_L40S/softmax_clocks.csv --out results/NVIDIA_L40S/clock_prediction_softmax.csv
 python experiments/profiling/predict_clock.py results/NVIDIA_L40S/profile_layernorm_main.csv results/NVIDIA_L40S/layernorm_clocks.csv --out results/NVIDIA_L40S/clock_prediction_layernorm.csv
 python experiments/profiling/predict_clock.py results/NVIDIA_L40S/profile_moe_main.csv results/NVIDIA_L40S/moe_clocks.csv --calib torch@1048576x64 --out results/NVIDIA_L40S/clock_prediction_moe.csv
+# the later sweeps at the other expert counts, each calibrated on its own DRAM shape
+python experiments/profiling/predict_clock.py results/NVIDIA_L40S/profile_moe_main.csv results/NVIDIA_L40S/moe_clocks_e8.csv --calib torch@8388608x8 --out results/NVIDIA_L40S/clock_prediction_moe_e8.csv
+python experiments/profiling/predict_clock.py results/NVIDIA_L40S/profile_moe_main.csv results/NVIDIA_L40S/moe_clocks_e16.csv --calib torch@4194304x16 --out results/NVIDIA_L40S/clock_prediction_moe_e16.csv
+python experiments/profiling/predict_clock.py results/NVIDIA_L40S/profile_moe_main.csv results/NVIDIA_L40S/moe_clocks_e256.csv --calib torch@262144x256 --out results/NVIDIA_L40S/clock_prediction_moe_e256.csv
 ```
 
 MoE has no 16384×4096 shape, so it calibrates on its own torch baseline at 1048576×64. Only `time_s` in the profile CSVs has the nanosecond unit bug, and this script doesn't read it.
@@ -102,7 +106,12 @@ MoE has no 16384×4096 shape, so it calibrates on its own torch baseline at 1048
 | Softmax | 20 | 19 | 13 | 0.0% | 21.6% | 5.9% |
 | LayerNorm | 11 | 11 | 7 | 0.0% | 0.0% | 6.7% |
 | MoE routing (64 experts) | 21 | 17 | 16 | 0.0% | 15.5% | 4.0% |
+| MoE routing (8 experts) | 21 | 19 | 19 | 0.0% | 0.4% | 1.9% |
+| MoE routing (16 experts) | 21 | 15 | 17 | 0.0% | 4.8% | 3.4% |
+| MoE routing (256 experts) | 21 | 17 | 16 | 0.0% | 6.6% | 1.7% |
 
 - Softmax + LayerNorm: the roofline model picks the energy-optimal clock in 30 of 31 cases (Eval 2, "Predicting the best clock"). The miss is torch_fp16 at 16384×4096: predicted 900 MHz, measured 2100 MHz, 21.6% more energy.
 - MoE: three of the four misses (R3, R5, R6 at 1048576×64) cost 2.1% or less. The real miss is R2_reg_topk, which waits on DRAM latency: its time barely changes with the clock even though DRAM is only ~60% busy, so the model predicts 2100 MHz instead of 900 MHz (15.5% more energy).
-- The roofline form beats the serial form on every workload, so DRAM and SM time mostly overlap.
+- MoE at 8, 16 and 256 experts was swept after the model was designed, so it is a test on new data: the roofline form picks the best clock in 51 of 63 cases, and trusting it never costs more than 6.6% energy. At 8 experts (DRAM-bound) its two misses cost 0.4% or less. The largest miss is again R2_reg_topk, at 256 experts (predicted 2100 MHz, measured 900 MHz, 6.6%); at 16 experts R0–R2 and R6 miss by 1.4–4.8%.
+- So the model's one failure mode is kernels that wait on DRAM latency rather than bandwidth: `dram_%` says they aren't memory-bound, but their time doesn't depend on the SM clock either.
+- The roofline form beats the serial form on most workloads, so DRAM and SM time mostly overlap. The exception is 16 experts (15 vs 17 right), where the serial form's misses cost more (worst 14.4%).
