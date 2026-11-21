@@ -149,16 +149,9 @@ __device__ __forceinline__ void load4(const __half* p, float* o) {
     o[0] = a.x; o[1] = a.y; o[2] = b.x; o[3] = b.y;
 }
 
+// a lane's VPT values of row xr (-inf for slots past E or for inactive lanes), in slot_expert order
 template <int VPT, bool VEC, typename T>
-__global__ void group_topk(const T* __restrict__ x, T* __restrict__ w, int* __restrict__ ids,
-                           int M, int E, int k, int G) {
-    const int g = threadIdx.x % G;  // lane within the row's group
-    const int row = blockIdx.x * (blockDim.x / G) + threadIdx.x / G;
-    // lanes past the last row still take part in the shuffles (full-warp masks), they just don't write
-    const bool active = row < M;
-    const T* xr = x + (size_t)(active ? row : 0) * E;
-
-    float v[VPT];
+__device__ __forceinline__ void load_row(const T* xr, bool active, int E, int g, int G, float* v) {
     if (VEC) {
 #pragma unroll
         for (int c = 0; c < VPT / 4; c++) {
@@ -177,6 +170,23 @@ __global__ void group_topk(const T* __restrict__ x, T* __restrict__ w, int* __re
             v[s] = (active && e < E) ? to_float(xr[e]) : -INFINITY;
         }
     }
+}
+
+// what group_topk writes to w: R3-R6 write the weights from logits; the split variants write the raw
+// top-k logits (R5_split_norm, normalised by a second kernel) or weights from probabilities (R5_split_softmax)
+enum TopkOut { TOPK_WEIGHTS = 0, TOPK_LOGITS, TOPK_FROM_PROBS };
+
+template <int VPT, bool VEC, int OUT, typename T>
+__global__ void group_topk(const T* __restrict__ x, T* __restrict__ w, int* __restrict__ ids,
+                           int M, int E, int k, int G) {
+    const int g = threadIdx.x % G;  // lane within the row's group
+    const int row = blockIdx.x * (blockDim.x / G) + threadIdx.x / G;
+    // lanes past the last row still take part in the shuffles (full-warp masks), they just don't write
+    const bool active = row < M;
+    const T* xr = x + (size_t)(active ? row : 0) * E;
+
+    float v[VPT];
+    load_row<VPT, VEC>(xr, active, E, g, G, v);
 
     // k rounds of argmax over the group. every lane of the group ends each round with the winner
     float tv[MOE_MAX_K];
@@ -207,15 +217,84 @@ __global__ void group_topk(const T* __restrict__ x, T* __restrict__ w, int* __re
     if (active && g == 0) {
         T* wr = w + (size_t)row * k;
         int* ir = ids + (size_t)row * k;
+        if (OUT == TOPK_LOGITS) {
+#pragma unroll
+            for (int r = 0; r < MOE_MAX_K; r++)
+                if (r < k) { wr[r] = from_float<T>(tv[r]); ir[r] = ti[r]; }
+            return;
+        }
         float ex[MOE_MAX_K];
         float total = 0.f;
 #pragma unroll
         for (int r = 0; r < MOE_MAX_K; r++)
-            if (r < k) { ex[r] = expf(tv[r] - tv[0]); total += ex[r]; }
+            if (r < k) { ex[r] = OUT == TOPK_FROM_PROBS ? tv[r] : expf(tv[r] - tv[0]); total += ex[r]; }
 #pragma unroll
         for (int r = 0; r < MOE_MAX_K; r++)
             if (r < k) { wr[r] = from_float<T>(ex[r] / total); ir[r] = ti[r]; }
     }
+}
+
+// ---------------------------------- fusion ablation -------------------------------------
+// R5_split_norm, kernel 2: one thread per row reads the k logits kernel 1 wrote (largest first) and
+// overwrites them with exp(x_r - x_0) / sum, exactly R5's last step
+__global__ void split_norm(float* __restrict__ w, int M, int k) {
+    const int row = blockIdx.x * blockDim.x + threadIdx.x;
+    if (row >= M) return;
+    float* wr = w + (size_t)row * k;
+    float tv[MOE_MAX_K], ex[MOE_MAX_K];
+    float total = 0.f;
+#pragma unroll
+    for (int r = 0; r < MOE_MAX_K; r++)
+        if (r < k) tv[r] = wr[r];
+#pragma unroll
+    for (int r = 0; r < MOE_MAX_K; r++)
+        if (r < k) { ex[r] = expf(tv[r] - tv[0]); total += ex[r]; }
+#pragma unroll
+    for (int r = 0; r < MOE_MAX_K; r++)
+        if (r < k) wr[r] = ex[r] / total;
+}
+
+// R5_split_softmax, kernel 1: softmax over all E experts with R5's layout (G lanes per row, float4
+// loads), written to p with float4 stores
+template <int VPT>
+__global__ void group_softmax(const float* __restrict__ x, float* __restrict__ p, int M, int E, int G) {
+    const int g = threadIdx.x % G;
+    const int row = blockIdx.x * (blockDim.x / G) + threadIdx.x / G;
+    const bool active = row < M;
+    const size_t off = (size_t)(active ? row : 0) * E;
+
+    float v[VPT];
+    load_row<VPT, true>(x + off, active, E, g, G, v);
+    float mx = -INFINITY;
+#pragma unroll
+    for (int s = 0; s < VPT; s++) mx = fmaxf(mx, v[s]);
+    for (int o = G / 2; o > 0; o >>= 1) mx = fmaxf(mx, __shfl_xor_sync(0xffffffffu, mx, o));
+    float sum = 0.f;
+#pragma unroll
+    for (int s = 0; s < VPT; s++) { v[s] = expf(v[s] - mx); sum += v[s]; }  // empty slots: exp(-inf) = 0
+    for (int o = G / 2; o > 0; o >>= 1) sum += __shfl_xor_sync(0xffffffffu, sum, o);
+    if (!active) return;
+#pragma unroll
+    for (int c = 0; c < VPT / 4; c++) {
+        const int e0 = slot_expert<true>(4 * c, g, G);
+        if (e0 < E)
+            *reinterpret_cast<float4*>(p + off + e0) =
+                make_float4(v[4 * c] / sum, v[4 * c + 1] / sum, v[4 * c + 2] / sum, v[4 * c + 3] / sum);
+    }
+}
+
+// R5_split_softmax's p[M, E]. Grows on the first call of a bigger shape (the runner's correctness
+// check, before any CUDA graph is captured) and is never freed: graphs captured earlier keep its address
+static float* softmax_workspace(size_t bytes) {
+    static float* buf = nullptr;
+    static size_t cap = 0;
+    if (bytes > cap) {
+        float* bigger = nullptr;
+        if (cudaMalloc(&bigger, bytes) != cudaSuccess) return nullptr;
+        buf = bigger;
+        cap = bytes;
+    }
+    return buf;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -232,40 +311,65 @@ static int group_lanes(int v, int E) {
     return g < 32 ? g : 32;
 }
 
+// R5, R6 and the split variants load 4 logits at a time
+static bool is_vec(int v) {
+    return v == MOE_R5_GROUP_VEC4 || v == MOE_R6_FP16 || v == MOE_R5_SPLIT_NORM || v == MOE_R5_SPLIT_SOFTMAX;
+}
+
 // logits per lane (a template parameter, so it's rounded up to a power of 2; VEC needs >= 4)
 static int lane_slots(int v, int E) {
     const int vpt = pow2_ceil(CEIL_DIV(E, group_lanes(v, E)));
-    const bool vec = (v == MOE_R5_GROUP_VEC4 || v == MOE_R6_FP16);
-    return (vec && vpt < 4) ? 4 : vpt;
+    return (is_vec(v) && vpt < 4) ? 4 : vpt;
 }
 
-template <bool VEC, typename T>
+template <bool VEC, int OUT, typename T>
 static const void* group_kernel(int vpt) {
     switch (vpt) {
-        case 1:  return reinterpret_cast<const void*>(group_topk<1, VEC, T>);
-        case 2:  return reinterpret_cast<const void*>(group_topk<2, VEC, T>);
-        case 4:  return reinterpret_cast<const void*>(group_topk<4, VEC, T>);
-        case 8:  return reinterpret_cast<const void*>(group_topk<8, VEC, T>);
-        case 16: return reinterpret_cast<const void*>(group_topk<16, VEC, T>);
+        case 1:  return reinterpret_cast<const void*>(group_topk<1, VEC, OUT, T>);
+        case 2:  return reinterpret_cast<const void*>(group_topk<2, VEC, OUT, T>);
+        case 4:  return reinterpret_cast<const void*>(group_topk<4, VEC, OUT, T>);
+        case 8:  return reinterpret_cast<const void*>(group_topk<8, VEC, OUT, T>);
+        case 16: return reinterpret_cast<const void*>(group_topk<16, VEC, OUT, T>);
     }
     return nullptr;
 }
 
-// the biggest block the R3-R6 kernel for E experts can launch with: with many logits per lane it
-// needs more than the 64 registers per thread a 1024-thread block allows
-static int group_max_block(int v, int E) {
-    const int vpt = lane_slots(v, E);
-    const void* f = v == MOE_R6_FP16       ? group_kernel<true, __half>(vpt)
-                  : v == MOE_R5_GROUP_VEC4 ? group_kernel<true, float>(vpt)
-                                           : group_kernel<false, float>(vpt);
+static const void* softmax_kernel(int vpt) {
+    switch (vpt) {  // always >= 4 (lane_slots)
+        case 4:  return reinterpret_cast<const void*>(group_softmax<4>);
+        case 8:  return reinterpret_cast<const void*>(group_softmax<8>);
+        case 16: return reinterpret_cast<const void*>(group_softmax<16>);
+    }
+    return nullptr;
+}
+
+static int max_block(const void* f) {
     cudaFuncAttributes a;
     if (!f || cudaFuncGetAttributes(&a, f) != cudaSuccess) return 0;
     return a.maxThreadsPerBlock;
 }
 
+// the biggest block the R3-R6 (or split) kernels for E experts can launch with: with many logits per
+// lane they need more than the 64 registers per thread a 1024-thread block allows
+static int group_max_block(int v, int E) {
+    const int vpt = lane_slots(v, E);
+    switch (v) {
+        case MOE_R6_FP16:          return max_block(group_kernel<true, TOPK_WEIGHTS, __half>(vpt));
+        case MOE_R5_GROUP_VEC4:    return max_block(group_kernel<true, TOPK_WEIGHTS, float>(vpt));
+        case MOE_R5_SPLIT_NORM:    return max_block(group_kernel<true, TOPK_LOGITS, float>(vpt));
+        case MOE_R5_SPLIT_SOFTMAX: {
+            const int a = max_block(softmax_kernel(vpt));
+            const int b = max_block(group_kernel<true, TOPK_FROM_PROBS, float>(vpt));
+            return a < b ? a : b;
+        }
+        default:                   return max_block(group_kernel<false, TOPK_WEIGHTS, float>(vpt));
+    }
+}
+
 const char* moe_variant_name(int v) {
     static const char* names[MOE_COUNT] = {"R0_naive", "R1_logit_topk", "R2_reg_topk", "R3_warp_row",
-                                           "R4_group_row", "R5_group_vec4", "R6_fp16_io"};
+                                           "R4_group_row", "R5_group_vec4", "R6_fp16_io",
+                                           "R5_split_norm", "R5_split_softmax"};
     return (v >= 0 && v < MOE_COUNT) ? names[v] : "invalid";
 }
 
@@ -284,21 +388,32 @@ bool moe_variant_supported(int v, int M, int N, int block) {
             return lane_slots(v, N) <= MOE_MAX_VPT && block <= group_max_block(v, N);
         case MOE_R5_GROUP_VEC4:
         case MOE_R6_FP16:
+        case MOE_R5_SPLIT_NORM:
+        case MOE_R5_SPLIT_SOFTMAX:
             return N % 4 == 0 && lane_slots(v, N) <= MOE_MAX_VPT && block <= group_max_block(v, N);
     }
     return false;
 }
 
-template <bool VEC, typename T>
+template <bool VEC, int OUT = TOPK_WEIGHTS, typename T>
 static void launch_group(const T* x, T* w, int* ids, int M, int E, int k, int G, int vpt, int block,
                          cudaStream_t s) {
     const int grid = CEIL_DIV(M, block / G);
     switch (vpt) {  // VEC always has vpt >= 4 (lane_slots)
-        case 1:  group_topk<1, VEC, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
-        case 2:  group_topk<2, VEC, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
-        case 4:  group_topk<4, VEC, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
-        case 8:  group_topk<8, VEC, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
-        case 16: group_topk<16, VEC, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
+        case 1:  group_topk<1, VEC, OUT, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
+        case 2:  group_topk<2, VEC, OUT, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
+        case 4:  group_topk<4, VEC, OUT, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
+        case 8:  group_topk<8, VEC, OUT, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
+        case 16: group_topk<16, VEC, OUT, T><<<grid, block, 0, s>>>(x, w, ids, M, E, k, G); break;
+    }
+}
+
+static void launch_softmax(const float* x, float* p, int M, int E, int G, int vpt, int block, cudaStream_t s) {
+    const int grid = CEIL_DIV(M, block / G);
+    switch (vpt) {
+        case 4:  group_softmax<4><<<grid, block, 0, s>>>(x, p, M, E, G); break;
+        case 8:  group_softmax<8><<<grid, block, 0, s>>>(x, p, M, E, G); break;
+        case 16: group_softmax<16><<<grid, block, 0, s>>>(x, p, M, E, G); break;
     }
 }
 
@@ -319,6 +434,19 @@ bool launch_moe(int v, const void* in, void* weights, int* ids, int M, int N, in
             launch_group<true>(static_cast<const __half*>(in), static_cast<__half*>(weights), ids,
                                M, N, k, G, vpt, block, s);
             return true;
+        case MOE_R5_SPLIT_NORM:
+            launch_group<true, TOPK_LOGITS>(fx, fw, ids, M, N, k, G, vpt, block, s);
+            split_norm<<<CEIL_DIV(M, block), block, 0, s>>>(fw, M, k);
+            return true;
+        case MOE_R5_SPLIT_SOFTMAX: {
+            // if the workspace can't be allocated nothing is launched, and the cudaMalloc error is what
+            // the caller's cudaGetLastError() reports
+            float* p = softmax_workspace((size_t)M * N * sizeof(float));
+            if (!p) return true;
+            launch_softmax(fx, p, M, N, G, vpt, block, s);
+            launch_group<true, TOPK_FROM_PROBS>(static_cast<const float*>(p), fw, ids, M, N, k, G, vpt, block, s);
+            return true;
+        }
     }
     return false;
 }

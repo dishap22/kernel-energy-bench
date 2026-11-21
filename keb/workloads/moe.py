@@ -1,4 +1,5 @@
-"""moe routing (top-k gating) over router logits, M tokens x N experts. kernels: csrc/moe (R0-R6).
+"""moe routing (top-k gating) over router logits, M tokens x N experts. kernels: csrc/moe (R0-R6, plus
+R5_split_norm and R5_split_softmax: R5 split into two kernels, for the fusion ablation).
 
 for each token: p = softmax(logits), keep the k largest p, renormalise them to sum to 1
 (Mixtral, Qwen3-MoE). two outputs: weights [M, k] in the input dtype and expert ids [M, k],
@@ -30,7 +31,13 @@ class MoeWorkload(Workload):
         "dram": "8388608x8,4194304x16,1048576x64,262144x256",
         "l2": "524288x8,262144x16,65536x64,16384x256",
         "clocks": "1048576x64,65536x64",  # one DRAM-bound, one L2-resident
+        # the same clock sweep at the other expert counts (scripts/run_all.py: moe_clocks_e8, ...)
+        "clocks_e8": "8388608x8,524288x8",
+        "clocks_e16": "4194304x16,262144x16",
+        "clocks_e256": "262144x256,16384x256",
     }
+    # the ladder without the fusion-ablation variants (R5_split_*), for the clock sweeps
+    ladder_variants = "torch*,R0*,R1*,R2*,R3*,R4*,R5_group*,R6*"
     # E = 6 and 1000 aren't multiples of 4, so R5/R6 must refuse them; 60 leaves part of a lane's slots
     # empty; 1000 is too many experts for R3-R6; row counts don't fill the last block
     check_shapes = [(1000, 8), (513, 6), (257, 60), (100, 64), (37, 256), (16, 512), (8, 1000)]

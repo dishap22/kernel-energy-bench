@@ -20,6 +20,14 @@
 //                  rows per warp, so short rows (E = 8, 16) don't leave most of the warp idle
 //  R5 group_vec4   R4 + float4 loads                               (needs E % 4 == 0)
 //  R6 fp16_io      R5 with fp16 logits and weights, fp32 maths, 8-byte loads of 4 halves (E % 4 == 0)
+//
+// Fusion ablation: R5 split into two kernels, with the intermediate going through memory. Same maths
+// and same thread layout as R5, so the difference from R5 is the cost of not fusing:
+//  R5_split_norm     kernel 1 = R5's top-k, writing the k raw logits and ids; kernel 2 reads the k
+//                    logits back and turns them into weights in place. Tiny intermediate: M x k floats
+//  R5_split_softmax  kernel 1 = softmax over all E experts, writing p[M, E] to a workspace; kernel 2 =
+//                    R5's top-k over p, weights p_r / sum(p). Input-sized intermediate: M x E floats,
+//                    like PyTorch's softmax -> top-k path, but with our kernels
 enum MoeVariant {
     MOE_R0_NAIVE = 0,
     MOE_R1_LOGIT_TOPK,
@@ -28,6 +36,8 @@ enum MoeVariant {
     MOE_R4_GROUP_ROW,
     MOE_R5_GROUP_VEC4,
     MOE_R6_FP16,
+    MOE_R5_SPLIT_NORM,
+    MOE_R5_SPLIT_SOFTMAX,
     MOE_COUNT
 };
 

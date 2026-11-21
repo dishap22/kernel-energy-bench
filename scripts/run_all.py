@@ -39,6 +39,16 @@ def _experiments():
     for w, cls in WORKLOADS.items():
         runs[f"{w}_clocks"] = ["run", w, "--shapes", cls.shapes["clocks"], "--sm-clocks", CLOCKS,
                                "--window", "5", "--repeats", ROUNDS]
+    # moe follow-ups from eval 2. the clock sweep at the other expert counts (is the L2 gain at 2100 MHz
+    # general?), one experiment each so they can run separately (~1.5 h each on the L40S)
+    moe = WORKLOADS["moe"]
+    for e in (8, 16, 256):
+        runs[f"moe_clocks_e{e}"] = ["run", "moe", "--shapes", moe.shapes[f"clocks_e{e}"], "--sm-clocks", CLOCKS,
+                                    "--window", "5", "--repeats", ROUNDS, "--variants", moe.ladder_variants]
+    # fusion ablation: R5 vs R5 split into two kernels, with a tiny (M x k) or input-sized (M x E) intermediate,
+    # at the default clock (power cap) and at 900 MHz (below it), every expert count, DRAM and L2
+    runs["moe_fusion"] = ["run", "moe", "--shapes", f"{moe.shapes['dram']},{moe.shapes['l2']}",
+                          "--sm-clocks", "default,900", "--repeats", ROUNDS, "--variants", "R5*"]
     return runs
 
 

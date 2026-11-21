@@ -18,13 +18,18 @@ from collections import defaultdict
 import torch
 
 from keb.workloads import WORKLOADS
+from scripts.run_all import EXPERIMENTS
 
-# every experiment run_all can produce, in the order they appear in the report
-ORDER = [f"{w}_{kind}" for w in WORKLOADS for kind in ("dram", "l2", "clocks")]
+# every experiment run_all can produce, in the order they appear in the report: grouped by workload
+ORDER = [n for w in WORKLOADS for n in EXPERIMENTS if n.split("_")[0] == w]
 TITLES = {
     "dram": "256 MB tensors, too big for L2: every call reads DRAM",
     "l2": "16 MB tensors, which stay in L2 between calls",
     "clocks": "SM clock sweep",
+    "clocks_e8": "SM clock sweep, 8 experts",
+    "clocks_e16": "SM clock sweep, 16 experts",
+    "clocks_e256": "SM clock sweep, 256 experts",
+    "fusion": "fusion ablation: R5 fused vs split into two kernels (small or input-sized intermediate)",
 }
 # these show up in the Capped column, so they're left out of the flags column
 CAP_FLAGS = {"SwPowerCap", "sm_clock_drift"}
@@ -136,15 +141,15 @@ def pivot(rows, settings, key, scale, label, bold_min=False):
 
 
 def section(name, rows):
-    op, kind = name.split("_")
+    op, kind = name.split("_", 1)
     ok = [r for r in rows if r["status"] == "ok"]
     out = [f"## {op}: {TITLES[kind]}", ""]
     for shape in shapes_in(rows):
         here = [r for r in ok if (int(r["M"]), int(r["N"])) == shape]
         out.append(f"### {op} {shape[0]} × {shape[1]}")
         out.append("")
-        if kind == "clocks":
-            settings = list(dict.fromkeys(setting(r) for r in here))
+        settings = list(dict.fromkeys(setting(r) for r in here))
+        if len(settings) > 1:
             out.append(pivot(here, settings, "energy_per_call_j", 1e3,
                              "Energy per call (mJ); bold = lowest for that variant", bold_min=True))
             out.append("")

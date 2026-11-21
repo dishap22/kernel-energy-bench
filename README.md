@@ -5,7 +5,9 @@ kernel is also the most energy-efficient. Currently: softmax (PyTorch baselines
 plus the CUDA optimisation ladder S0–S8 in `csrc/softmax`), LayerNorm
 (PyTorch baselines plus the ladder L0–L3 in `csrc/layernorm`) and MoE routing, i.e.
 top-k gating (two PyTorch baselines: `torch` is Hugging Face Mixtral's softmax → top-k → renormalise,
-`torch_logit_topk` takes the top-k logits first and softmaxes only those, plus the ladder R0–R6 in `csrc/moe`),
+`torch_logit_topk` takes the top-k logits first and softmaxes only those, plus the ladder R0–R6 in `csrc/moe`,
+and R5 split into two kernels for a fusion ablation: `R5_split_norm` with a small M × k intermediate,
+`R5_split_softmax` with an input-sized M × E one),
 on DRAM-bound and L2-resident shapes, at default and locked SM clocks.
 
 Energy comes from the GPU's hardware energy counter (NVML). A single kernel call
@@ -71,6 +73,8 @@ GPU meanwhile (their energy would be counted as ours; such windows are flagged
 | `softmax_l2`, `layernorm_l2` | The same row lengths with 16 MB tensors, which stay in L2 |
 | `moe_dram`, `moe_l2` | The same, as 256 MB / 16 MB of fp32 router logits with 8, 16, 64 and 256 experts |
 | `softmax_clocks`, `layernorm_clocks`, `moe_clocks` | One DRAM and one L2 shape at SM clocks default, 2100, 1800, 1500, 1200, 900 MHz |
+| `moe_clocks_e8`, `moe_clocks_e16`, `moe_clocks_e256` | The MoE clock sweep (64 experts) at the other expert counts, ladder only |
+| `moe_fusion` | R5 vs `R5_split_norm` vs `R5_split_softmax`, every MoE DRAM and L2 shape, at the default clock and 900 MHz |
 
 Each workload's shapes are in its `shapes` (`keb/workload.py` for softmax and LayerNorm, `keb/workloads/moe.py`).
 
