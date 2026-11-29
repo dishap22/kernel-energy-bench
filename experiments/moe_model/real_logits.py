@@ -40,9 +40,14 @@ def dump(a):
     info = moe_info(model)
     print(describe(model, info))
     got = defaultdict(list)
-    hooks = [lin.register_forward_hook(lambda m, inp, out, i=i: got[i].append(
-        (out[0] if isinstance(out, tuple) else out).detach().reshape(-1, info["E"]).float().cpu()))
-        for i, lin in enumerate(info["linears"])]
+
+    def keep(i):
+        # the router's input is the hidden states; recompute its logits with its linear layer, since what a
+        # router returns differs between models and transformers versions (logits, or a tuple)
+        lin = info["linears"][i]
+        return lambda m, inp, out: got[i].append(
+            lin(inp[0].reshape(-1, inp[0].shape[-1])).detach().reshape(-1, info["E"]).float().cpu())
+    hooks = [r.register_forward_hook(keep(i)) for i, r in enumerate(info["routers"])]
     B, P = (int(v) for v in a.prefill.lower().split("x"))
     with torch.inference_mode():
         for b in range(a.batches):

@@ -45,10 +45,33 @@ def moe_info(model):
         if r is None:
             raise SystemExit(f"{type(b).__name__} has no .router or .gate")
         routers.append(r)
-        # granite: router is a module with .layer (the linear); olmoe / mixtral: .gate is the linear itself
-        linears.append(r if isinstance(r, torch.nn.Linear) else getattr(r, "layer", None) or r)
+        linears.append(router_linear(r))
     return {"E": E, "k": k, "blocks": blocks, "routers": routers, "linears": linears,
             "block_class": type(blocks[0]).__name__, "router_class": type(routers[0]).__name__}
+
+
+class LinearView(torch.nn.Module):
+    """the router's linear layer (hidden -> E logits) when the router holds the weight itself: transformers 5's
+    TopKRouter modules do the matmul, top-k and softmax in one forward and return a tuple."""
+
+    def __init__(self, router):
+        super().__init__()
+        self.router = router
+
+    def forward(self, x):
+        return torch.nn.functional.linear(x, self.router.weight, getattr(self.router, "bias", None))
+
+
+def router_linear(r):
+    """a module mapping hidden states [T, d] to router logits [T, E], whatever the transformers version:
+    olmoe / mixtral (older): .gate is an nn.Linear. granite (older): .router.layer is one. newer: .router.weight"""
+    if isinstance(r, torch.nn.Linear):
+        return r
+    if isinstance(getattr(r, "layer", None), torch.nn.Linear):
+        return r.layer
+    if isinstance(getattr(r, "weight", None), torch.Tensor):
+        return LinearView(r)
+    raise SystemExit(f"can't find the linear layer of router {type(r).__name__}")
 
 
 def describe(model, info):
