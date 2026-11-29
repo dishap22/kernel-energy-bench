@@ -1,10 +1,10 @@
 make: 'build/block_bench' is up to date.
-### power limit 300 W (default 350 W), default clocks
-Power limit for GPU 00000000:B1:00.0 was set to 300.00 W from 350.00 W.
+### power limit 350 W (default 350 W), default clocks
+Power limit for GPU 00000000:B1:00.0 was set to 350.00 W from 350.00 W.
 All done.
 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
 native: probe kernel used 142 of 142 SMs
-energy: counter, idle 79.0 W
+energy: counter, idle 79.1 W
 
 ===== prefill: 11 kernels =====
   check ln1            max_rel=4.77e-04 PASS
@@ -23,26 +23,26 @@ energy: counter, idle 79.0 W
   per-kernel trial 3/3 done
 
   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
-  ln1            native  142      159.6     45.850    287.4   2511    1.000    1.000
-  qkv_gemm       native  142     6246.7   1862.183    298.1   1031    1.000    1.000
-  split_heads    native  142      517.6    142.228    274.8   2516    1.000    1.000
-  attention_A9   native  142     1349.4    396.252    293.7   1308    1.000    1.000
-  merge_heads    native  142      160.8     44.559    277.2   2511    1.000    1.000
-  o_gemm         native  142     1737.2    518.117    298.2   1315    1.000    1.000
-  add_ln2        native  142      393.6    101.887    258.9   2506    1.000    1.000
-  up_gemm        native  142     5551.5   1651.208    297.4   1071    1.000    1.000
-  gelu           native  142      480.2    134.678    280.5   2509    1.000    1.000
-  down_gemm      native  142     5307.8   1574.012    296.5   1106    1.000    1.000
-  add_out        native  142      255.7     64.325    251.5   2519    1.000    1.000
+  ln1            native  142      159.7     45.370    284.1   2515    1.000    1.000
+  qkv_gemm       native  142     5158.7   1772.139    343.5   1240    1.000    1.000
+  split_heads    native  142      517.5    143.822    277.9   2518    1.000    1.000
+  attention_A9   native  142     1119.0    388.216    346.9   1580    1.000    1.000
+  merge_heads    native  142      160.8     44.880    279.2   2511    1.000    1.000
+  o_gemm         native  142     1450.9    502.088    346.0   1544    1.000    1.000
+  add_ln2        native  142      393.3    104.713    266.3   2511    1.000    1.000
+  up_gemm        native  142     4643.0   1604.847    345.6   1220    1.000    1.000
+  gelu           native  142      480.7    139.437    290.1   2520    1.000    1.000
+  down_gemm      native  142     4396.6   1502.044    341.6   1316    1.000    1.000
+  add_out        native  142      255.9     65.229    254.9   2520    1.000    1.000
   layer trial 1/3 done
   layer trial 2/3 done
   layer trial 3/3 done
 
   layer config        time_us         mJ        W    MHz    t/nat    E/nat
-  native              23070.6   6970.329    302.1   1010    1.000    1.000
-  best_tol1.02        22854.7   6826.008    298.7   1033    0.991    0.979
+  native              19167.0   6667.869    347.9   1241    1.000    1.000
+  best_tol1.02        19020.0   6639.484    349.1   1240    0.992    0.996
       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
-  best_tol1.10        22775.1   6850.384    300.8   1045    0.987    0.983
+  best_tol1.10        18989.3   6623.407    348.8   1230    0.991    0.993
       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
 
 ===== decode: 10 kernels =====
@@ -61,25 +61,109 @@ energy: counter, idle 79.0 W
   per-kernel trial 3/3 done
 
   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
-  ln1            native  142        7.8      0.956    122.3   2518    1.000    1.000
-  qkv_gemm       native  142      123.6     36.799    297.6   2392    1.000    1.000
-  kv_append      native  142        2.1      0.297    143.3   2520    1.000    1.000
-  attention_D4   native  142     1274.8    349.339    274.0   2518    1.000    1.000
-  o_gemm         native  142       43.3     11.913    275.4   2520    1.000    1.000
-  add_ln2        native  142       13.4      1.596    118.8   2519    1.000    1.000
-  up_gemm        native  142      109.8     32.112    292.4   2399    1.000    1.000
-  gelu           native  142       15.1      1.757    116.7   2520    1.000    1.000
-  down_gemm      native  142      113.1     33.548    296.7   2428    1.000    1.000
-  add_out        native  142        4.6      0.556    122.1   2518    1.000    1.000
+  ln1            native  142        7.8      0.979    125.3   2520    1.000    1.000
+  qkv_gemm       native  142      123.4     40.104    324.9   2520    1.000    1.000
+  kv_append      native  142        2.1      0.317    153.2   2520    1.000    1.000
+  attention_D4   native  142     1274.8    355.450    278.8   2520    1.000    1.000
+  o_gemm         native  142       43.2     12.269    283.7   2520    1.000    1.000
+  add_ln2        native  142       13.4      1.664    123.9   2520    1.000    1.000
+  up_gemm        native  142      109.7     35.965    327.9   2520    1.000    1.000
+  gelu           native  142       15.0      1.887    125.5   2520    1.000    1.000
+  down_gemm      native  142      112.8     35.833    317.6   2520    1.000    1.000
+  add_out        native  142        4.6      0.581    126.7   2520    1.000    1.000
   layer trial 1/3 done
   layer trial 2/3 done
   layer trial 3/3 done
 
   layer config        time_us         mJ        W    MHz    t/nat    E/nat
-  native               1731.3    493.704    285.2   2520    1.000    1.000
-  best_tol1.02         1731.3    491.379    283.8   2520    1.000    0.995
+  native               1731.3    500.215    288.9   2520    1.000    1.000
+  best_tol1.02         1731.3    503.397    290.8   2520    1.000    1.006
       plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
-  best_tol1.10         1731.3    494.571    285.7   2520    1.000    1.002
+  best_tol1.10         1731.3    504.714    291.5   2520    1.000    1.009
+      plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+
+Done -> results/results_block_kernels_pl350.csv, results/results_block_pl350.csv
+### power limit 300 W (default 350 W), default clocks
+Power limit for GPU 00000000:B1:00.0 was set to 300.00 W from 350.00 W.
+All done.
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+native: probe kernel used 142 of 142 SMs
+energy: counter, idle 101.5 W
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142      160.0     47.614    297.6   2365    1.000    1.000
+  qkv_gemm       native  142     7012.5   2086.667    297.6    912    1.000    1.000
+  split_heads    native  142      517.8    158.367    305.8   2437    1.000    1.000
+  attention_A9   native  142     1529.5    452.914    296.1   1154    1.000    1.000
+  merge_heads    native  142      160.8     47.443    295.0   2427    1.000    1.000
+  o_gemm         native  142     1940.4    579.950    298.9   1165    1.000    1.000
+  add_ln2        native  142      393.8    117.337    298.0   2482    1.000    1.000
+  up_gemm        native  142     6243.6   1873.406    300.1    923    1.000    1.000
+  gelu           native  142      481.2    144.817    301.0   2356    1.000    1.000
+  down_gemm      native  142     5978.3   1800.999    301.3    994    1.000    1.000
+  add_out        native  142      255.6     73.789    288.7   2518    1.000    1.000
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native              24812.3   7444.483    300.0    943    1.000    1.000
+  best_tol1.02        24813.7   7478.537    301.4    940    1.000    1.005
+      plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+  best_tol1.10        24794.6   7439.113    300.0    935    0.999    0.999
+      plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+  per-kernel trial 1/3 done
+  per-kernel trial 2/3 done
+  per-kernel trial 3/3 done
+
+  kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+  ln1            native  142        7.8      1.044    134.1   2518    1.000    1.000
+  qkv_gemm       native  142      123.8     36.683    296.3   2303    1.000    1.000
+  kv_append      native  142        2.1      0.334    160.9   2520    1.000    1.000
+  attention_D4   native  142     1275.0    369.336    289.7   2514    1.000    1.000
+  o_gemm         native  142       43.3     12.775    295.3   2516    1.000    1.000
+  add_ln2        native  142       13.4      1.768    131.9   2518    1.000    1.000
+  up_gemm        native  142      109.9     32.750    297.9   2312    1.000    1.000
+  gelu           native  142       15.0      1.999    132.9   2520    1.000    1.000
+  down_gemm      native  142      113.2     33.667    297.4   2347    1.000    1.000
+  add_out        native  142        4.6      0.606    132.2   2518    1.000    1.000
+  layer trial 1/3 done
+  layer trial 2/3 done
+  layer trial 3/3 done
+
+  layer config        time_us         mJ        W    MHz    t/nat    E/nat
+  native               1732.1    514.801    297.2   2495    1.000    1.000
+  best_tol1.02         1732.0    520.059    300.3   2498    1.000    1.010
+      plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+  best_tol1.10         1732.1    512.511    295.9   2495    1.000    0.996
       plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
 
 Done -> results/results_block_kernels_pl300.csv, results/results_block_pl300.csv
@@ -88,7 +172,7 @@ Power limit for GPU 00000000:B1:00.0 was set to 250.00 W from 300.00 W.
 All done.
 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
 native: probe kernel used 142 of 142 SMs
-energy: counter, idle 102.1 W
+energy: counter, idle 107.0 W
 
 ===== prefill: 11 kernels =====
   check ln1            max_rel=4.77e-04 PASS
@@ -107,26 +191,26 @@ energy: counter, idle 102.1 W
   per-kernel trial 3/3 done
 
   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
-  ln1            native  142      163.6     40.494    247.5   1640    1.000    1.000
-  qkv_gemm       native  142     8926.8   2262.058    253.4    746    1.000    1.000
-  split_heads    native  142      517.9    128.254    247.7   1988    1.000    1.000
-  attention_A9   native  142     1948.2    491.372    252.2    880    1.000    1.000
-  merge_heads    native  142      161.2     40.318    250.1   1986    1.000    1.000
-  o_gemm         native  142     2430.2    601.742    247.6    952    1.000    1.000
-  add_ln2        native  142      396.1    100.007    252.5   2224    1.000    1.000
-  up_gemm        native  142     7896.9   1947.207    246.6    763    1.000    1.000
-  gelu           native  142      489.2    122.741    250.9   1502    1.000    1.000
-  down_gemm      native  142     7651.5   1905.061    249.0    792    1.000    1.000
-  add_out        native  142      256.4     62.808    245.0   2310    1.000    1.000
+  ln1            native  142      162.6     40.526    249.3   1305    1.000    1.000
+  qkv_gemm       native  142     9109.7   2274.813    249.7    711    1.000    1.000
+  split_heads    native  142      518.1    127.597    246.3   1801    1.000    1.000
+  attention_A9   native  142     1991.0    494.699    248.5    867    1.000    1.000
+  merge_heads    native  142      161.5     39.141    242.4   1822    1.000    1.000
+  o_gemm         native  142     2497.7    623.954    249.8    940    1.000    1.000
+  add_ln2        native  142      396.7     97.548    245.9   2102    1.000    1.000
+  up_gemm        native  142     8018.7   2039.680    254.4    740    1.000    1.000
+  gelu           native  142      493.1    124.545    252.6   1262    1.000    1.000
+  down_gemm      native  142     7795.7   1964.038    251.9    775    1.000    1.000
+  add_out        native  142      256.2     63.242    246.8   2231    1.000    1.000
   layer trial 1/3 done
   layer trial 2/3 done
   layer trial 3/3 done
 
   layer config        time_us         mJ        W    MHz    t/nat    E/nat
-  native              31591.6   7871.599    249.2    721    1.000    1.000
-  best_tol1.02        31078.0   7759.805    249.7    760    0.984    0.986
+  native              31995.2   8050.958    251.6    720    1.000    1.000
+  best_tol1.02        31902.0   8002.418    250.8    738    0.997    0.994
       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
-  best_tol1.10        31424.6   7888.044    251.0    726    0.995    1.002
+  best_tol1.10        31657.4   7863.281    248.4    713    0.989    0.977
       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
 
 ===== decode: 10 kernels =====
@@ -145,25 +229,25 @@ energy: counter, idle 102.1 W
   per-kernel trial 3/3 done
 
   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
-  ln1            native  142        7.8      0.965    123.8   2516    1.000    1.000
-  qkv_gemm       native  142      129.2     32.320    250.2   1228    1.000    1.000
-  kv_append      native  142        2.1      0.322    155.4   2519    1.000    1.000
-  attention_D4   native  142     1275.5    309.779    242.9   2286    1.000    1.000
-  o_gemm         native  142       43.7     10.876    249.1   2292    1.000    1.000
-  add_ln2        native  142       13.4      1.657    123.4   2517    1.000    1.000
-  up_gemm        native  142      114.5     29.069    253.9   1272    1.000    1.000
-  gelu           native  142       15.1      1.935    128.5   2519    1.000    1.000
-  down_gemm      native  142      117.1     29.455    251.5   1535    1.000    1.000
-  add_out        native  142        4.6      0.575    125.6   2513    1.000    1.000
+  ln1            native  142        7.8      1.024    131.4   2511    1.000    1.000
+  qkv_gemm       native  142      131.1     32.645    249.0   1133    1.000    1.000
+  kv_append      native  142        2.1      0.337    162.5   2519    1.000    1.000
+  attention_D4   native  142     1275.7    316.296    247.9   2236    1.000    1.000
+  o_gemm         native  142       43.7     10.745    245.7   2249    1.000    1.000
+  add_ln2        native  142       13.4      1.728    128.6   2516    1.000    1.000
+  up_gemm        native  142      115.8     29.432    254.1   1176    1.000    1.000
+  gelu           native  142       15.0      2.000    133.1   2518    1.000    1.000
+  down_gemm      native  142      118.3     29.519    249.5   1401    1.000    1.000
+  add_out        native  142        4.6      0.600    131.2   2508    1.000    1.000
   layer trial 1/3 done
   layer trial 2/3 done
   layer trial 3/3 done
 
   layer config        time_us         mJ        W    MHz    t/nat    E/nat
-  native               1738.3    432.219    248.7   2268    1.000    1.000
-  best_tol1.02         1738.3    430.935    247.9   2269    1.000    0.997
+  native               1739.6    434.278    249.6   2226    1.000    1.000
+  best_tol1.02         1739.5    433.445    249.2   2226    1.000    0.998
       plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
-  best_tol1.10         1738.4    441.563    254.0   2266    1.000    1.022
+  best_tol1.10         1739.5    433.934    249.5   2224    1.000    0.999
       plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
 
 Done -> results/results_block_kernels_pl250.csv, results/results_block_pl250.csv
@@ -172,7 +256,7 @@ Power limit for GPU 00000000:B1:00.0 was set to 200.00 W from 250.00 W.
 All done.
 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
 native: probe kernel used 142 of 142 SMs
-energy: counter, idle 97.5 W
+energy: counter, idle 101.7 W
 
 ===== prefill: 11 kernels =====
   check ln1            max_rel=4.77e-04 PASS
@@ -191,26 +275,26 @@ energy: counter, idle 97.5 W
   per-kernel trial 3/3 done
 
   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
-  ln1            native  142      222.8     44.487    199.7    415    1.000    1.000
-  qkv_gemm       native  142    11982.5   2436.390    203.3    606    1.000    1.000
-  split_heads    native  142      675.2    137.588    203.8    454    1.000    1.000
-  attention_A9   native  142     2710.0    540.964    199.6    690    1.000    1.000
-  merge_heads    native  142      212.5     43.359    204.0    423    1.000    1.000
-  o_gemm         native  142     3274.2    668.652    204.2    708    1.000    1.000
-  add_ln2        native  142      456.6     91.669    200.8    551    1.000    1.000
-  up_gemm        native  142    10551.3   2196.529    208.2    620    1.000    1.000
-  gelu           native  142      687.2    138.226    201.2    355    1.000    1.000
-  down_gemm      native  142    10484.5   2119.905    202.2    575    1.000    1.000
-  add_out        native  142      268.1     54.561    203.5    534    1.000    1.000
+  ln1            native  142      229.9     46.282    201.3    425    1.000    1.000
+  qkv_gemm       native  142    12720.6   2547.426    200.3    500    1.000    1.000
+  split_heads    native  142      700.1    140.017    200.0    413    1.000    1.000
+  attention_A9   native  142     2781.4    563.505    202.6    696    1.000    1.000
+  merge_heads    native  142      220.8     44.782    202.8    380    1.000    1.000
+  o_gemm         native  142     3396.2    693.455    204.2    715    1.000    1.000
+  add_ln2        native  142      465.6     92.205    198.0    498    1.000    1.000
+  up_gemm        native  142    10992.3   2214.797    201.5    564    1.000    1.000
+  gelu           native  142      705.2    142.375    201.9    361    1.000    1.000
+  down_gemm      native  142    10900.9   2204.272    202.2    608    1.000    1.000
+  add_out        native  142      269.9     55.656    206.2    486    1.000    1.000
   layer trial 1/3 done
   layer trial 2/3 done
   layer trial 3/3 done
 
   layer config        time_us         mJ        W    MHz    t/nat    E/nat
-  native              42825.9   8614.924    201.2    542    1.000    1.000
-  best_tol1.02        43150.8   8590.924    199.1    514    1.008    0.997
+  native              43785.2   8780.261    200.5    538    1.000    1.000
+  best_tol1.02        43819.5   8744.812    199.6    517    1.001    0.996
       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
-  best_tol1.10        42939.5   8594.333    200.1    539    1.003    0.998
+  best_tol1.10        43194.8   8710.699    201.7    541    0.987    0.992
       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
 
 ===== decode: 10 kernels =====
@@ -229,25 +313,25 @@ energy: counter, idle 97.5 W
   per-kernel trial 3/3 done
 
   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
-  ln1            native  142        7.8      0.946    121.3   2502    1.000    1.000
-  qkv_gemm       native  142      197.5     39.379    199.4    589    1.000    1.000
-  kv_append      native  142        2.1      0.302    145.5   2517    1.000    1.000
-  attention_D4   native  142     1430.3    280.571    196.2    502    1.000    1.000
-  o_gemm         native  142       52.3     10.635    203.5   1450    1.000    1.000
-  add_ln2        native  142       13.4      1.576    117.4   2517    1.000    1.000
-  up_gemm        native  142      179.3     36.347    202.7    630    1.000    1.000
-  gelu           native  142       15.0      1.783    118.5   2518    1.000    1.000
-  down_gemm      native  142      158.3     31.960    201.8    520    1.000    1.000
-  add_out        native  142        4.6      0.554    120.9   2509    1.000    1.000
+  ln1            native  142        7.8      0.942    121.3   2513    1.000    1.000
+  qkv_gemm       native  142      201.5     41.035    203.6    579    1.000    1.000
+  kv_append      native  142        2.1      0.304    146.9   2514    1.000    1.000
+  attention_D4   native  142     1444.2    291.519    201.9    505    1.000    1.000
+  o_gemm         native  142       52.7     10.692    202.7   1437    1.000    1.000
+  add_ln2        native  142       13.4      1.562    116.5   2513    1.000    1.000
+  up_gemm        native  142      182.6     36.887    202.0    617    1.000    1.000
+  gelu           native  142       15.0      1.858    123.5   2516    1.000    1.000
+  down_gemm      native  142      159.6     31.979    200.3    524    1.000    1.000
+  add_out        native  142        4.6      0.560    122.4   2497    1.000    1.000
   layer trial 1/3 done
   layer trial 2/3 done
   layer trial 3/3 done
 
   layer config        time_us         mJ        W    MHz    t/nat    E/nat
-  native               1973.1    396.529    201.0    737    1.000    1.000
-  best_tol1.02         1970.1    396.580    201.3    749    0.998    1.000
+  native               1986.1    396.806    199.8    724    1.000    1.000
+  best_tol1.02         1979.5    392.954    198.5    738    0.997    0.990
       plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
-  best_tol1.10         1970.3    392.239    199.1    746    0.999    0.989
+  best_tol1.10         1981.2    400.097    201.9    736    0.998    1.008
       plan: ln1=native qkv_gemm=native kv_append=native attention_D4=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
 
 Done -> results/results_block_kernels_pl200.csv, results/results_block_pl200.csv
