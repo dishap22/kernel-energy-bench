@@ -1,0 +1,54 @@
+metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__inst_executed_pipe_fma.sum,smsp__inst_executed_pipe_xu.sum,smsp__inst_executed_pipe_lsu.sum,sm__sass_thread_inst_executed_op_ffma_pred_on.sum,sm__sass_thread_inst_executed_op_hfma_pred_on.sum,sm__inst_executed_pipe_tensor_op_hmma.sum,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,lts__throughput.avg.pct_of_peak_sustained_elapsed,smsp__issue_active.avg.pct_of_peak_sustained_active,smsp__average_warps_issue_stalled_long_scoreboard_per_issue_active.ratio,sm__warps_active.avg.pct_of_peak_sustained_active,gpc__cycles_elapsed.avg.per_second,gpu__time_duration.sum
+GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+native: probe kernel used 142 of 142 SMs
+
+===== prefill: 11 kernels =====
+  check ln1            max_rel=4.77e-04 PASS
+  check qkv_gemm       max_rel=4.20e-04 PASS
+  check split_heads    max_rel=0.00e+00 PASS
+  check attention_A9   max_rel=1.07e-03 PASS
+  check merge_heads    max_rel=0.00e+00 PASS
+  check o_gemm         max_rel=4.17e-04 PASS
+  check add_ln2        max_rel=4.75e-04 PASS
+  check up_gemm        max_rel=3.83e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=4.67e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+
+===== decode: 10 kernels =====
+  check ln1            max_rel=4.76e-04 PASS
+  check qkv_gemm       max_rel=3.93e-04 PASS
+  check kv_append      max_rel=0.00e+00 PASS
+  check attention_D4   max_rel=2.99e-04 PASS
+  check o_gemm         max_rel=2.37e-04 PASS
+  check add_ln2        max_rel=4.73e-04 PASS
+  check up_gemm        max_rel=4.57e-04 PASS
+  check gelu           max_rel=4.70e-04 PASS
+  check down_gemm      max_rel=3.54e-04 PASS
+  check add_out        max_rel=0.00e+00 PASS
+
+Done. results/profile_manifest.csv
+
+Done -> results_block_kernels.csv, results_block.csv
+21 steps -> results/ncu_metrics.csv
+  prefill  ln1          kernels=1 dram=     86.6MB warp_inst=     16.1M tensor=  0.0% dram%= 86.8 sm%= 13.3   2478 MHz time=    115.6us
+  prefill  qkv_gemm     kernels=1 dram=    554.2MB warp_inst=    593.0M tensor= 94.7% dram%= 15.8 sm%= 93.4   1499 MHz time=   4051.4us
+  prefill  split_heads  kernels=1 dram=    352.5MB warp_inst=     87.3M tensor=  0.0% dram%= 90.0 sm%= 14.8   2490 MHz time=    453.7us
+  prefill  attention_A9 kernels=1 dram=    246.7MB warp_inst=    215.3M tensor= 59.6% dram%= 30.4 sm%= 56.2   1848 MHz time=    938.9us
+  prefill  merge_heads  kernels=1 dram=     82.2MB warp_inst=     26.5M tensor=  0.0% dram%= 93.7 sm%= 18.4   2493 MHz time=    101.7us
+  prefill  o_gemm       kernels=1 dram=    201.6MB warp_inst=    142.5M tensor= 96.8% dram%= 19.4 sm%= 87.2   1801 MHz time=   1202.8us
+  prefill  add_ln2      kernels=1 dram=    251.1MB warp_inst=     21.7M tensor=  0.0% dram%= 90.0 sm%=  6.5   2509 MHz time=    323.2us
+  prefill  up_gemm      kernels=1 dram=    491.8MB warp_inst=    531.3M tensor= 94.6% dram%= 15.8 sm%= 93.7   1502 MHz time=   3608.7us
+  prefill  gelu         kernels=1 dram=    316.1MB warp_inst=     73.6M tensor=  0.0% dram%= 86.3 sm%= 12.3   2485 MHz time=    424.5us
+  prefill  down_gemm    kernels=1 dram=    912.7MB warp_inst=    384.3M tensor= 98.3% dram%= 30.9 sm%= 94.3   1575 MHz time=   3417.9us
+  prefill  add_out      kernels=1 dram=    162.9MB warp_inst=      7.1M tensor=  0.0% dram%= 94.3 sm%=  4.5   2501 MHz time=    200.1us
+  decode   ln1          kernels=1 dram=      0.0MB warp_inst=      0.0M tensor=  0.0% dram%=  0.2 sm%=  0.4   2503 MHz time=      8.1us
+  decode   qkv_gemm     kernels=1 dram=    103.8MB warp_inst=      6.1M tensor= 66.8% dram%= 94.0 sm%= 13.8   2506 MHz time=    128.0us
+  decode   kv_append    kernels=1 dram=      0.0MB warp_inst=      0.2M tensor=  0.0% dram%=  0.7 sm%=  5.2   2468 MHz time=      2.3us
+  decode   attention_D4 kernels=1 dram=   1076.9MB warp_inst=    111.0M tensor=  0.0% dram%= 97.6 sm%=  6.1   2519 MHz time=   1278.8us
+  decode   o_gemm       kernels=1 dram=     33.6MB warp_inst=      1.2M tensor= 92.3% dram%= 89.0 sm%= 13.6   2491 MHz time=     43.7us
+  decode   add_ln2      kernels=1 dram=      0.0MB warp_inst=      0.0M tensor=  0.0% dram%=  0.1 sm%=  0.3   2512 MHz time=     13.7us
+  decode   up_gemm      kernels=1 dram=     90.8MB warp_inst=      5.4M tensor= 66.0% dram%= 95.1 sm%= 14.3   2503 MHz time=    110.7us
+  decode   gelu         kernels=1 dram=      0.0MB warp_inst=      0.1M tensor=  0.0% dram%=  0.1 sm%=  0.7   2515 MHz time=     15.4us
+  decode   down_gemm    kernels=2 dram=     90.7MB warp_inst=      6.8M tensor= 80.3% dram%= 93.1 sm%= 14.1   2504 MHz time=    113.0us
+  decode   add_out      kernels=1 dram=      0.0MB warp_inst=      0.0M tensor=  0.0% dram%=  0.1 sm%=  0.4   2495 MHz time=      4.9us

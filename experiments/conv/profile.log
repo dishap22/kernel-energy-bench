@@ -1,0 +1,94 @@
+metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,lts__t_sector_hit_rate.pct,l1tex__t_bytes.sum,l1tex__t_sector_hit_rate.pct,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum,smsp__inst_executed.sum,smsp__thread_inst_executed.sum,smsp__sass_thread_inst_executed_op_ffma_pred_on.sum,smsp__sass_thread_inst_executed_op_fadd_pred_on.sum,smsp__sass_thread_inst_executed_op_fmul_pred_on.sum,smsp__inst_executed_pipe_lsu.sum,smsp__inst_executed_pipe_xu.sum,sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_active,sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,lts__throughput.avg.pct_of_peak_sustained_elapsed,gpc__cycles_elapsed.avg.per_second,sm__warps_active.avg.pct_of_peak_sustained_active,smsp__average_warps_issue_stalled_long_scoreboard_per_issue_active.ratio,smsp__average_warps_issue_stalled_barrier_per_issue_active.ratio,smsp__average_warps_issue_stalled_mio_throttle_per_issue_active.ratio,smsp__average_warps_issue_stalled_math_pipe_throttle_per_issue_active.ratio,gpu__time_duration.sum
+GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+
+=== dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+
+=== dist=normal  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+
+=== dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+
+=== dist=normal  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+
+Done. profile_manifest.csv
+48 calls -> ncu_metrics.csv, 125 kernels -> ncu_kernels.csv
+  C0_naive_direct              C=  64 HW= 56  dram_x=   0.00 l2_x=   53.09 hw_flops/useful= 0.98 fma=  9.7% time=   1365.8us  k_naive_direct
+  C1_tiled_direct              C=  64 HW= 56  dram_x=   0.00 l2_x=    8.13 hw_flops/useful= 1.00 fma= 26.0% time=    500.7us  k_tiled_direct
+  C2_im2col_gemm               C=  64 HW= 56  dram_x=   8.52 l2_x=   16.61 hw_flops/useful= 1.00 fma= 29.9% time=    602.7us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C=  64 HW= 56  dram_x=   0.00 l2_x=    4.64 hw_flops/useful= 1.00 fma= 47.6% time=    259.1us  void k_sgemm<1, 1>
+  C4_winograd                  C=  64 HW= 56  dram_x=   6.35 l2_x=   15.77 hw_flops/useful= 0.46 fma= 10.5% time=    466.3us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C=  64 HW= 56  dram_x=   0.00 l2_x=    9.85 hw_flops/useful= 1.00 fma= 48.4% time=    342.8us  void implicit_convolve_sgemm<float, float, 128, 5, 5, 3, 3, 
+  cudnn_implicit_precomp_gemm  C=  64 HW= 56  dram_x=   0.00 l2_x=    3.75 hw_flops/useful= 1.00 fma= 51.9% time=    213.8us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C=  64 HW= 56  dram_x=   8.65 l2_x=   15.89 hw_flops/useful= 2.00 fma= 31.3% time=    801.4us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C=  64 HW= 56  dram_x=   3.29 l2_x=   16.11 hw_flops/useful= 0.44 fma= 20.6% time=    334.5us  void flip_filter<float, float>;void fft2d_r2c_64x64<float>;v
+  cudnn_fft_tiling             C=  64 HW= 56  dram_x=   2.61 l2_x=    5.76 hw_flops/useful= 0.30 fma= 13.5% time=    257.0us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C=  64 HW= 56  dram_x=   0.01 l2_x=    7.33 hw_flops/useful= 0.54 fma= 39.5% time=    151.6us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C=  64 HW= 56  dram_x=   2.64 l2_x=    6.64 hw_flops/useful= 0.54 fma= 30.5% time=    222.0us  void winograd_nonfused::winogradForwardData4x4<float, float>
+  C0_naive_direct              C= 128 HW= 28  dram_x=   0.00 l2_x=   78.22 hw_flops/useful= 0.95 fma=  9.3% time=   1345.3us  k_naive_direct
+  C1_tiled_direct              C= 128 HW= 28  dram_x=   0.00 l2_x=   17.82 hw_flops/useful= 1.31 fma= 25.8% time=    610.6us  k_tiled_direct
+  C2_im2col_gemm               C= 128 HW= 28  dram_x=   7.36 l2_x=   23.55 hw_flops/useful= 1.00 fma= 41.5% time=    405.7us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C= 128 HW= 28  dram_x=   0.00 l2_x=    7.32 hw_flops/useful= 1.00 fma= 50.2% time=    234.0us  void k_sgemm<1, 1>
+  C4_winograd                  C= 128 HW= 28  dram_x=   4.39 l2_x=   18.41 hw_flops/useful= 0.45 fma= 22.0% time=    233.5us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C= 128 HW= 28  dram_x=   0.00 l2_x=   14.87 hw_flops/useful= 1.00 fma= 45.0% time=    290.9us  void implicit_convolve_sgemm<float, float, 1024, 6, 7, 3, 3,
+  cudnn_implicit_precomp_gemm  C= 128 HW= 28  dram_x=   0.00 l2_x=    6.60 hw_flops/useful= 1.00 fma= 51.0% time=    210.6us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C= 128 HW= 28  dram_x=   7.13 l2_x=   19.74 hw_flops/useful= 1.00 fma= 31.6% time=    414.5us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C= 128 HW= 28  dram_x=   4.63 l2_x=    9.88 hw_flops/useful= 0.31 fma= 17.6% time=    204.7us  void flip_filter<float, float>;void fft2d_r2c_32x32<float, 0
+  cudnn_fft_tiling             C= 128 HW= 28  dram_x=   4.61 l2_x=    9.77 hw_flops/useful= 0.31 fma= 17.8% time=    193.8us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C= 128 HW= 28  dram_x=   0.04 l2_x=   14.67 hw_flops/useful= 0.61 fma= 44.6% time=    163.6us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C= 128 HW= 28  dram_x=   2.29 l2_x=    7.05 hw_flops/useful= 0.28 fma= 35.7% time=    133.5us  void winograd_nonfused::winogradForwardData4x4<float, float>
+  C0_naive_direct              C= 256 HW= 14  dram_x=   0.00 l2_x=   85.45 hw_flops/useful= 0.91 fma=  9.1% time=   1340.4us  k_naive_direct
+  C1_tiled_direct              C= 256 HW= 14  dram_x=   0.00 l2_x=   28.06 hw_flops/useful= 1.31 fma= 25.5% time=    654.2us  k_tiled_direct
+  C2_im2col_gemm               C= 256 HW= 14  dram_x=   4.53 l2_x=   32.26 hw_flops/useful= 1.00 fma= 40.0% time=    334.0us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C= 256 HW= 14  dram_x=   0.00 l2_x=   11.67 hw_flops/useful= 1.00 fma= 42.7% time=    285.3us  void k_sgemm<1, 1>
+  C4_winograd                  C= 256 HW= 14  dram_x=   3.66 l2_x=   21.07 hw_flops/useful= 0.48 fma= 32.5% time=    186.1us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C= 256 HW= 14  dram_x=   0.00 l2_x=   23.10 hw_flops/useful= 1.00 fma= 39.9% time=    352.5us  void implicit_convolve_sgemm<float, float, 1024, 6, 7, 3, 3,
+  cudnn_implicit_precomp_gemm  C= 256 HW= 14  dram_x=   0.00 l2_x=    9.39 hw_flops/useful= 1.00 fma= 60.6% time=    209.2us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C= 256 HW= 14  dram_x=   4.47 l2_x=   29.06 hw_flops/useful= 1.00 fma= 33.8% time=    357.8us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C= 256 HW= 14  dram_x=   7.12 l2_x=   15.69 hw_flops/useful= 0.30 fma= 17.8% time=    214.2us  void flip_filter<float, float>;void fft2d_r2c_16x16<float>;a
+  cudnn_fft_tiling             C= 256 HW= 14  dram_x=  39.35 l2_x=   54.11 hw_flops/useful= 1.19 fma= 14.8% time=    814.6us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C= 256 HW= 14  dram_x=   0.28 l2_x=   33.10 hw_flops/useful= 0.61 fma= 42.1% time=    176.2us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C= 256 HW= 14  dram_x=   3.11 l2_x=   10.46 hw_flops/useful= 0.34 fma= 42.3% time=    139.7us  void winograd_nonfused::winogradForwardData4x4<float, float>
+  C0_naive_direct              C= 512 HW=  7  dram_x=   0.00 l2_x=   40.20 hw_flops/useful= 0.82 fma=  8.7% time=   1416.3us  k_naive_direct
+  C1_tiled_direct              C= 512 HW=  7  dram_x=   0.00 l2_x=   22.54 hw_flops/useful= 1.31 fma= 25.0% time=    654.9us  k_tiled_direct
+  C2_im2col_gemm               C= 512 HW=  7  dram_x=   1.82 l2_x=   27.02 hw_flops/useful= 1.06 fma= 34.0% time=    387.5us  k_im2col;void k_sgemm<0, 1>
+  C3_implicit_gemm             C= 512 HW=  7  dram_x=   0.00 l2_x=   10.64 hw_flops/useful= 1.06 fma= 37.1% time=    345.1us  void k_sgemm<1, 1>
+  C4_winograd                  C= 512 HW=  7  dram_x=   3.18 l2_x=   20.82 hw_flops/useful= 0.58 fma= 36.7% time=    203.6us  k_wino_filter;k_wino_input;void k_sgemm<0, 0>;k_wino_output
+  cudnn_implicit_gemm          C= 512 HW=  7  dram_x=   0.00 l2_x=   32.10 hw_flops/useful= 1.00 fma= 42.9% time=    351.6us  void implicit_convolve_sgemm<float, float, 128, 5, 5, 3, 3, 
+  cudnn_implicit_precomp_gemm  C= 512 HW=  7  dram_x=   0.00 l2_x=    9.99 hw_flops/useful= 1.06 fma= 39.8% time=    299.4us  void cask__5x_cudnn::computeOffsetsKernel<0, 0>;_5x_cudnn_am
+  cudnn_gemm                   C= 512 HW=  7  dram_x=   1.83 l2_x=   25.23 hw_flops/useful= 1.02 fma= 28.4% time=    464.6us  void engines_precompiled::im2col4d_kernel<float, long>;void 
+  cudnn_fft                    C= 512 HW=  7  dram_x=  38.11 l2_x=   53.64 hw_flops/useful= 1.17 fma= 13.4% time=    958.9us  void flip_filter<float, float>;void fft2d_r2c_16x16<float>;a
+  cudnn_fft_tiling             C= 512 HW=  7  dram_x= 154.53 l2_x=  191.57 hw_flops/useful= 4.64 fma= 14.1% time=   3187.6us  void fft2d_r2c_32x32<float, 0, 1, 1>;void fft2d_r2c_32x32<fl
+  cudnn_winograd               C= 512 HW=  7  dram_x=   1.06 l2_x=   25.64 hw_flops/useful= 0.61 fma= 43.6% time=    170.3us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  cudnn_winograd_nonfused      C= 512 HW=  7  dram_x=   3.58 l2_x=   10.13 hw_flops/useful= 0.34 fma= 40.1% time=    154.6us  void winograd_nonfused::winogradForwardData4x4<float, float>
+GPU: NVIDIA L40S  energy counter: NO (time only)  torch 2.13.0+cu130  cuDNN 92000
+
+=== dist=normal N=32 C=64 H=56 W=56 K=64 (7.40 GFLOP) ===
+
+=== dist=normal N=32 C=128 H=28 W=28 K=128 (7.40 GFLOP) ===
+
+=== dist=normal N=32 C=256 H=14 W=14 K=256 (7.40 GFLOP) ===
+
+=== dist=normal N=32 C=512 H=7 W=7 K=512 (7.40 GFLOP) ===
+
+Done. profile_manifest_torch.csv
+16 calls -> ncu_metrics_torch.csv, 177 kernels -> ncu_kernels_torch.csv
+  torch_cudnn_fp32             C=  64 HW= 56  dram_x=   0.00 l2_x=    7.33 hw_flops/useful= 0.54 fma= 39.6% time=    150.9us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C=  64 HW= 56  dram_x=   1.81 l2_x=   11.68 hw_flops/useful= 0.47 fma= 22.0% time=    260.3us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C=  64 HW= 56  dram_x=   4.81 l2_x=   12.44 hw_flops/useful= 2.04 fma= 49.8% time=    608.5us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C=  64 HW= 56  dram_x=   0.50 l2_x=    8.15 hw_flops/useful= 0.00 fma=  5.8% time=    117.4us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C= 128 HW= 28  dram_x=   0.29 l2_x=   18.90 hw_flops/useful= 0.53 fma= 37.5% time=    175.4us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C= 128 HW= 28  dram_x=   6.23 l2_x=   11.80 hw_flops/useful= 0.31 fma= 14.9% time=    244.1us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C= 128 HW= 28  dram_x=   4.69 l2_x=   15.09 hw_flops/useful= 1.14 fma= 51.5% time=    390.4us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C= 128 HW= 28  dram_x=   1.20 l2_x=    7.78 hw_flops/useful= 0.00 fma=  3.7% time=    119.8us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C= 256 HW= 14  dram_x=   0.16 l2_x=   22.67 hw_flops/useful= 0.61 fma= 46.5% time=    158.6us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C= 256 HW= 14  dram_x=   1.45 l2_x=   24.91 hw_flops/useful= 0.61 fma= 41.9% time=    188.3us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C= 256 HW= 14  dram_x=   3.98 l2_x=   23.48 hw_flops/useful= 1.31 fma= 51.3% time=    377.9us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C= 256 HW= 14  dram_x=   1.15 l2_x=   11.37 hw_flops/useful= 0.00 fma=  4.0% time=     97.4us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+  torch_cudnn_fp32             C= 512 HW=  7  dram_x=   1.07 l2_x=   25.64 hw_flops/useful= 0.61 fma= 43.5% time=    170.3us  void winograd::generateWinogradTilesKernel<0, float, float>;
+  torch_cudnn_fp32_nhwc        C= 512 HW=  7  dram_x=   2.29 l2_x=   28.10 hw_flops/useful= 0.61 fma= 39.0% time=    201.5us  void engines_precompiled::nhwcToNchwKernel<float, float, flo
+  torch_unfold_gemm_fp32       C= 512 HW=  7  dram_x=   1.93 l2_x=   29.55 hw_flops/useful= 2.61 fma= 55.7% time=    581.5us  void native::im2col_kernel<float>;ampere_sgemm_128x128_nn
+  torch_cudnn_tf32             C= 512 HW=  7  dram_x=   1.01 l2_x=   12.49 hw_flops/useful= 0.00 fma=  4.3% time=    101.7us  void engines_precompiled::nchwToNhwcKernel<float, float, flo
+wrote ncu_metrics.csv ncu_kernels.csv (+ _torch)
