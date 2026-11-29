@@ -166,7 +166,7 @@ to its counters. For uncapped rows, it fits
 `energy = P_static·time + e_DRAM·DRAM bytes + e_L2·L2 bytes + e_inst·instructions`
 and prints rank correlations of power and energy with each counter.
 
-`scripts/energy_model.py` goes further. From one profile per kernel, it predicts time, power, the clock the GPU actually runs at (the requested one, or lower when the 350 W cap binds) and energy, at any clock. It is tested by leaving one workload out. Results and method: [experiments/profiling/README.md](experiments/profiling/README.md#energy-model-energy-at-any-clock-from-one-profile).
+`scripts/energy_model.py` goes further. From one profile per kernel, it predicts time, power, the clock the GPU actually runs at (the requested one, or lower when the 350 W cap binds) and energy, at any clock. It is fitted on seven workloads from both harnesses (the row ops and the team's rerun in kernel-energy-bench, plus our own harness's attention, conv and transformer layer) and tested by leaving one workload out. Results and method: [experiments/profiling/README.md](experiments/profiling/README.md#energy-model-energy-at-any-clock-from-one-profile).
 
 ```bash
 uv run python -m scripts.energy_model --out results/NVIDIA_L40S/energy_model.csv
