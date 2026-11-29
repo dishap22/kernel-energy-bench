@@ -9,12 +9,17 @@ Hugging Face MoE model on real text, to answer three questions:
 2. **How much of a real MoE model's energy is routing?** This puts the routing ladder (R0–R6) in context: our
    R6 routes 51× cheaper than PyTorch, but what is that worth per forward pass?
 3. **Do the routing kernels behave the same on real router logits?** The whole study used `randn` logits.
-   Real routers are peaked and correlated across tokens.
+   Real routers might be peaked, and their values are bf16.
 
-The model is **IBM Granite 3.0 1B-A400M** (`ibm-granite/granite-3.0-1b-a400m-base`): 1.3 B parameters,
-400 M active per token, 32 experts, top-8 (the same k our kernels use from 32 experts up). It is about a 2.7 GB
-download. Any Hugging Face MoE causal LM works with `--model` (for example `allenai/OLMoE-1B-7B-0924`, 64
-experts): the scripts find the MoE blocks by class name and print what they found.
+Two models were run (results below):
+- **IBM Granite 3.0 1B-A400M** (`ibm-granite/granite-3.0-1b-a400m-base`, the default): 1.3 B parameters,
+  400 M active per token, 24 MoE layers, 32 experts, top-8 (the same k our kernels use from 32 experts up).
+  A 5.5 GB download.
+- **OLMoE-1B-7B** (`allenai/OLMoE-1B-7B-0924`): 6.9 B parameters, 1.3 B active, 16 MoE layers, 64 experts
+  (the study's central expert count), top-8. A 14 GB download.
+
+Any Hugging Face MoE causal LM works with `--model`: the scripts find the MoE blocks by class name and print what
+they found.
 
 ## Setup (once, on the server)
 
@@ -25,7 +30,8 @@ uv run python -m scripts.build_kernels            # the MoE kernels, for routing
 mkdir -p experiments/moe_model/results            # for the logs below
 ```
 
-The first run downloads the model to the Hugging Face cache (~2.7 GB) and wikitext-2 (~1 MB, the prompts).
+The first run downloads the model to the Hugging Face cache and wikitext-2 (~1 MB, the prompts). On a small home
+disk, point the cache elsewhere first (`export HF_HOME=/scratch/$USER/hf`).
 
 ## Run (in tmux, nothing else on the GPU)
 
@@ -52,7 +58,106 @@ Ctrl+C. After a `kill -9`: `sudo nvidia-smi -rgc`. Each script prints a summary 
 | `serve_energy.py` | Request mixes B × P × G (B sequences, P prompt tokens of real text, G generated tokens, greedy): `prompt` 16×2048×16, `chat` 32×512×128, `gen` 32×128×512. For each, prefill and decode energy and time at `default`, 1800, 1500, 1200 and 900 MHz, and per phase: `1800/900` and `default/900` (prefill clock / decode clock). Per-phase runs switch the clock between phases, and each switch is timed. Settings are shuffled each round, 3 rounds | `serve_<model>_<run>.csv`: one row per (mix, setting, round, phase). Summary: energy and latency per request batch vs default, J per prompt token, J per generated token, switch time |
 | `routing_share.py` | One MoE layer (the middle one), on the hidden states it really sees in a 32×512 prefill and a 32-sequence decode step. The whole model, the MoE block, the router, the router's linear layer alone, and routing (top-k + softmax) on its real logits: PyTorch both ways, and our R5 / R6 | `routing_share_<model>_<run>.csv`. Summary: each part's share of a forward pass, and the saving if PyTorch's routing were swapped for our kernel |
 | `real_logits.py dump` | Router logits from every MoE layer for 32k tokens of real text | `data/router_logits_<model>.pt`, plus how peaked they are (top-1 probability, top-k mass, entropy) next to random logits |
-| `real_logits.py ladder` | The routing ladder (same variants as the clock sweeps, same harness: CUDA graphs, heat soak, 3 rounds) at 256 MB and 16 MB, E = 32, on random logits, random logits with the real mean and spread, and real logits | `ladder_<input>_<model>_<run>.csv` in the study's format. Summary: energy per variant on each input, as a change from random |
+| `real_logits.py ladder` | The routing ladder (same variants as the clock sweeps, same harness: CUDA graphs, heat soak, 3 rounds) at 256 MB and 16 MB, E = the model's experts, on random logits, random logits with the real mean and spread, and real logits | `ladder_<input>_<model>_<run>.csv` in the study's format. Summary: energy per variant on each input, as a change from random |
+
+## Results (L40S, Nov 29 2026, `run_all.sh` on both models)
+
+Files: `results/serve_*.csv`, `routing_share_*.csv`, `ladder_*.csv`, and one log per step.
+
+### 1. Serving energy: one clock lock at 1800 MHz wins; low decode clocks do not
+
+Energy per request batch and latency, against default clocks (3 rounds, medians):
+
+| Mix (B×P×G) | Setting | Granite energy | Granite latency | OLMoE energy | OLMoE latency |
+|---|---|---:|---:|---:|---:|
+| prompt 16×2048×16 | 1800 | **−16.1%** | +7.0% | −8.5% | +6.8% |
+| | 1200 | −9.4% | +24.7% | −9.4% | +23.5% |
+| | 900 | +0.6% | +45.3% | −4.5% | +42.9% |
+| | 1800/900 | −8.7% | +26.9% | −10.1% | +19.7% |
+| chat 32×512×128 | 1800 | **−13.2%** | +11.9% | **−14.9%** | +13.5% |
+| | 1200 | −1.7% | +40.4% | −9.4% | +35.6% |
+| | 900 | +6.3% | +68.0% | −2.8% | +58.0% |
+| | 1800/900 | +5.3% | +65.1% | −4.4% | +54.2% |
+| gen 32×128×512 | 1800 | **−16.1%** | +8.3% | **−14.0%** | +15.9% |
+| | 1200 | −6.7% | +35.8% | −7.8% | +40.7% |
+| | 900 | +2.6% | +63.3% | +0.6% | +66.2% |
+| | 1800/900 | +2.0% | +62.9% | +0.3% | +65.8% |
+
+(1500 MHz and `default/900` are in the logs; neither beats 1800.)
+
+- **1800 MHz is the best single setting on every mix but OLMoE's prompt mix**, saving 13–16% for 7–16% more
+  latency. There, 1200 MHz and `1800/900` are within a point or two, which is inside that mix's noise: it generates
+  only 16 tokens, and its decode energy varies ±15% between rounds. 1800 MHz is where the energy model puts the
+  voltage step (above 2100 MHz, energy per operation rises steeply; below 1800 there is little left to save).
+- **900 MHz for decode, the energy model's pick for the synthetic 7B layer (−24.7%), does not carry over.** Decode
+  at 900 MHz costs about as much energy as default, for +58–68% latency. The reason is what decode waits on. At
+  batch 32 with top-8, every expert is touched in every step, so each step reads all the weights. Granite reads
+  2.7 GB in 19 ms per step at default clocks (about 140 GB/s), and OLMoE reads 13.8 GB in 31 ms (about 450 GB/s).
+  The L40S peak is 864 GB/s. Neither is DRAM-bound: eager Hugging Face runs many small per-expert kernels, whose
+  time follows the SM clock. The synthetic layer's decode GEMMs streamed weights near peak bandwidth, so there the
+  clock was free to drop.
+- **The more memory-bound model loses less at low clocks.** At 900 MHz, OLMoE (450 GB/s) changes by −4.5% to +0.6%,
+  while Granite (140 GB/s) changes by +0.6% to +6.3%. The right decode clock depends on how memory-bound that
+  model's decode is, which is what the energy model measures from profiles; a fixed rule ("decode at a low clock")
+  would be wrong for both models here.
+- **Switching clocks per phase costs about 0.1 s per request** (two switches of about 50 ms). With no gain from
+  900 MHz decode, `1800/900` is worse than a plain 1800 lock. Per-phase clocks only pay with separate GPUs per phase.
+- **Decode dominates per token.** Prefill costs 3.4–4.5 mJ per prompt token on Granite and 7.9–9.4 mJ on OLMoE;
+  decode at batch 32 costs 87–117 mJ per generated token on Granite and 205–269 mJ on OLMoE (25–30× more). Batch
+  size moves decode energy more than the clock does.
+
+### 2. Routing is under 1% of a forward pass
+
+Each part's share of one forward pass (part energy × MoE layers / model energy):
+
+| Model | Phase | MoE blocks | Router (linear + routing) | Routing, cheapest PyTorch | Routing, our best kernel | Saving if swapped |
+|---|---|---:|---:|---:|---:|---:|
+| Granite | prefill | 75.1% | 0.7% | 0.36% | 0.06% (R6) | 0.30% |
+| Granite | decode | 51.9% | 2.0% | 0.95% | 0.31% (R6) | 0.64% |
+| OLMoE | prefill | 60.8% | 0.4% | 0.18% | 0.04% (R5) | 0.14% |
+| OLMoE | decode | 67.9% | 0.6% | 0.26% | 0.08% (R6) | 0.18% |
+
+- Our kernels route 5–6× cheaper than PyTorch's cheapest path in prefill (16k tokens) and about 3× cheaper in decode
+  (32 tokens, where a launch costs more than the work). The 51× of the clock sweeps is at 256 MB of logits; a real
+  batch's logits are a few MB at most.
+- Because routing is so small a share, swapping it saves at most 0.64% of the model's energy. The MoE blocks
+  (52–75%) are where the energy goes, and almost all of it is the expert MLPs. The routing study's kernels are the
+  right design, but the lever for real models is expert compute and dispatch.
+
+### 3. Real router logits: about 5% less power per unit of work, which becomes about 11% under the power cap
+
+Neither model's router is peaked. Top-8 probability mass is 0.59 on Granite (random: 0.61) and 0.41 on OLMoE
+(random: 0.43); means and spreads are close to `randn` (Granite −0.18 and 1.16, OLMoE −1.26 and 1.04). So
+`random_scaled` (random logits with the real mean and spread) is almost the same as random, and it measures the same:
+within ±2.3% on all our kernels. Real logits do differ, in energy, time and clock:
+
+At 256 MB (DRAM-sized, run at the 350 W cap), real logits against random:
+
+| Kernel | Granite energy | time | SM clock | OLMoE energy | time | SM clock |
+|---|---:|---:|---:|---:|---:|---:|
+| R5_group_vec4 | −12.3% | −10.9% | +12.0% | −11.7% | −10.4% | +12.0% |
+| R4_group_row | −11.0% | −11.6% | +12.5% | −11.7% | −11.2% | +12.9% |
+| R3_warp_row | −9.1% | −8.6% | +9.5% | −9.1% | −8.8% | +9.5% |
+| R2_reg_topk | −2.2% | −2.7% | +4.3% | +0.1% | −0.6% | +9.1% |
+| R6_fp16_io | −2.9% | −2.5% | +2.7% | −1.4% | −2.3% | +2.2% |
+
+Where nothing hits the cap (16 MB, R0–R2, held at 2520 MHz the whole time), the time is unchanged and power drops
+by 3–6% (OLMoE: R2 −5.0%, R1 −4.6%, R0 −3.8%; Granite: R2 −5.7%, R1 −2.9%).
+
+- **The mechanism is the cap governor.** Real logits draw about 5% less power for the same work. Uncapped, that is
+  a 5% energy saving at the same speed. At the cap, power is pinned at 350 W, so the GPU spends the headroom on a
+  higher clock instead (+9–13%), and the kernel finishes 9–12% sooner at the same power. This is exactly the
+  energy model's cap governor (run clock = the clock where predicted power meets the cap) acting on data-dependent
+  power.
+- **The likely cause is the bits.** The model computes logits in bf16, so as fp32 every value has its low 16 bits
+  zero: fewer bits toggle as data moves through DRAM, L2 and registers. R6 fits this: it converts the input to fp16
+  (only 3 of 10 mantissa bits stay zero) and gains only 1–3%. R2 gains clock but little time, so at 256 MB it is
+  limited by something that does not follow the clock. Not yet ruled out: an effect of the real values' structure.
+  A `random_bf16` input (random_scaled rounded to bf16) would separate the two.
+- **PyTorch's logit-then-top-k path is the exception:** it changes with random_scaled too (−9% to −14% on OLMoE's
+  mean of −1.26, in time, not power), so its top-k does data-dependent work.
+- **The ranking does not change.** On real logits our best kernel is still 4.5–6× cheaper than PyTorch's cheapest at
+  256 MB and 6.5–8× at 16 MB. Benchmarks on random fp32 logits overstate routing energy on a real model's logits by up to 12%.
 
 ## Caveats
 
