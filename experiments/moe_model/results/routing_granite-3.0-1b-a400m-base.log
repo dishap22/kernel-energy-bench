@@ -1,0 +1,32 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  51%|█████     | 111/219 [00:00<00:00, 1087.50it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1382.96it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ibm-granite/granite-3.0-1b-a400m-base: 1.33 B parameters, 24 MoE layers (GraniteMoeMoE, router GraniteMoeTopKRouter), 32 experts, top-8
+  prefill model                      63739.6000 mJ   195509.5 us  326.0 W  SwPowerCap
+  decode  model                       3490.1719 mJ    19966.9 us  174.8 W  
+  prefill block                       1995.7972 mJ     5992.8 us  333.0 W  SwPowerCap;sm_clock_drift
+  prefill router                        19.0312 mJ       62.7 us  303.4 W  
+  prefill linear                         7.2439 mJ       21.6 us  335.3 W  SwPowerCap
+  prefill routing:torch                 12.7608 mJ       42.8 us  298.0 W  
+  prefill routing:torch_fp16            12.9889 mJ       44.4 us  292.2 W  
+  prefill routing:torch_logit_topk      10.4995 mJ       34.7 us  302.8 W  
+  prefill routing:torch_logit_topk_fp16     9.6526 mJ       32.9 us  293.1 W  
+  prefill routing:R5_group_vec4/b256     1.7196 mJ        5.7 us  302.4 W  
+  prefill routing:R6_fp16_io/b256        1.7139 mJ        5.7 us  302.5 W  
+  decode  block                         75.4340 mJ      509.9 us  147.9 W  
+  decode  router                         2.9137 mJ       23.7 us  122.7 W  
+  decode  linear                         0.9072 mJ        7.6 us  120.0 W  
+  decode  routing:torch                  2.1324 mJ       17.9 us  118.9 W  
+  decode  routing:torch_fp16             2.4010 mJ       20.9 us  114.6 W  
+  decode  routing:torch_logit_topk       1.3800 mJ       11.3 us  121.9 W  
+  decode  routing:torch_logit_topk_fp16     1.6862 mJ       14.5 us  116.5 W  
+  decode  routing:R5_group_vec4/b256     0.4457 mJ        3.9 us  114.9 W  
+  decode  routing:R6_fp16_io/b256        0.4442 mJ        3.9 us  114.2 W  
+
+wrote /home/disha.p/kernel-energy-bench/experiments/moe_model/results/routing_share_granite-3.0-1b-a400m-base_20261129-160607.csv
+
+share of one forward pass (part energy x 24 MoE layers / model energy):
+| Phase | MoE blocks | Routers | Router linears | Routing (cheapest pytorch) | Routing (our best kernel) | Saving if swapped |
+|---|---:|---:|---:|---:|---:|---:|
+| prefill | 75.1% | 0.7% | 0.3% | 0.36% (torch_logit_topk_fp16) | 0.06% (R6_fp16_io/b256) | 0.30% |
+| decode | 51.9% | 2.0% | 0.6% | 0.95% (torch_logit_topk) | 0.31% (R6_fp16_io/b256) | 0.64% |

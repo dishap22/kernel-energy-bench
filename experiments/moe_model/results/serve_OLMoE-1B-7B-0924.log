@@ -1,0 +1,99 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:04, 37.82it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:02, 75.63it/s]Loading weights:  15%|█▌        | 27/179 [00:00<00:01, 80.72it/s]Loading weights:  27%|██▋       | 49/179 [00:00<00:01, 109.60it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:00, 122.91it/s]Loading weights:  52%|█████▏    | 93/179 [00:00<00:00, 129.20it/s]Loading weights:  64%|██████▍   | 115/179 [00:00<00:00, 131.86it/s]Loading weights:  77%|███████▋  | 137/179 [00:01<00:00, 135.59it/s]Loading weights:  89%|████████▉ | 159/179 [00:01<00:00, 138.22it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 131.16it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+allenai/OLMoE-1B-7B-0924: 6.92 B parameters, 16 MoE layers (OlmoeSparseMoeBlock, router OlmoeTopKRouter), 64 experts, top-8
+  prompt: B=16 P=2048 G=16, prefill 880.5 ms -> 1 per window
+  chat: B=32 P=512 G=128, prefill 439.8 ms -> 2 per window
+  gen: B=32 P=128 G=512, prefill 101.9 ms -> 10 per window
+heat soak: 60 prefills (~60 s)
+  rep 0 chat    1200         prefill  156.32 J    549.6 ms  1200 MHz | decode 1042.80 J   5.87 s  1200 MHz | switch 0.000 s
+  rep 0 gen     1800/900     prefill   33.10 J    113.4 ms  1800 MHz | decode 4047.39 J  26.22 s   903 MHz | switch 0.100 s
+  rep 0 gen     1200         prefill   34.71 J    143.1 ms  1200 MHz | decode 3670.17 J  22.20 s  1200 MHz | switch 0.000 s
+  rep 0 gen     default      prefill   34.43 J    102.2 ms  2258 MHz | decode 3998.20 J  15.77 s  2518 MHz | switch 0.000 s
+  rep 0 prompt  default      prefill  287.76 J    885.4 ms  2193 MHz | decode  132.43 J   0.58 s  2422 MHz | switch 0.000 s
+  rep 0 gen     900          prefill   39.17 J    178.4 ms   900 MHz | decode 3975.30 J  26.21 s   900 MHz | switch 0.000 s
+  rep 0 chat    900          prefill  146.57 J    647.6 ms   900 MHz | decode 1056.84 J   6.82 s   900 MHz | switch 0.000 s
+  rep 0 prompt  1500         prefill  251.20 J    966.0 ms  1500 MHz | decode  140.18 J   0.68 s  1500 MHz | switch 0.000 s
+  rep 0 prompt  1200         prefill  261.05 J   1069.3 ms  1200 MHz | decode  151.36 J   0.74 s  1200 MHz | switch 0.000 s
+  rep 0 chat    1500         prefill  137.05 J    495.4 ms  1500 MHz | decode  955.12 J   5.32 s  1500 MHz | switch 0.000 s
+  rep 0 prompt  1800/900     prefill  266.81 J    919.4 ms  1800 MHz | decode  133.03 J   0.83 s  1000 MHz | switch 0.113 s
+  rep 0 chat    default      prefill  132.70 J    438.4 ms  2305 MHz | decode 1115.16 J   4.29 s  2508 MHz | switch 0.000 s
+  rep 0 prompt  900          prefill  302.86 J   1258.8 ms   900 MHz | decode  155.49 J   0.83 s   900 MHz | switch 0.000 s
+  rep 0 gen     default/900  prefill   34.44 J    102.3 ms  2251 MHz | decode 3967.88 J  26.22 s   906 MHz | switch 0.094 s
+  rep 0 prompt  default/900  prefill  288.97 J    878.7 ms  2228 MHz | decode  134.47 J   0.83 s  1052 MHz | switch 0.133 s
+  rep 0 gen     1800         prefill   35.14 J    113.3 ms  1800 MHz | decode 3380.06 J  18.28 s  1800 MHz | switch 0.000 s
+  rep 0 gen     1500         prefill   32.67 J    124.3 ms  1500 MHz | decode 3470.73 J  19.95 s  1500 MHz | switch 0.000 s
+  rep 0 chat    1800         prefill  129.12 J    466.9 ms  1800 MHz | decode  926.01 J   4.91 s  1800 MHz | switch 0.000 s
+  rep 0 prompt  1800         prefill  264.68 J    918.4 ms  1800 MHz | decode  143.59 J   0.64 s  1800 MHz | switch 0.000 s
+  rep 0 chat    default/900  prefill  146.34 J    440.8 ms  2293 MHz | decode 1054.45 J   6.83 s   920 MHz | switch 0.105 s
+  rep 0 chat    1800/900     prefill  140.38 J    467.1 ms  1800 MHz | decode 1053.61 J   6.82 s   913 MHz | switch 0.106 s
+  rep 1 prompt  1800         prefill  263.38 J    918.1 ms  1800 MHz | decode  144.56 J   0.64 s  1800 MHz | switch 0.000 s
+  rep 1 chat    default/900  prefill  146.33 J    440.4 ms  2290 MHz | decode 1076.03 J   6.83 s   920 MHz | switch 0.121 s
+  rep 1 chat    1800/900     prefill  129.85 J    467.0 ms  1800 MHz | decode 1053.50 J   6.82 s   913 MHz | switch 0.105 s
+  rep 1 prompt  default      prefill  255.69 J    878.5 ms  2272 MHz | decode  161.15 J   0.58 s  2460 MHz | switch 0.000 s
+  rep 1 gen     900          prefill   38.55 J    178.4 ms   900 MHz | decode 3920.19 J  26.21 s   900 MHz | switch 0.000 s
+  rep 1 prompt  900          prefill  274.30 J   1258.7 ms   900 MHz | decode  133.02 J   0.83 s   900 MHz | switch 0.000 s
+  rep 1 chat    900          prefill  144.99 J    647.6 ms   900 MHz | decode 1067.34 J   6.82 s   900 MHz | switch 0.000 s
+  rep 1 chat    default      prefill  146.19 J    438.7 ms  2310 MHz | decode 1089.56 J   4.29 s  2513 MHz | switch 0.000 s
+  rep 1 chat    1800         prefill  130.07 J    467.1 ms  1800 MHz | decode  923.65 J   4.90 s  1800 MHz | switch 0.000 s
+  rep 1 gen     1500         prefill   32.58 J    124.3 ms  1500 MHz | decode 3459.07 J  19.96 s  1500 MHz | switch 0.000 s
+  rep 1 gen     1200         prefill   34.08 J    143.1 ms  1200 MHz | decode 3594.06 J  22.19 s  1200 MHz | switch 0.000 s
+  rep 1 gen     default/900  prefill   37.73 J    101.8 ms  2277 MHz | decode 3870.32 J  26.21 s   906 MHz | switch 0.103 s
+  rep 1 gen     default      prefill   34.20 J    101.8 ms  2299 MHz | decode 3841.76 J  15.78 s  2518 MHz | switch 0.000 s
+  rep 1 prompt  default/900  prefill  288.02 J    879.0 ms  2218 MHz | decode  149.53 J   0.83 s  1043 MHz | switch 0.107 s
+  rep 1 prompt  1800/900     prefill  294.75 J    918.5 ms  1800 MHz | decode  132.59 J   0.83 s  1000 MHz | switch 0.094 s
+  rep 1 gen     1800/900     prefill   32.26 J    113.2 ms  1800 MHz | decode 3915.92 J  26.21 s   903 MHz | switch 0.107 s
+  rep 1 gen     1800         prefill   34.78 J    113.2 ms  1800 MHz | decode 3337.67 J  18.25 s  1800 MHz | switch 0.000 s
+  rep 1 chat    1200         prefill  136.88 J    549.1 ms  1200 MHz | decode  982.87 J   5.86 s  1200 MHz | switch 0.000 s
+  rep 1 prompt  1500         prefill  272.72 J    965.3 ms  1500 MHz | decode  112.31 J   0.68 s  1500 MHz | switch 0.000 s
+  rep 1 prompt  1200         prefill  281.89 J   1068.9 ms  1200 MHz | decode  125.34 J   0.74 s  1200 MHz | switch 0.000 s
+  rep 1 chat    1500         prefill  135.05 J    495.1 ms  1500 MHz | decode  948.36 J   5.32 s  1500 MHz | switch 0.000 s
+  rep 2 chat    default/900  prefill  146.76 J    438.8 ms  2295 MHz | decode 1043.08 J   6.82 s   919 MHz | switch 0.098 s
+  rep 2 gen     default/900  prefill   34.42 J    101.9 ms  2295 MHz | decode 3870.90 J  26.21 s   906 MHz | switch 0.124 s
+  rep 2 gen     900          prefill   37.72 J    178.4 ms   900 MHz | decode 3836.80 J  26.21 s   900 MHz | switch 0.000 s
+  rep 2 gen     1200         prefill   35.85 J    143.1 ms  1200 MHz | decode 3526.91 J  22.19 s  1200 MHz | switch 0.000 s
+  rep 2 prompt  900          prefill  269.42 J   1258.8 ms   900 MHz | decode  150.70 J   0.83 s   900 MHz | switch 0.000 s
+  rep 2 gen     1800/900     prefill   34.42 J    112.9 ms  1800 MHz | decode 3814.79 J  26.21 s   903 MHz | switch 0.108 s
+  rep 2 prompt  default/900  prefill  287.01 J    870.5 ms  2293 MHz | decode  145.83 J   0.83 s  1037 MHz | switch 0.099 s
+  rep 2 chat    1800         prefill  141.72 J    465.4 ms  1800 MHz | decode  908.39 J   4.90 s  1800 MHz | switch 0.000 s
+  rep 2 gen     1500         prefill   34.62 J    124.2 ms  1500 MHz | decode 3368.15 J  19.95 s  1500 MHz | switch 0.000 s
+  rep 2 chat    1500         prefill  134.10 J    494.6 ms  1500 MHz | decode  921.64 J   5.32 s  1500 MHz | switch 0.000 s
+  rep 2 prompt  1200         prefill  277.47 J   1068.8 ms  1200 MHz | decode  125.52 J   0.74 s  1200 MHz | switch 0.000 s
+  rep 2 prompt  1800         prefill  262.09 J    914.9 ms  1800 MHz | decode  121.24 J   0.64 s  1800 MHz | switch 0.000 s
+  rep 2 gen     default      prefill   34.25 J    101.6 ms  2231 MHz | decode 3901.04 J  15.77 s  2518 MHz | switch 0.000 s
+  rep 2 prompt  1800/900     prefill  265.41 J    914.8 ms  1800 MHz | decode  152.94 J   0.83 s  1000 MHz | switch 0.100 s
+  rep 2 chat    900          prefill  146.70 J    647.3 ms   900 MHz | decode 1057.10 J   6.82 s   900 MHz | switch 0.000 s
+  rep 2 chat    default      prefill  145.60 J    439.6 ms  2322 MHz | decode 1092.67 J   4.29 s  2509 MHz | switch 0.000 s
+  rep 2 chat    1200         prefill  138.43 J    549.3 ms  1200 MHz | decode  972.56 J   5.86 s  1200 MHz | switch 0.000 s
+  rep 2 gen     1800         prefill   32.05 J    113.2 ms  1800 MHz | decode 3348.78 J  18.29 s  1800 MHz | switch 0.000 s
+  rep 2 prompt  default      prefill  287.86 J    876.6 ms  2252 MHz | decode  157.16 J   0.58 s  2430 MHz | switch 0.000 s
+  rep 2 chat    1800/900     prefill  129.48 J    467.1 ms  1800 MHz | decode 1047.73 J   6.83 s   913 MHz | switch 0.143 s
+  rep 2 prompt  1500         prefill  275.07 J    965.7 ms  1500 MHz | decode  134.42 J   0.68 s  1500 MHz | switch 0.000 s
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+wrote /home/disha.p/kernel-energy-bench/experiments/moe_model/results/serve_OLMoE-1B-7B-0924_20261129-163734.csv
+
+| Mix | Setting | Energy / request batch (J) | vs default | Latency (s) | vs default | J per prompt token | J per generated token | Clock switches (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| prompt 16x2048x16 | default | 444.92 | +0.0% | 1.46 | +0.0% | 8.782 mJ | 654.83 mJ | 0.000 |
+| prompt 16x2048x16 | 1800 | 406.97 | -8.5% | 1.56 | +6.8% | 8.038 mJ | 598.30 mJ | 0.000 |
+| prompt 16x2048x16 | 1500 | 407.14 | -8.5% | 1.65 | +12.8% | 8.323 mJ | 560.10 mJ | 0.000 |
+| prompt 16x2048x16 | 1200 | 402.99 | -9.4% | 1.80 | +23.5% | 8.468 mJ | 523.01 mJ | 0.000 |
+| prompt 16x2048x16 | 900 | 425.00 | -4.5% | 2.09 | +42.9% | 8.371 mJ | 627.93 mJ | 0.000 |
+| prompt 16x2048x16 | 1800/900 | 399.83 | -10.1% | 1.75 | +19.7% | 8.142 mJ | 554.28 mJ | 0.100 |
+| prompt 16x2048x16 | default/900 | 433.85 | -2.5% | 1.71 | +16.9% | 8.790 mJ | 607.61 mJ | 0.103 |
+| chat 32x512x128 | default | 1238.26 | +0.0% | 4.73 | +0.0% | 8.886 mJ | 268.86 mJ | 0.000 |
+| chat 32x512x128 | 1800 | 1053.72 | -14.9% | 5.37 | +13.5% | 7.939 mJ | 227.28 mJ | 0.000 |
+| chat 32x512x128 | 1500 | 1083.41 | -12.5% | 5.81 | +22.9% | 8.243 mJ | 233.36 mJ | 0.000 |
+| chat 32x512x128 | 1200 | 1121.30 | -9.4% | 6.41 | +35.6% | 8.449 mJ | 241.85 mJ | 0.000 |
+| chat 32x512x128 | 900 | 1203.67 | -2.8% | 7.47 | +58.0% | 8.946 mJ | 260.11 mJ | 0.000 |
+| chat 32x512x128 | 1800/900 | 1183.35 | -4.4% | 7.29 | +54.2% | 7.925 mJ | 259.23 mJ | 0.105 |
+| chat 32x512x128 | default/900 | 1200.79 | -3.0% | 7.27 | +53.6% | 8.932 mJ | 259.46 mJ | 0.104 |
+| gen 32x128x512 | default | 3935.29 | +0.0% | 15.88 | +0.0% | 8.362 mJ | 238.57 mJ | 0.000 |
+| gen 32x128x512 | 1800 | 3383.56 | -14.0% | 18.40 | +15.9% | 8.492 mJ | 204.79 mJ | 0.000 |
+| gen 32x128x512 | 1500 | 3491.75 | -11.3% | 20.07 | +26.4% | 7.977 mJ | 211.54 mJ | 0.000 |
+| gen 32x128x512 | 1200 | 3628.78 | -7.8% | 22.34 | +40.7% | 8.475 mJ | 219.79 mJ | 0.000 |
+| gen 32x128x512 | 900 | 3958.74 | +0.6% | 26.39 | +66.2% | 9.412 mJ | 239.74 mJ | 0.000 |
+| gen 32x128x512 | 1800/900 | 3949.02 | +0.3% | 26.33 | +65.8% | 8.081 mJ | 239.48 mJ | 0.100 |
+| gen 32x128x512 | default/900 | 3905.35 | -0.8% | 26.31 | +65.7% | 8.409 mJ | 236.72 mJ | 0.101 |

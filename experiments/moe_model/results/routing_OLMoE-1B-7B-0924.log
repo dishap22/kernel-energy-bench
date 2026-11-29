@@ -1,0 +1,32 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:04, 35.09it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:02, 71.06it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 87.55it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 88.31it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 112.29it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 121.67it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 127.98it/s]Loading weights:  70%|███████   | 126/179 [00:01<00:00, 131.19it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 132.68it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 133.93it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 126.36it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+allenai/OLMoE-1B-7B-0924: 6.92 B parameters, 16 MoE layers (OlmoeSparseMoeBlock, router OlmoeTopKRouter), 64 experts, top-8
+  prefill model                      145178.8571 mJ   438181.8 us  331.3 W  SwPowerCap;sm_clock_drift
+  decode  model                       8692.3125 mJ    33401.0 us  260.2 W  
+  prefill block                       5518.6270 mJ    16386.7 us  336.8 W  SwPowerCap;sm_clock_drift
+  prefill router                        32.3094 mJ       96.7 us  334.3 W  SwPowerCap
+  prefill linear                        12.4347 mJ       34.9 us  356.7 W  SwPowerCap
+  prefill routing:torch                 20.4541 mJ       59.0 us  346.6 W  
+  prefill routing:torch_fp16            20.7585 mJ       60.7 us  341.8 W  
+  prefill routing:torch_logit_topk      17.2681 mJ       50.2 us  344.2 W  SwPowerCap
+  prefill routing:torch_logit_topk_fp16    16.2726 mJ       45.3 us  359.1 W  SwPowerCap
+  prefill routing:R5_group_vec4/b256     3.2167 mJ        9.3 us  346.6 W  SwPowerCap
+  prefill routing:R6_fp16_io/b256        3.3181 mJ        9.3 us  357.6 W  SwPowerCap
+  decode  block                        369.1056 mJ     1493.2 us  247.2 W  
+  decode  router                         3.4592 mJ       26.5 us  130.6 W  
+  decode  linear                         1.2760 mJ        9.3 us  137.8 W  
+  decode  routing:torch                  2.2185 mJ       17.9 us  124.3 W  
+  decode  routing:torch_fp16             2.5585 mJ       21.0 us  121.9 W  
+  decode  routing:torch_logit_topk       1.4348 mJ       11.9 us  121.0 W  
+  decode  routing:torch_logit_topk_fp16     1.7498 mJ       14.6 us  120.2 W  
+  decode  routing:R5_group_vec4/b256     0.4604 mJ        3.9 us  118.0 W  
+  decode  routing:R6_fp16_io/b256        0.4572 mJ        3.9 us  117.1 W  
+
+wrote /home/disha.p/kernel-energy-bench/experiments/moe_model/results/routing_share_OLMoE-1B-7B-0924_20261129-165127.csv
+
+share of one forward pass (part energy x 16 MoE layers / model energy):
+| Phase | MoE blocks | Routers | Router linears | Routing (cheapest pytorch) | Routing (our best kernel) | Saving if swapped |
+|---|---:|---:|---:|---:|---:|---:|
+| prefill | 60.8% | 0.4% | 0.1% | 0.18% (torch_logit_topk_fp16) | 0.04% (R5_group_vec4/b256) | 0.14% |
+| decode | 67.9% | 0.6% | 0.2% | 0.26% (torch_logit_topk) | 0.08% (R6_fp16_io/b256) | 0.18% |

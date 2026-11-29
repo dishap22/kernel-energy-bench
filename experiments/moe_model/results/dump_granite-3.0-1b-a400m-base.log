@@ -1,0 +1,7 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 102/219 [00:00<00:00, 1017.24it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1343.57it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ibm-granite/granite-3.0-1b-a400m-base: 1.33 B parameters, 24 MoE layers (GraniteMoeMoE, router GraniteMoeTopKRouter), 32 experts, top-8
+wrote /home/disha.p/kernel-energy-bench/experiments/moe_model/data/router_logits_granite-3.0-1b-a400m-base.pt: 786432 rows (24 layers x 32768 tokens) x 32
+  real    logits mean -0.181 std 1.163 | top-1 prob 0.143 | top-8 mass 0.593 | entropy 0.887 of max
+  random  logits mean -0.000 std 1.000 | top-1 prob 0.164 | top-8 mass 0.609 | entropy 0.869 of max
