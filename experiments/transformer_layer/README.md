@@ -36,6 +36,21 @@ Results: `results_block_kernels.csv` (per kernel) and `results_block.csv` (whole
 
 CPU check of the new kernels (GELU, head split/merge, KV append): `make emu`.
 
+## Profiles for the energy model
+
+`scripts/profile_ncu.sh` runs every step of both phases once under Nsight Compute, native setting, at
+default clocks (`--clock-control none`). It records bytes, L2 traffic, shared-memory accesses, instructions
+by pipe (FMA, XU, LSU, tensor), throughput %, stalls and the clock each kernel ran at. `merge_ncu.py` sums
+each step's kernels (cuBLAS can launch more than one) into `results/ncu_metrics.csv`. The repo's
+`scripts/energy_model.py` joins that with `results_block_kernels.csv` (native rows, every clock), so the
+layer's GEMMs give the model the tensor-core data it otherwise only has from attention.
+
+    bash scripts/profile_ncu.sh 2>&1 | tee results/profile.log      # ~10 min; never during an energy run
+
+`--profile 1` is block_bench's ncu mode: it runs each step once more after the checked native chain,
+inside one profiler range, each behind a `layer_marker` kernel, and writes `results/profile_manifest.csv`.
+No timing or energy.
+
 ## Co-location: prefill and decode at the same time
 
 `--coloc 1` runs a prefill thread and a decode thread together for a fixed window, each on its own

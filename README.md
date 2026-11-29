@@ -166,6 +166,12 @@ to its counters. For uncapped rows, it fits
 `energy = P_static·time + e_DRAM·DRAM bytes + e_L2·L2 bytes + e_inst·instructions`
 and prints rank correlations of power and energy with each counter.
 
+`scripts/energy_model.py` goes further. From one profile per kernel, it predicts time, power, the clock the GPU actually runs at (the requested one, or lower when the 350 W cap binds) and energy, at any clock. It is tested by leaving one workload out. Results and method: [experiments/profiling/README.md](experiments/profiling/README.md#energy-model-energy-at-any-clock-from-one-profile).
+
+```bash
+uv run python -m scripts.energy_model --out results/NVIDIA_L40S/energy_model.csv
+```
+
 ## Result CSVs
 
 One row per measurement, written as it goes. Main columns:
@@ -213,7 +219,7 @@ keb/energy.py        NVML readings: energy counter, power, clocks, temperature, 
 keb/gpu_settings.py  lock SM clock / set power limit via sudo nvidia-smi, reset on exit
 keb/results.py       CSV writer
 keb/cli.py           the command line behind scripts/run.py
-scripts/             run_all, run, report, check_*, build_kernels, profile, profile_report
+scripts/             run_all, run, report, check_*, build_kernels, profile, profile_report, energy_model
 profiles/<gpu>/      raw ncu reports from scripts/profile.py (not in git)
 results/<gpu>/       one CSV per experiment + the generated README.md
 ```
