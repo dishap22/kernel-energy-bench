@@ -1,0 +1,10 @@
+2026/11/24 07:21:23 soak 166s: 23 -> 74 C, stable, power 349.77 W, sm 2310 MHz
+2026/11/24 07:23:29 soak 106s: 54 -> 75 C, stable, power 349.51 W, sm 1215 MHz
+2026/11/24 07:44:42 soak 75s: 65 -> 75 C, stable, power 349.29 W, sm 1215 MHz
+2026/11/24 07:52:50 soak 75s: 66 -> 75 C, stable, power 349.11 W, sm 1215 MHz
+2026/11/24 08:02:09 soak 75s: 66 -> 76 C, stable, power 349.83 W, sm 1215 MHz
+2026/11/24 08:09:13 soak 75s: 67 -> 75 C, stable, power 328.29 W, sm 1905 MHz
+2026/11/24 08:21:17 soak 135s: 33 -> 64 C, stable, power 196.29 W, sm 2520 MHz
+2026/11/24 08:32:25 soak 75s: 66 -> 76 C, stable, power 349.52 W, sm 1875 MHz
+2026/11/24 08:37:24 soak 75s: 66 -> 75 C, stable, power 349.52 W, sm 2205 MHz
+2026/11/24 09:03:30 soak 121s: 38 -> 74 C, time cap, power 349.79 W, sm 1230 MHz

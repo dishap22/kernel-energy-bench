@@ -1,0 +1,289 @@
+2026/11/24 18:29:18 $ run.py decode_gqa --shapes 16x16384 --variants D4_gqa,D5_fp8_kv,D6_unroll2,D7_fp8_unroll2,torch* --sm-clocks default,2100,1800,1500,1200,900 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+9 variants x 1 shapes x 3 repeats x 6 GPU settings -> at most ~24.9 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/decode_clk_1_decode_clk.csv
+
+##### SM clock unlocked, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 39 -> 58 C in 61 s (time limit reached)
+  rep 0  D7_fp8_unroll2/sms32         1417.2 us    374.905 mJ  264.5 W   757.6 GB/s  
+  rep 0  D5_fp8_kv/sms32              1717.8 us    419.810 mJ  244.4 W   625.1 GB/s  
+  rep 0  D5_fp8_kv                     670.8 us    232.214 mJ  346.1 W  1600.6 GB/s  SwPowerCap
+  rep 0  D7_fp8_unroll2                654.2 us    228.362 mJ  349.1 W  1641.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  D4_gqa/sms32                 1748.7 us    504.661 mJ  288.6 W   614.0 GB/s  
+  rep 0  D6_unroll2                   1284.4 us    434.133 mJ  338.0 W   836.0 GB/s  
+  rep 0  D4_gqa                       1283.6 us    431.059 mJ  335.8 W   836.5 GB/s  
+  rep 0  torch_sdpa_fp16              1281.8 us    422.325 mJ  329.5 W   837.7 GB/s  
+  rep 0  D6_unroll2/sms32             1471.2 us    469.482 mJ  319.1 W   729.9 GB/s  
+  rep 1  D5_fp8_kv                     675.9 us    236.896 mJ  350.5 W  1588.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  D7_fp8_unroll2/sms32         1417.0 us    408.385 mJ  288.2 W   757.8 GB/s  
+  rep 1  D7_fp8_unroll2                655.0 us    228.414 mJ  348.7 W  1639.2 GB/s  SwPowerCap
+  rep 1  D6_unroll2/sms32             1471.3 us    479.473 mJ  325.9 W   729.8 GB/s  
+  rep 1  D4_gqa                       1283.7 us    448.195 mJ  349.1 W   836.4 GB/s  SwPowerCap
+  rep 1  D5_fp8_kv/sms32              1717.7 us    464.118 mJ  270.2 W   625.1 GB/s  
+  rep 1  D4_gqa/sms32                 1748.2 us    537.447 mJ  307.4 W   614.2 GB/s  
+  rep 1  D6_unroll2                   1284.7 us    449.287 mJ  349.7 W   835.8 GB/s  SwPowerCap
+  rep 1  torch_sdpa_fp16              1281.7 us    444.686 mJ  346.9 W   837.7 GB/s  
+  rep 2  D7_fp8_unroll2                655.3 us    232.899 mJ  355.4 W  1638.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D5_fp8_kv                     677.9 us    237.067 mJ  349.7 W  1584.0 GB/s  SwPowerCap
+  rep 2  D6_unroll2/sms32             1470.5 us    486.757 mJ  331.0 W   730.2 GB/s  
+  rep 2  torch_sdpa_fp16              1281.7 us    441.722 mJ  344.6 W   837.7 GB/s  
+  rep 2  D4_gqa/sms32                 1748.2 us    541.324 mJ  309.6 W   614.2 GB/s  
+  rep 2  D5_fp8_kv/sms32              1717.7 us    466.517 mJ  271.6 W   625.1 GB/s  
+  rep 2  D6_unroll2                   1284.7 us    449.005 mJ  349.5 W   835.8 GB/s  SwPowerCap
+  rep 2  D4_gqa                       1283.7 us    448.658 mJ  349.5 W   836.4 GB/s  SwPowerCap
+  rep 2  D7_fp8_unroll2/sms32         1417.4 us    413.843 mJ  292.0 W   757.5 GB/s  
+
+##### SM clock locked at 2100 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 68 -> 69 C in 31 s (levelled off)
+  rep 0  D5_fp8_kv/sms32              2000.2 us    396.215 mJ  198.1 W   536.8 GB/s  
+  rep 0  D6_unroll2/sms32             1674.1 us    412.929 mJ  246.7 W   641.4 GB/s  
+  rep 0  D7_fp8_unroll2/sms32         1666.3 us    351.913 mJ  211.2 W   644.4 GB/s  
+  rep 0  D4_gqa/sms32                 2011.6 us    454.629 mJ  226.0 W   533.8 GB/s  
+  rep 0  D7_fp8_unroll2                666.3 us    216.898 mJ  325.5 W  1611.4 GB/s  
+  rep 0  D4_gqa                       1285.4 us    353.786 mJ  275.2 W   835.4 GB/s  
+  rep 0  torch_sdpa_fp16              1285.5 us    346.124 mJ  269.3 W   835.3 GB/s  
+  rep 0  D5_fp8_kv                     694.2 us    219.782 mJ  316.6 W  1546.6 GB/s  
+  rep 0  D6_unroll2                   1286.2 us    360.464 mJ  280.2 W   834.8 GB/s  
+  rep 1  D5_fp8_kv                     694.3 us    219.068 mJ  315.5 W  1546.5 GB/s  
+  rep 1  D4_gqa                       1285.4 us    355.042 mJ  276.2 W   835.3 GB/s  
+  rep 1  D7_fp8_unroll2/sms32         1667.2 us    353.481 mJ  212.0 W   644.0 GB/s  
+  rep 1  D7_fp8_unroll2                666.4 us    217.702 mJ  326.7 W  1611.4 GB/s  
+  rep 1  torch_sdpa_fp16              1285.3 us    346.728 mJ  269.8 W   835.4 GB/s  
+  rep 1  D5_fp8_kv/sms32              2000.4 us    397.543 mJ  198.7 W   536.8 GB/s  
+  rep 1  D6_unroll2                   1286.2 us    359.810 mJ  279.7 W   834.8 GB/s  
+  rep 1  D6_unroll2/sms32             1674.1 us    416.535 mJ  248.8 W   641.4 GB/s  
+  rep 1  D4_gqa/sms32                 2011.6 us    463.535 mJ  230.4 W   533.8 GB/s  
+  rep 2  D7_fp8_unroll2/sms32         1666.3 us    354.199 mJ  212.6 W   644.4 GB/s  
+  rep 2  D7_fp8_unroll2                666.3 us    217.780 mJ  326.8 W  1611.4 GB/s  
+  rep 2  D6_unroll2                   1286.2 us    358.447 mJ  278.7 W   834.8 GB/s  
+  rep 2  D5_fp8_kv                     694.3 us    219.416 mJ  316.0 W  1546.6 GB/s  
+  rep 2  D4_gqa/sms32                 2012.8 us    459.940 mJ  228.5 W   533.5 GB/s  
+  rep 2  D4_gqa                       1285.4 us    352.729 mJ  274.4 W   835.3 GB/s  
+  rep 2  D5_fp8_kv/sms32              2000.2 us    398.402 mJ  199.2 W   536.8 GB/s  
+  rep 2  torch_sdpa_fp16              1285.3 us    346.977 mJ  269.9 W   835.4 GB/s  
+  rep 2  D6_unroll2/sms32             1674.1 us    416.005 mJ  248.5 W   641.4 GB/s  
+
+##### SM clock locked at 1800 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 67 -> 69 C in 32 s (levelled off)
+  rep 0  D7_fp8_unroll2                663.7 us    214.687 mJ  323.5 W  1617.9 GB/s  
+  rep 0  D6_unroll2/sms32             1909.2 us    440.065 mJ  230.5 W   562.4 GB/s  
+  rep 0  D4_gqa/sms32                 2269.3 us    494.358 mJ  217.8 W   473.2 GB/s  
+  rep 0  D5_fp8_kv/sms32              2272.2 us    423.785 mJ  186.5 W   472.6 GB/s  
+  rep 0  D7_fp8_unroll2/sms32         1913.5 us    377.532 mJ  197.3 W   561.1 GB/s  
+  rep 0  D6_unroll2                   1289.1 us    351.233 mJ  272.5 W   832.9 GB/s  
+  rep 0  torch_sdpa_fp16              1287.7 us    340.620 mJ  264.5 W   833.8 GB/s  
+  rep 0  D5_fp8_kv                     737.3 us    223.646 mJ  303.3 W  1456.3 GB/s  
+  rep 0  D4_gqa                       1289.1 us    350.536 mJ  271.9 W   832.9 GB/s  
+  rep 1  D4_gqa                       1289.1 us    350.484 mJ  271.9 W   832.9 GB/s  
+  rep 1  D6_unroll2/sms32             1909.2 us    444.112 mJ  232.6 W   562.4 GB/s  
+  rep 1  D7_fp8_unroll2/sms32         1913.6 us    387.243 mJ  202.4 W   561.1 GB/s  
+  rep 1  D5_fp8_kv                     737.3 us    223.542 mJ  303.2 W  1456.3 GB/s  
+  rep 1  torch_sdpa_fp16              1287.8 us    342.710 mJ  266.1 W   833.8 GB/s  
+  rep 1  D6_unroll2                   1289.2 us    355.004 mJ  275.4 W   832.9 GB/s  
+  rep 1  D5_fp8_kv/sms32              2272.2 us    433.402 mJ  190.7 W   472.6 GB/s  
+  rep 1  D4_gqa/sms32                 2269.4 us    486.960 mJ  214.6 W   473.1 GB/s  
+  rep 1  D7_fp8_unroll2                663.7 us    214.159 mJ  322.7 W  1617.9 GB/s  
+  rep 2  D6_unroll2                   1289.1 us    352.176 mJ  273.2 W   832.9 GB/s  
+  rep 2  D4_gqa/sms32                 2269.3 us    497.292 mJ  219.1 W   473.2 GB/s  
+  rep 2  D6_unroll2/sms32             1909.2 us    438.327 mJ  229.6 W   562.4 GB/s  
+  rep 2  D5_fp8_kv                     737.3 us    223.558 mJ  303.2 W  1456.3 GB/s  
+  rep 2  D7_fp8_unroll2/sms32         1913.6 us    379.992 mJ  198.6 W   561.1 GB/s  
+  rep 2  D5_fp8_kv/sms32              2272.2 us    429.170 mJ  188.9 W   472.5 GB/s  
+  rep 2  D4_gqa                       1289.1 us    346.711 mJ  268.9 W   832.9 GB/s  
+  rep 2  torch_sdpa_fp16              1287.8 us    339.857 mJ  263.9 W   833.8 GB/s  
+  rep 2  D7_fp8_unroll2                663.7 us    214.168 mJ  322.7 W  1617.9 GB/s  
+
+##### SM clock locked at 1500 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 67 -> 68 C in 31 s (levelled off)
+  rep 0  D5_fp8_kv                     828.0 us    233.049 mJ  281.5 W  1296.9 GB/s  
+  rep 0  D5_fp8_kv/sms32              2650.8 us    455.834 mJ  172.0 W   405.1 GB/s  
+  rep 0  D6_unroll2/sms32             2239.9 us    470.869 mJ  210.2 W   479.4 GB/s  
+  rep 0  D4_gqa                       1293.5 us    340.338 mJ  263.1 W   830.1 GB/s  
+  rep 0  torch_sdpa_fp16              1293.5 us    334.098 mJ  258.3 W   830.1 GB/s  
+  rep 0  D4_gqa/sms32                 2642.3 us    523.163 mJ  198.0 W   406.4 GB/s  
+  rep 0  D7_fp8_unroll2/sms32         2257.2 us    405.466 mJ  179.6 W   475.7 GB/s  
+  rep 0  D6_unroll2                   1291.8 us    341.514 mJ  264.4 W   831.2 GB/s  
+  rep 0  D7_fp8_unroll2                708.7 us    216.128 mJ  304.9 W  1515.0 GB/s  
+  rep 1  D5_fp8_kv                     828.0 us    232.050 mJ  280.3 W  1296.9 GB/s  
+  rep 1  D7_fp8_unroll2/sms32         2257.3 us    408.118 mJ  180.8 W   475.7 GB/s  
+  rep 1  D6_unroll2/sms32             2239.8 us    468.922 mJ  209.4 W   479.4 GB/s  
+  rep 1  D4_gqa                       1293.6 us    338.655 mJ  261.8 W   830.1 GB/s  
+  rep 1  D4_gqa/sms32                 2642.2 us    519.947 mJ  196.8 W   406.4 GB/s  
+  rep 1  D5_fp8_kv/sms32              2650.7 us    446.946 mJ  168.6 W   405.1 GB/s  
+  rep 1  D7_fp8_unroll2                708.8 us    214.374 mJ  302.5 W  1515.0 GB/s  
+  rep 1  torch_sdpa_fp16              1293.5 us    331.658 mJ  256.4 W   830.1 GB/s  
+  rep 1  D6_unroll2                   1291.8 us    342.109 mJ  264.8 W   831.2 GB/s  
+  rep 2  D4_gqa/sms32                 2642.1 us    519.917 mJ  196.8 W   406.4 GB/s  
+  rep 2  D5_fp8_kv                     828.0 us    229.886 mJ  277.7 W  1296.9 GB/s  
+  rep 2  torch_sdpa_fp16              1293.5 us    332.314 mJ  256.9 W   830.1 GB/s  
+  rep 2  D4_gqa                       1293.5 us    339.304 mJ  262.3 W   830.1 GB/s  
+  rep 2  D6_unroll2                   1291.8 us    343.405 mJ  265.8 W   831.2 GB/s  
+  rep 2  D5_fp8_kv/sms32              2650.8 us    449.786 mJ  169.7 W   405.1 GB/s  
+  rep 2  D7_fp8_unroll2/sms32         2257.3 us    403.165 mJ  178.6 W   475.7 GB/s  
+  rep 2  D6_unroll2/sms32             2239.9 us    463.966 mJ  207.1 W   479.4 GB/s  
+  rep 2  D7_fp8_unroll2                708.7 us    214.142 mJ  302.1 W  1515.0 GB/s  
+
+##### SM clock locked at 1200 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 62 -> 64 C in 32 s (levelled off)
+  rep 0  D5_fp8_kv                     972.4 us    245.330 mJ  252.3 W  1104.3 GB/s  
+  rep 0  D6_unroll2                   1296.8 us    335.962 mJ  259.1 W   828.0 GB/s  
+  rep 0  D6_unroll2/sms32             2735.0 us    522.854 mJ  191.2 W   392.6 GB/s  
+  rep 0  D7_fp8_unroll2/sms32         2763.3 us    449.761 mJ  162.8 W   388.6 GB/s  
+  rep 0  torch_sdpa_fp16              1301.5 us    324.205 mJ  249.1 W   825.0 GB/s  
+  rep 0  D5_fp8_kv/sms32              3187.4 us    491.443 mJ  154.2 W   336.9 GB/s  
+  rep 0  D4_gqa                       1300.9 us    328.910 mJ  252.8 W   825.4 GB/s  
+  rep 0  D4_gqa/sms32                 3171.4 us    568.060 mJ  179.1 W   338.6 GB/s  
+  rep 0  D7_fp8_unroll2                830.3 us    226.081 mJ  272.3 W  1293.2 GB/s  
+  rep 1  D5_fp8_kv/sms32              3187.3 us    489.798 mJ  153.7 W   336.9 GB/s  
+  rep 1  D7_fp8_unroll2                830.2 us    225.694 mJ  271.8 W  1293.3 GB/s  
+  rep 1  D4_gqa                       1300.9 us    329.589 mJ  253.4 W   825.4 GB/s  
+  rep 1  D4_gqa/sms32                 3171.4 us    567.978 mJ  179.1 W   338.6 GB/s  
+  rep 1  D6_unroll2/sms32             2734.9 us    514.532 mJ  188.1 W   392.6 GB/s  
+  rep 1  torch_sdpa_fp16              1301.5 us    315.324 mJ  242.3 W   825.0 GB/s  
+  rep 1  D7_fp8_unroll2/sms32         2763.3 us    443.757 mJ  160.6 W   388.6 GB/s  
+  rep 1  D5_fp8_kv                     972.3 us    241.162 mJ  248.0 W  1104.3 GB/s  
+  rep 1  D6_unroll2                   1296.9 us    330.641 mJ  254.9 W   827.9 GB/s  
+  rep 2  D6_unroll2                   1296.8 us    331.531 mJ  255.6 W   828.0 GB/s  
+  rep 2  D4_gqa/sms32                 3171.3 us    566.537 mJ  178.6 W   338.6 GB/s  
+  rep 2  torch_sdpa_fp16              1301.7 us    321.900 mJ  247.3 W   824.9 GB/s  
+  rep 2  D7_fp8_unroll2                830.2 us    226.088 mJ  272.3 W  1293.3 GB/s  
+  rep 2  D5_fp8_kv                     972.3 us    238.517 mJ  245.3 W  1104.3 GB/s  
+  rep 2  D5_fp8_kv/sms32              3187.3 us    490.374 mJ  153.9 W   336.9 GB/s  
+  rep 2  D7_fp8_unroll2/sms32         2763.4 us    443.223 mJ  160.4 W   388.6 GB/s  
+  rep 2  D4_gqa                       1300.9 us    326.790 mJ  251.2 W   825.4 GB/s  
+  rep 2  D6_unroll2/sms32             2734.8 us    513.204 mJ  187.7 W   392.6 GB/s  
+
+##### SM clock locked at 900 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 58 -> 60 C in 36 s (levelled off)
+  rep 0  D6_unroll2                   1308.8 us    325.893 mJ  249.0 W   820.4 GB/s  
+  rep 0  D7_fp8_unroll2               1068.7 us    251.721 mJ  235.5 W  1004.7 GB/s  
+  rep 0  D5_fp8_kv                    1229.7 us    269.722 mJ  219.3 W   873.2 GB/s  
+  rep 0  D4_gqa                       1345.7 us    329.447 mJ  244.8 W   797.9 GB/s  
+  rep 0  torch_sdpa_fp16              1315.3 us    320.433 mJ  243.6 W   816.3 GB/s  
+  rep 0  D7_fp8_unroll2/sms32         3608.2 us    517.633 mJ  143.5 W   297.6 GB/s  
+  rep 0  D6_unroll2/sms32             3570.5 us    596.466 mJ  167.1 W   300.7 GB/s  
+  rep 0  D5_fp8_kv/sms32              4097.7 us    556.510 mJ  135.8 W   262.0 GB/s  
+  rep 0  D4_gqa/sms32                 4087.7 us    639.629 mJ  156.5 W   262.7 GB/s  
+  rep 1  D7_fp8_unroll2/sms32         3608.2 us    506.154 mJ  140.3 W   297.6 GB/s  
+  rep 1  D6_unroll2/sms32             3570.5 us    586.194 mJ  164.2 W   300.7 GB/s  
+  rep 1  torch_sdpa_fp16              1315.4 us    307.290 mJ  233.6 W   816.3 GB/s  
+  rep 1  D7_fp8_unroll2               1068.7 us    247.607 mJ  231.7 W  1004.7 GB/s  
+  rep 1  D4_gqa                       1345.7 us    324.498 mJ  241.1 W   797.9 GB/s  
+  rep 1  D5_fp8_kv/sms32              4097.6 us    552.071 mJ  134.7 W   262.0 GB/s  
+  rep 1  D4_gqa/sms32                 4087.6 us    635.343 mJ  155.4 W   262.7 GB/s  
+  rep 1  D5_fp8_kv                    1229.7 us    263.895 mJ  214.6 W   873.2 GB/s  
+  rep 1  D6_unroll2                   1308.8 us    320.228 mJ  244.7 W   820.4 GB/s  
+  rep 2  D4_gqa                       1345.7 us    324.382 mJ  241.0 W   797.9 GB/s  
+  rep 2  D4_gqa/sms32                 4087.7 us    638.303 mJ  156.1 W   262.7 GB/s  
+  rep 2  D5_fp8_kv                    1229.6 us    264.721 mJ  215.3 W   873.2 GB/s  
+  rep 2  torch_sdpa_fp16              1315.7 us    314.603 mJ  239.1 W   816.1 GB/s  
+  rep 2  D6_unroll2                   1308.9 us    322.241 mJ  246.2 W   820.4 GB/s  
+  rep 2  D6_unroll2/sms32             3570.4 us    591.103 mJ  165.6 W   300.7 GB/s  
+  rep 2  D5_fp8_kv/sms32              4097.7 us    550.735 mJ  134.4 W   262.0 GB/s  
+  rep 2  D7_fp8_unroll2/sms32         3608.0 us    503.121 mJ  139.4 W   297.6 GB/s  
+  rep 2  D7_fp8_unroll2               1068.7 us    246.141 mJ  230.3 W  1004.7 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2                655.0      228.414      349.1  1639.2  SwPowerCap, sm_clock_drift
+    16x16384 D5_fp8_kv                     675.9      236.896      349.7  1588.6  SwPowerCap, sm_clock_drift
+    16x16384 torch_sdpa_fp16              1281.7      441.722      344.6   837.7  
+    16x16384 D4_gqa                       1283.7      448.195      349.1   836.4  SwPowerCap
+    16x16384 D6_unroll2                   1284.7      449.005      349.5   835.8  SwPowerCap
+    16x16384 D7_fp8_unroll2/sms32         1417.2      408.385      288.2   757.6  
+    16x16384 D6_unroll2/sms32             1471.2      479.473      325.9   729.9  
+    16x16384 D5_fp8_kv/sms32              1717.7      464.118      270.2   625.1  
+    16x16384 D4_gqa/sms32                 1748.2      537.447      307.4   614.2  
+
+
+##### SM clock locked at 900 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2               1068.7      247.607      231.7  1004.7  
+    16x16384 D5_fp8_kv                    1229.7      264.721      215.3   873.2  
+    16x16384 D6_unroll2                   1308.8      322.241      246.2   820.4  
+    16x16384 torch_sdpa_fp16              1315.4      314.603      239.1   816.3  
+    16x16384 D4_gqa                       1345.7      324.498      241.1   797.9  
+    16x16384 D6_unroll2/sms32             3570.5      591.103      165.6   300.7  
+    16x16384 D7_fp8_unroll2/sms32         3608.2      506.154      140.3   297.6  
+    16x16384 D4_gqa/sms32                 4087.7      638.303      156.1   262.7  
+    16x16384 D5_fp8_kv/sms32              4097.7      552.071      134.7   262.0  
+
+
+##### SM clock locked at 1200 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2                830.2      226.081      272.3  1293.3  
+    16x16384 D5_fp8_kv                     972.3      241.162      248.0  1104.3  
+    16x16384 D6_unroll2                   1296.8      331.531      255.6   828.0  
+    16x16384 D4_gqa                       1300.9      328.910      252.8   825.4  
+    16x16384 torch_sdpa_fp16              1301.5      321.900      247.3   825.0  
+    16x16384 D6_unroll2/sms32             2734.9      514.532      188.1   392.6  
+    16x16384 D7_fp8_unroll2/sms32         2763.3      443.757      160.6   388.6  
+    16x16384 D4_gqa/sms32                 3171.4      567.978      179.1   338.6  
+    16x16384 D5_fp8_kv/sms32              3187.3      490.374      153.9   336.9  
+
+
+##### SM clock locked at 1500 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2                708.7      214.374      302.5  1515.0  
+    16x16384 D5_fp8_kv                     828.0      232.050      280.3  1296.9  
+    16x16384 D6_unroll2                   1291.8      342.109      264.8   831.2  
+    16x16384 torch_sdpa_fp16              1293.5      332.314      256.9   830.1  
+    16x16384 D4_gqa                       1293.5      339.304      262.3   830.1  
+    16x16384 D6_unroll2/sms32             2239.9      468.922      209.4   479.4  
+    16x16384 D7_fp8_unroll2/sms32         2257.3      405.466      179.6   475.7  
+    16x16384 D4_gqa/sms32                 2642.2      519.947      196.8   406.4  
+    16x16384 D5_fp8_kv/sms32              2650.8      449.786      169.7   405.1  
+
+
+##### SM clock locked at 1800 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2                663.7      214.168      322.7  1617.9  
+    16x16384 D5_fp8_kv                     737.3      223.558      303.2  1456.3  
+    16x16384 torch_sdpa_fp16              1287.8      340.620      264.5   833.8  
+    16x16384 D4_gqa                       1289.1      350.484      271.9   832.9  
+    16x16384 D6_unroll2                   1289.1      352.176      273.2   832.9  
+    16x16384 D6_unroll2/sms32             1909.2      440.065      230.5   562.4  
+    16x16384 D7_fp8_unroll2/sms32         1913.6      379.992      198.6   561.1  
+    16x16384 D4_gqa/sms32                 2269.3      494.358      217.8   473.2  
+    16x16384 D5_fp8_kv/sms32              2272.2      429.170      188.9   472.6  
+
+
+##### SM clock locked at 2100 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2                666.3      217.702      326.7  1611.4  
+    16x16384 D5_fp8_kv                     694.3      219.416      316.0  1546.6  
+    16x16384 torch_sdpa_fp16              1285.3      346.728      269.8   835.4  
+    16x16384 D4_gqa                       1285.4      353.786      275.2   835.3  
+    16x16384 D6_unroll2                   1286.2      359.810      279.7   834.8  
+    16x16384 D7_fp8_unroll2/sms32         1666.3      353.481      212.0   644.4  
+    16x16384 D6_unroll2/sms32             1674.1      416.005      248.5   641.4  
+    16x16384 D5_fp8_kv/sms32              2000.2      397.543      198.7   536.8  
+    16x16384 D4_gqa/sms32                 2011.6      459.940      228.5   533.8  
+
+Saved 162 rows to /home/sachi/final/out_keb/decode_clk_1_decode_clk.csv

@@ -1,0 +1,280 @@
+q.bin     model.layers.0.self_attn.q_proj.weight             4096x4096         33.6 MB
+k.bin     model.layers.0.self_attn.k_proj.weight             4096x4096         33.6 MB
+v.bin     model.layers.0.self_attn.v_proj.weight             4096x4096         33.6 MB
+o.bin     model.layers.0.self_attn.o_proj.weight             4096x4096         33.6 MB
+up.bin    model.layers.0.mlp.up_proj.weight                  11008x4096        90.2 MB
+down.bin  model.layers.0.mlp.down_proj.weight                4096x11008        90.2 MB
+ln1.bin   model.layers.0.input_layernorm.weight              4096               0.0 MB
+ln2.bin   model.layers.0.post_attention_layernorm.weight     4096               0.0 MB
+emb.bin   model.embed_tokens.weight                          8192x4096         67.1 MB
+done -> /home/sachi/final/llama_l0/ (dtype F16). Use: block_bench --weights /home/sachi/final/llama_l0
+2026/11/24 08:21:17 $ /home/sachi/final/block/build/block_bench --device 0 --phases prefill,prefill_fused,decode --mechs none --ks  --fattn 13 --dvar 6 --weights /home/sachi/final/llama_l0 --trials 3 --lock 0 --out /home/sachi/final/out/layer_real/results_kernels_real.csv --bout /home/sachi/final/out/layer_real/results_layer_real.csv
+2026/11/24 08:24:05 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+2026/11/24 08:24:05 native: probe kernel used 142 of 142 SMs
+2026/11/24 08:24:05 weights: real Llama-2-7B layer 0 from /home/sachi/final/llama_l0 (fp16), 8192 real token embeddings as input (rms 0.0164)
+2026/11/24 08:24:05 energy: counter, idle 100.3 W
+2026/11/24 08:24:05 
+2026/11/24 08:24:05 ===== prefill: 11 kernels =====
+2026/11/24 08:24:05   check ln1            max_rel=4.33e-04 PASS
+2026/11/24 08:24:05   check qkv_gemm       max_rel=3.60e-04 PASS
+2026/11/24 08:24:05   check split_heads    max_rel=0.00e+00 PASS
+2026/11/24 08:24:05   check attention_A9   max_rel=2.75e-04 PASS
+2026/11/24 08:24:05   check merge_heads    max_rel=0.00e+00 PASS
+2026/11/24 08:24:05   check o_gemm         max_rel=1.77e-04 PASS
+2026/11/24 08:24:05   check add_ln2        max_rel=4.18e-04 PASS
+2026/11/24 08:24:05   check up_gemm        max_rel=2.85e-04 PASS
+2026/11/24 08:24:05   check gelu           max_rel=4.44e-04 PASS
+2026/11/24 08:24:05   check down_gemm      max_rel=3.25e-04 PASS
+2026/11/24 08:24:05   check add_out        max_rel=0.00e+00 PASS
+2026/11/24 08:24:05   per-kernel trial 1/3 done
+2026/11/24 08:24:05   per-kernel trial 2/3 done
+2026/11/24 08:24:05   per-kernel trial 3/3 done
+2026/11/24 08:24:05 
+2026/11/24 08:24:05   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:24:05   ln1            native  142      165.0     53.708    325.6   2518    1.000    1.000
+2026/11/24 08:24:05   qkv_gemm       native  142     5538.2   1917.300    346.2   1147    1.000    1.000
+2026/11/24 08:24:05   split_heads    native  142      541.9    164.350    303.3   2519    1.000    1.000
+2026/11/24 08:24:05   attention_A9   native  142     1213.4    425.780    350.9   1440    1.000    1.000
+2026/11/24 08:24:05   merge_heads    native  142      160.4     49.586    309.1   2511    1.000    1.000
+2026/11/24 08:24:05   o_gemm         native  142     1498.1    514.774    343.6   1486    1.000    1.000
+2026/11/24 08:24:05   add_ln2        native  142      396.4    120.704    304.5   2512    1.000    1.000
+2026/11/24 08:24:05   up_gemm        native  142     4943.3   1706.774    345.3   1143    1.000    1.000
+2026/11/24 08:24:05   gelu           native  142      481.1    159.829    332.2   2520    1.000    1.000
+2026/11/24 08:24:05   down_gemm      native  142     4647.1   1611.174    346.7   1227    1.000    1.000
+2026/11/24 08:24:05   add_out        native  142      255.3     73.261    286.9   2520    1.000    1.000
+2026/11/24 08:24:05   layer trial 1/3 done
+2026/11/24 08:24:05   layer trial 2/3 done
+2026/11/24 08:24:05   layer trial 3/3 done
+2026/11/24 08:24:05 
+2026/11/24 08:24:05   layer config        time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:24:05   native              19664.5   6836.091    347.6   1191    1.000    1.000
+2026/11/24 08:24:05   best_tol1.02        19617.8   6820.015    347.6   1177    0.998    0.998
+2026/11/24 08:24:05       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:24:05   best_tol1.10        19633.3   6837.088    348.2   1196    0.998    1.000
+2026/11/24 08:24:05       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:24:05 
+2026/11/24 08:24:05 ===== prefill_fused: 7 kernels =====
+2026/11/24 08:24:05   check ln1            max_rel=4.33e-04 PASS
+2026/11/24 08:24:05   check qkv_gemm       max_rel=3.60e-04 PASS
+2026/11/24 08:24:05   check attention_strided_A10d_br128_x4 max_rel=2.75e-04 PASS
+2026/11/24 08:24:05   check o_gemm         max_rel=1.77e-04 PASS
+2026/11/24 08:24:05   check add_ln2        max_rel=4.18e-04 PASS
+2026/11/24 08:24:05   check up_gemm_gelu   max_rel=3.10e-04 PASS
+2026/11/24 08:24:05   check down_gemm_residual max_rel=3.48e-04 PASS
+2026/11/24 08:24:05   fused layer output vs unfused layer output: max_rel=9.76e-03 PASS
+2026/11/24 08:24:05   per-kernel trial 1/3 done
+2026/11/24 08:24:05   per-kernel trial 2/3 done
+2026/11/24 08:24:05   per-kernel trial 3/3 done
+2026/11/24 08:24:05 
+2026/11/24 08:24:05   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:24:05   ln1            native  142      164.2     53.040    323.1   2516    1.000    1.000
+2026/11/24 08:24:05   qkv_gemm       native  142     5560.8   1935.629    348.1   1152    1.000    1.000
+2026/11/24 08:24:05   attention_strided_A10d_br128_x4 native  142     1078.4    384.356    356.4   1748    1.000    1.000
+2026/11/24 08:24:05   o_gemm         native  142     1503.5    524.406    348.8   1498    1.000    1.000
+2026/11/24 08:24:05   add_ln2        native  142      395.1    120.433    304.8   2508    1.000    1.000
+2026/11/24 08:24:05   up_gemm_gelu   native  142     4157.9   1467.961    353.1   1351    1.000    1.000
+2026/11/24 08:24:05   down_gemm_residual native  142     4723.6   1676.379    354.9   1217    1.000    1.000
+2026/11/24 08:24:05   layer trial 1/3 done
+2026/11/24 08:24:05   layer trial 2/3 done
+2026/11/24 08:24:05   layer trial 3/3 done
+2026/11/24 08:24:05 
+2026/11/24 08:24:05   layer config        time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:24:05   native              17887.0   6197.185    346.5   1230    1.000    1.000
+2026/11/24 08:25:24   best_tol1.02        17898.7   6261.638    349.8   1226    1.001    1.010
+2026/11/24 08:25:24       plan: ln1=native qkv_gemm=native attention_strided_A10d_br128_x4=native o_gemm=native add_ln2=native up_gemm_gelu=native down_gemm_residual=native
+2026/11/24 08:25:24   best_tol1.10        17883.0   6174.059    345.2   1237    1.000    0.996
+2026/11/24 08:25:24       plan: ln1=native qkv_gemm=native attention_strided_A10d_br128_x4=native o_gemm=native add_ln2=native up_gemm_gelu=native down_gemm_residual=native
+2026/11/24 08:25:24 
+2026/11/24 08:25:24 ===== decode: 10 kernels =====
+2026/11/24 08:25:24   check ln1            max_rel=4.30e-04 PASS
+2026/11/24 08:25:24   check qkv_gemm       max_rel=3.81e-04 PASS
+2026/11/24 08:25:24   check kv_append      max_rel=0.00e+00 PASS
+2026/11/24 08:25:24   check attention_D6_unroll2 max_rel=2.80e-04 PASS
+2026/11/24 08:25:24   check o_gemm         max_rel=2.58e-04 PASS
+2026/11/24 08:25:24   check add_ln2        max_rel=4.38e-04 PASS
+2026/11/24 08:25:24   check up_gemm        max_rel=3.93e-04 PASS
+2026/11/24 08:25:24   check gelu           max_rel=4.39e-04 PASS
+2026/11/24 08:25:24   check down_gemm      max_rel=3.70e-04 PASS
+2026/11/24 08:25:24   check add_out        max_rel=0.00e+00 PASS
+2026/11/24 08:25:24   per-kernel trial 1/3 done
+2026/11/24 08:25:24   per-kernel trial 2/3 done
+2026/11/24 08:25:24   per-kernel trial 3/3 done
+2026/11/24 08:25:24 
+2026/11/24 08:25:24   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:25:24   ln1            native  142        7.8      1.002    128.6   2520    1.000    1.000
+2026/11/24 08:25:24   qkv_gemm       native  142      123.3     39.653    321.6   2520    1.000    1.000
+2026/11/24 08:25:24   kv_append      native  142        2.1      0.324    156.3   2520    1.000    1.000
+2026/11/24 08:25:24   attention_D6_unroll2 native  142     1276.6    360.418    282.3   2520    1.000    1.000
+2026/11/24 08:25:24   o_gemm         native  142       43.2     11.920    275.7   2520    1.000    1.000
+2026/11/24 08:25:24   add_ln2        native  142       13.4      1.756    130.8   2520    1.000    1.000
+2026/11/24 08:25:24   up_gemm        native  142      109.7     35.431    323.0   2520    1.000    1.000
+2026/11/24 08:25:24   gelu           native  142       15.0      1.957    130.1   2520    1.000    1.000
+2026/11/24 08:25:24   down_gemm      native  142      112.3     35.751    318.3   2520    1.000    1.000
+2026/11/24 08:25:24   add_out        native  142        4.6      0.590    128.6   2520    1.000    1.000
+2026/11/24 08:25:24   layer trial 1/3 done
+2026/11/24 08:25:24   layer trial 2/3 done
+2026/11/24 08:25:24   layer trial 3/3 done
+2026/11/24 08:25:24 
+2026/11/24 08:25:24   layer config        time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:25:24   native               1732.1    506.904    292.7   2520    1.000    1.000
+2026/11/24 08:25:24   best_tol1.02         1732.1    506.451    292.4   2520    1.000    0.999
+2026/11/24 08:25:24       plan: ln1=native qkv_gemm=native kv_append=native attention_D6_unroll2=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:25:24   best_tol1.10         1732.1    505.507    291.9   2520    1.000    0.997
+2026/11/24 08:25:24       plan: ln1=native qkv_gemm=native kv_append=native attention_D6_unroll2=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:25:24 
+2026/11/24 08:25:24 Done -> /home/sachi/final/out/layer_real/results_kernels_real.csv, /home/sachi/final/out/layer_real/results_layer_real.csv
+2026/11/24 08:25:24 exit=0
+2026/11/24 08:25:24 $ /home/sachi/final/block/build/block_bench --device 0 --phases prefill,prefill_fused,decode --mechs none --ks  --fattn 13 --dvar 6 --trials 3 --lock 0 --out /home/sachi/final/out/layer_real/results_kernels_random.csv --bout /home/sachi/final/out/layer_real/results_layer_random.csv
+2026/11/24 08:28:06 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+2026/11/24 08:28:06 native: probe kernel used 142 of 142 SMs
+2026/11/24 08:28:06 energy: counter, idle 103.3 W
+2026/11/24 08:28:06 
+2026/11/24 08:28:06 ===== prefill: 11 kernels =====
+2026/11/24 08:28:06   check ln1            max_rel=4.77e-04 PASS
+2026/11/24 08:28:06   check qkv_gemm       max_rel=4.13e-04 PASS
+2026/11/24 08:28:06   check split_heads    max_rel=0.00e+00 PASS
+2026/11/24 08:28:06   check attention_A9   max_rel=7.94e-04 PASS
+2026/11/24 08:28:06   check merge_heads    max_rel=0.00e+00 PASS
+2026/11/24 08:28:06   check o_gemm         max_rel=2.87e-04 PASS
+2026/11/24 08:28:06   check add_ln2        max_rel=4.76e-04 PASS
+2026/11/24 08:28:06   check up_gemm        max_rel=3.86e-04 PASS
+2026/11/24 08:28:06   check gelu           max_rel=4.70e-04 PASS
+2026/11/24 08:28:06   check down_gemm      max_rel=3.41e-04 PASS
+2026/11/24 08:28:06   check add_out        max_rel=0.00e+00 PASS
+2026/11/24 08:28:06   per-kernel trial 1/3 done
+2026/11/24 08:28:06   per-kernel trial 2/3 done
+2026/11/24 08:28:06   per-kernel trial 3/3 done
+2026/11/24 08:28:06 
+2026/11/24 08:28:06   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:28:06   ln1            native  142      165.1     53.157    322.0   2516    1.000    1.000
+2026/11/24 08:28:06   qkv_gemm       native  142     5744.7   1958.440    340.9   1121    1.000    1.000
+2026/11/24 08:28:06   split_heads    native  142      520.4    162.243    311.8   2517    1.000    1.000
+2026/11/24 08:28:06   attention_A9   native  142     1243.4    430.864    346.5   1430    1.000    1.000
+2026/11/24 08:28:06   merge_heads    native  142      160.4     49.822    310.6   2510    1.000    1.000
+2026/11/24 08:28:06   o_gemm         native  142     1594.9    551.169    345.6   1414    1.000    1.000
+2026/11/24 08:28:06   add_ln2        native  142      396.5    120.722    304.5   2507    1.000    1.000
+2026/11/24 08:28:06   up_gemm        native  142     5137.8   1788.729    348.2   1117    1.000    1.000
+2026/11/24 08:28:06   gelu           native  142      481.2    160.581    333.7   2520    1.000    1.000
+2026/11/24 08:28:06   down_gemm      native  142     4880.6   1704.101    349.2   1155    1.000    1.000
+2026/11/24 08:28:06   add_out        native  142      255.5     73.521    287.8   2520    1.000    1.000
+2026/11/24 08:28:06   layer trial 1/3 done
+2026/11/24 08:28:06   layer trial 2/3 done
+2026/11/24 08:28:06   layer trial 3/3 done
+2026/11/24 08:28:06 
+2026/11/24 08:28:06   layer config        time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:28:06   native              20023.4   6935.875    346.4   1162    1.000    1.000
+2026/11/24 08:28:06   best_tol1.02        20082.2   6977.534    347.4   1173    1.003    1.006
+2026/11/24 08:28:06       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:28:06   best_tol1.10        20050.6   6985.384    348.4   1183    1.001    1.007
+2026/11/24 08:28:06       plan: ln1=native qkv_gemm=native split_heads=native attention_A9=native merge_heads=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:28:06 
+2026/11/24 08:28:06 ===== prefill_fused: 7 kernels =====
+2026/11/24 08:28:06   check ln1            max_rel=4.77e-04 PASS
+2026/11/24 08:28:06   check qkv_gemm       max_rel=4.13e-04 PASS
+2026/11/24 08:28:06   check attention_strided_A10d_br128_x4 max_rel=7.94e-04 PASS
+2026/11/24 08:28:06   check o_gemm         max_rel=2.87e-04 PASS
+2026/11/24 08:28:06   check add_ln2        max_rel=4.76e-04 PASS
+2026/11/24 08:28:06   check up_gemm_gelu   max_rel=4.44e-04 PASS
+2026/11/24 08:28:06   check down_gemm_residual max_rel=3.44e-04 PASS
+2026/11/24 08:28:06   fused layer output vs unfused layer output: max_rel=1.98e-02 PASS
+2026/11/24 08:28:06   per-kernel trial 1/3 done
+2026/11/24 08:28:06   per-kernel trial 2/3 done
+2026/11/24 08:28:06   per-kernel trial 3/3 done
+2026/11/24 08:28:06 
+2026/11/24 08:28:06   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:28:06   ln1            native  142      164.8     53.493    324.6   2502    1.000    1.000
+2026/11/24 08:28:06   qkv_gemm       native  142     5714.9   1957.056    342.4   1130    1.000    1.000
+2026/11/24 08:28:06   attention_strided_A10d_br128_x4 native  142     1095.3    388.305    354.5   1757    1.000    1.000
+2026/11/24 08:28:06   o_gemm         native  142     1589.4    547.668    344.6   1432    1.000    1.000
+2026/11/24 08:28:06   add_ln2        native  142      396.0    119.348    301.4   2503    1.000    1.000
+2026/11/24 08:28:06   up_gemm_gelu   native  142     4304.5   1478.256    343.4   1330    1.000    1.000
+2026/11/24 08:28:06   down_gemm_residual native  142     4919.8   1742.734    354.2   1160    1.000    1.000
+2026/11/24 08:28:06   layer trial 1/3 done
+2026/11/24 08:28:06   layer trial 2/3 done
+2026/11/24 08:28:06   layer trial 3/3 done
+2026/11/24 08:28:06 
+2026/11/24 08:28:06   layer config        time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:28:06   native              18412.8   6355.856    345.2   1222    1.000    1.000
+2026/11/24 08:28:06   best_tol1.02        18363.0   6366.545    346.7   1225    0.997    1.002
+2026/11/24 08:29:25       plan: ln1=native qkv_gemm=native attention_strided_A10d_br128_x4=native o_gemm=native add_ln2=native up_gemm_gelu=native down_gemm_residual=native
+2026/11/24 08:29:25   best_tol1.10        18381.5   6319.850    343.8   1219    0.998    0.994
+2026/11/24 08:29:25       plan: ln1=native qkv_gemm=native attention_strided_A10d_br128_x4=native o_gemm=native add_ln2=native up_gemm_gelu=native down_gemm_residual=native
+2026/11/24 08:29:25 
+2026/11/24 08:29:25 ===== decode: 10 kernels =====
+2026/11/24 08:29:25   check ln1            max_rel=4.71e-04 PASS
+2026/11/24 08:29:25   check qkv_gemm       max_rel=3.88e-04 PASS
+2026/11/24 08:29:25   check kv_append      max_rel=0.00e+00 PASS
+2026/11/24 08:29:25   check attention_D6_unroll2 max_rel=2.82e-04 PASS
+2026/11/24 08:29:25   check o_gemm         max_rel=3.91e-04 PASS
+2026/11/24 08:29:25   check add_ln2        max_rel=4.77e-04 PASS
+2026/11/24 08:29:25   check up_gemm        max_rel=4.32e-04 PASS
+2026/11/24 08:29:25   check gelu           max_rel=4.70e-04 PASS
+2026/11/24 08:29:25   check down_gemm      max_rel=4.15e-04 PASS
+2026/11/24 08:29:25   check add_out        max_rel=0.00e+00 PASS
+2026/11/24 08:29:25   per-kernel trial 1/3 done
+2026/11/24 08:29:25   per-kernel trial 2/3 done
+2026/11/24 08:29:25   per-kernel trial 3/3 done
+2026/11/24 08:29:25 
+2026/11/24 08:29:25   kernel         mech      k    time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:29:25   ln1            native  142        7.8      1.016    130.8   2520    1.000    1.000
+2026/11/24 08:29:25   qkv_gemm       native  142      123.3     42.312    343.2   2520    1.000    1.000
+2026/11/24 08:29:25   kv_append      native  142        2.1      0.340    164.3   2520    1.000    1.000
+2026/11/24 08:29:25   attention_D6_unroll2 native  142     1276.6    371.767    291.2   2520    1.000    1.000
+2026/11/24 08:29:25   o_gemm         native  142       43.2     12.680    293.2   2520    1.000    1.000
+2026/11/24 08:29:25   add_ln2        native  142       13.4      1.706    127.2   2520    1.000    1.000
+2026/11/24 08:29:25   up_gemm        native  142      109.7     37.156    338.7   2520    1.000    1.000
+2026/11/24 08:29:25   gelu           native  142       15.1      2.060    136.9   2520    1.000    1.000
+2026/11/24 08:29:25   down_gemm      native  142      112.3     37.000    329.4   2520    1.000    1.000
+2026/11/24 08:29:25   add_out        native  142        4.6      0.605    131.9   2520    1.000    1.000
+2026/11/24 08:29:25   layer trial 1/3 done
+2026/11/24 08:29:25   layer trial 2/3 done
+2026/11/24 08:29:25   layer trial 3/3 done
+2026/11/24 08:29:25 
+2026/11/24 08:29:25   layer config        time_us         mJ        W    MHz    t/nat    E/nat
+2026/11/24 08:29:25   native               1732.1    513.145    296.3   2520    1.000    1.000
+2026/11/24 08:29:25   best_tol1.02         1732.0    516.374    298.1   2520    1.000    1.006
+2026/11/24 08:29:25       plan: ln1=native qkv_gemm=native kv_append=native attention_D6_unroll2=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:29:25   best_tol1.10         1732.0    518.696    299.5   2520    1.000    1.011
+2026/11/24 08:29:25       plan: ln1=native qkv_gemm=native kv_append=native attention_D6_unroll2=native o_gemm=native add_ln2=native up_gemm=native gelu=native down_gemm=native add_out=native
+2026/11/24 08:29:25 
+2026/11/24 08:29:25 Done -> /home/sachi/final/out/layer_real/results_kernels_random.csv, /home/sachi/final/out/layer_real/results_layer_random.csv
+2026/11/24 08:29:25 exit=0
+2026/11/24 08:29:25 $ /home/sachi/final/block/build/block_bench --device 0 --phases  --coloc 2 --splits 32 --mixes 0.25,0.5,0.75 --dvar 6 --weights /home/sachi/final/llama_l0 --trials 3 --lock 0 --mout /home/sachi/final/out/layer_real/results_mix_real.csv --cout /home/sachi/final/out/layer_real/mix_alone_real.csv --out /dev/null --bout /dev/null
+2026/11/24 08:31:10 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+2026/11/24 08:31:10 native: probe kernel used 142 of 142 SMs
+2026/11/24 08:31:10 green context k=96: driver gave 96 SMs, probe kernel used 96
+2026/11/24 08:31:10 green context k=64: driver gave 64 SMs, probe kernel used 64
+2026/11/24 08:31:10 green context k=48: driver gave 48 SMs, probe kernel used 48
+2026/11/24 08:31:10 green context k=32: driver gave 32 SMs, probe kernel used 32
+2026/11/24 08:31:10 weights: real Llama-2-7B layer 0 from /home/sachi/final/llama_l0 (fp16), 8192 real token embeddings as input (rms 0.0164)
+2026/11/24 08:31:10 energy: counter, idle 104.0 W
+2026/11/24 08:31:10 split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+2026/11/24 08:31:10 
+2026/11/24 08:31:10 ===== co-location: 2 settings, 3.0 s windows =====
+2026/11/24 08:31:10   co-location trial 1/3 done
+2026/11/24 08:31:10   co-location trial 2/3 done
+2026/11/24 08:31:10   co-location trial 3/3 done
+2026/11/24 08:31:10   alone on all SMs: prefill 6711.9 mJ / 19.33 ms per layer, decode 522.21 mJ / 1.731 ms per layer
+2026/11/24 08:31:10 
+2026/11/24 08:31:10   setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+2026/11/24 08:31:10   prefill_alone     142    0    3.01  1044.82   347.1   1196      51.7       0.0    1.000    1.000
+2026/11/24 08:31:10   decode_alone        0  142    3.01   906.57   301.6   2519       0.0     577.6    1.000    1.000
+2026/11/24 08:31:10 
+2026/11/24 08:31:10 ===== fixed work mixes: 9 settings, ~3.0 s of serial work each =====
+2026/11/24 08:31:10   mix trial 1/3 done
+2026/11/24 08:31:10   mix trial 2/3 done
+2026/11/24 08:31:10   mix trial 3/3 done
+2026/11/24 08:31:10 
+2026/11/24 08:31:10       f setting        kp   kd     np     nd  time_s        J       W    MHz  p_done  d_done    E/ser    t/ser
+2026/11/24 08:31:10    0.25 serial        142  142     39   1296   2.978   931.45   312.7   2195   0.733   2.978    1.000    1.000
+2026/11/24 08:31:10    0.25 both_shared   142  142     39   1296   2.920   909.75   311.6   2163   0.811   2.920    0.977    0.980
+2026/11/24 08:31:10    0.25 split_d32     110   32     39   1296   2.627   837.65   318.8   2003   1.223   2.627    0.899    0.882
+2026/11/24 08:31:10    0.50 serial        142  142     78    864   3.016   984.03   326.3   1821   1.518   3.016    1.000    1.000
+2026/11/24 08:31:10    0.50 both_shared   142  142     78    864   2.896   954.15   329.5   1748   1.670   2.896    0.970    0.960
+2026/11/24 08:31:10    0.50 split_d32     110   32     78    864   2.329   813.21   349.2   1412   2.329   2.103    0.826    0.772
+2026/11/24 08:31:10    0.75 serial        142  142    116    432   3.010  1010.49   335.7   1481   2.261   3.010    1.000    1.000
+2026/11/24 08:31:10    0.75 both_shared   142  142    116    432   2.847   964.68   338.9   1335   2.500   2.847    0.955    0.946
+2026/11/24 08:31:10    0.75 split_d32     110   32    116    432   2.702   944.95   349.7   1462   2.702   1.048    0.935    0.898
+2026/11/24 08:31:10 
+2026/11/24 08:31:10 Done -> /dev/null, /dev/null
+2026/11/24 08:31:10 exit=0

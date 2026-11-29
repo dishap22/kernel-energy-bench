@@ -17,7 +17,7 @@ if [[ "${SMOKE:-0}" == "1" ]]; then
   CLOCKS=default; TRIALS=1; OUT=smoke_kernels.csv; BOUT=smoke_block.csv
   EXTRA="--window 0.2 --bwindow 0.5 --warmup 0.5 --idle 1"
 fi
-[[ -x build/block_bench ]] || make ARCHS=89 || exit 1
+[[ -x build/block_bench ]] || make ARCHS=${ARCHS:-120} || exit 1
 trap 'sudo -n nvidia-smi -i "$DEV" -rgc >/dev/null 2>&1 || true' EXIT INT TERM
 nvidia-smi -i "$DEV" --query-gpu=name,driver_version,power.limit,clocks.max.sm,clocks.max.mem --format=csv
 for c in $CLOCKS; do

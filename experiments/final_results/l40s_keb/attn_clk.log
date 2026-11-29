@@ -1,0 +1,142 @@
+2026/11/24 19:21:28 $ run.py attn_d128_causal --shapes 4x4096 --variants A9*,A10d*,torch* --sm-clocks default,2100,1800,1500,1200 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+4 variants x 1 shapes x 3 repeats x 5 GPU settings -> at most ~12.0 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/attn_clk_1_attn_clk.csv
+
+##### SM clock unlocked, default power limit
+
+=== attn_d128_causal M=4 N=4096 ===
+  4 variants passed the correctness check; calibrating
+  heat soak: 43 -> 67 C in 61 s (time limit reached)
+  rep 0  torch_flash_fp16             3903.5 us   1366.560 mJ  350.1 W   137.5 GB/s  SwPowerCap
+  rep 0  A9_exp2_sync                 4424.5 us   1555.712 mJ  351.6 W   121.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10d_br128_x4                3726.6 us   1315.451 mJ  353.0 W   144.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_cudnn_fp16             3570.4 us   1259.182 mJ  352.7 W   150.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_flash_fp16             4002.1 us   1387.516 mJ  346.7 W   134.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A9_exp2_sync                 4529.1 us   1580.455 mJ  349.0 W   118.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_cudnn_fp16             3603.2 us   1259.054 mJ  349.4 W   149.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10d_br128_x4                3796.3 us   1314.437 mJ  346.2 W   141.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_flash_fp16             4018.4 us   1388.028 mJ  345.4 W   133.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_cudnn_fp16             3617.3 us   1258.463 mJ  347.9 W   148.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A9_exp2_sync                 4539.5 us   1580.734 mJ  348.2 W   118.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10d_br128_x4                3817.1 us   1337.716 mJ  350.5 W   140.7 GB/s  SwPowerCap, sm_clock_drift
+
+##### SM clock locked at 2100 MHz, default power limit
+
+=== attn_d128_causal M=4 N=4096 ===
+  4 variants passed the correctness check; calibrating
+  heat soak: 74 -> 74 C in 32 s (levelled off)
+  rep 0  torch_cudnn_fp16             3624.8 us   1255.483 mJ  346.4 W   148.1 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  A9_exp2_sync                 4536.8 us   1589.339 mJ  350.3 W   118.3 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  torch_flash_fp16             4031.8 us   1416.104 mJ  351.2 W   133.2 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  A10d_br128_x4                3809.8 us   1338.388 mJ  351.3 W   140.9 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  A10d_br128_x4                3808.0 us   1338.145 mJ  351.4 W   141.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  A9_exp2_sync                 4532.0 us   1589.172 mJ  350.6 W   118.5 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  torch_cudnn_fp16             3613.3 us   1256.299 mJ  347.7 W   148.6 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  torch_flash_fp16             4031.3 us   1416.090 mJ  351.3 W   133.2 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  A10d_br128_x4                3824.6 us   1338.618 mJ  350.0 W   140.4 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  torch_cudnn_fp16             3614.5 us   1255.926 mJ  347.5 W   148.5 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  A9_exp2_sync                 4531.1 us   1589.682 mJ  350.8 W   118.5 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  torch_flash_fp16             4016.8 us   1415.450 mJ  352.4 W   133.7 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1800 MHz, default power limit
+
+=== attn_d128_causal M=4 N=4096 ===
+  4 variants passed the correctness check; calibrating
+  heat soak: 74 -> 75 C in 31 s (levelled off)
+  rep 0  A10d_br128_x4                3810.3 us   1327.361 mJ  348.4 W   140.9 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  torch_flash_fp16             4018.4 us   1386.503 mJ  345.0 W   133.6 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  torch_cudnn_fp16             3604.3 us   1255.433 mJ  348.3 W   149.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  A9_exp2_sync                 4520.3 us   1583.416 mJ  350.3 W   118.8 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  A9_exp2_sync                 4534.4 us   1582.119 mJ  348.9 W   118.4 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  torch_flash_fp16             4015.5 us   1412.207 mJ  351.7 W   133.7 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  A10d_br128_x4                3807.0 us   1350.271 mJ  354.7 W   141.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  torch_cudnn_fp16             3606.0 us   1255.753 mJ  348.2 W   148.9 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  torch_flash_fp16             4008.6 us   1412.498 mJ  352.4 W   133.9 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  A9_exp2_sync                 4521.0 us   1583.480 mJ  350.2 W   118.7 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  torch_cudnn_fp16             3604.9 us   1256.611 mJ  348.6 W   148.9 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  A10d_br128_x4                3800.9 us   1325.134 mJ  348.6 W   141.2 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1500 MHz, default power limit
+
+=== attn_d128_causal M=4 N=4096 ===
+  4 variants passed the correctness check; calibrating
+  heat soak: 73 -> 75 C in 35 s (levelled off)
+  rep 0  torch_cudnn_fp16             3608.6 us   1257.653 mJ  348.5 W   148.8 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  A9_exp2_sync                 4520.1 us   1566.420 mJ  346.5 W   118.8 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  torch_flash_fp16             4011.5 us   1419.600 mJ  353.9 W   133.8 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  A10d_br128_x4                4347.3 us   1394.117 mJ  320.7 W   123.5 GB/s  
+  rep 1  torch_cudnn_fp16             3596.8 us   1280.336 mJ  356.0 W   149.3 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  A9_exp2_sync                 4524.7 us   1567.052 mJ  346.3 W   118.7 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  A10d_br128_x4                4347.3 us   1366.437 mJ  314.3 W   123.5 GB/s  
+  rep 1  torch_flash_fp16             4000.9 us   1419.042 mJ  354.7 W   134.2 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  A9_exp2_sync                 4541.5 us   1566.509 mJ  344.9 W   118.2 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  torch_flash_fp16             4018.3 us   1418.901 mJ  353.1 W   133.6 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  A10d_br128_x4                4347.3 us   1364.437 mJ  313.9 W   123.5 GB/s  
+  rep 2  torch_cudnn_fp16             3589.8 us   1258.364 mJ  350.5 W   149.6 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1200 MHz, default power limit
+
+=== attn_d128_causal M=4 N=4096 ===
+  4 variants passed the correctness check; calibrating
+  heat soak: 71 -> 74 C in 41 s (levelled off)
+  rep 0  torch_flash_fp16             4068.2 us   1410.791 mJ  346.8 W   132.0 GB/s  
+  rep 0  A9_exp2_sync                 5176.6 us   1625.811 mJ  314.1 W   103.7 GB/s  
+  rep 0  torch_cudnn_fp16             4308.0 us   1302.826 mJ  302.4 W   124.6 GB/s  
+  rep 0  A10d_br128_x4                5406.5 us   1427.026 mJ  263.9 W    99.3 GB/s  
+  rep 1  torch_cudnn_fp16             4307.6 us   1308.091 mJ  303.7 W   124.6 GB/s  
+  rep 1  torch_flash_fp16             4067.4 us   1407.926 mJ  346.1 W   132.0 GB/s  
+  rep 1  A9_exp2_sync                 5176.0 us   1635.267 mJ  315.9 W   103.7 GB/s  
+  rep 1  A10d_br128_x4                5405.7 us   1448.737 mJ  268.0 W    99.3 GB/s  
+  rep 2  torch_flash_fp16             4068.0 us   1402.993 mJ  344.9 W   132.0 GB/s  
+  rep 2  A9_exp2_sync                 5175.9 us   1660.996 mJ  320.9 W   103.7 GB/s  
+  rep 2  A10d_br128_x4                5405.7 us   1448.144 mJ  267.9 W    99.3 GB/s  
+  rep 2  torch_cudnn_fp16             4307.6 us   1302.426 mJ  302.3 W   124.6 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x4096  torch_cudnn_fp16             3603.2     1259.054      349.4   149.0  SwPowerCap, sm_clock_drift
+     4x4096  A10d_br128_x4                3796.3     1315.451      350.5   141.4  SwPowerCap, sm_clock_drift
+     4x4096  torch_flash_fp16             4002.1     1387.516      346.7   134.1  SwPowerCap, sm_clock_drift
+     4x4096  A9_exp2_sync                 4529.1     1580.455      349.0   118.5  SwPowerCap, sm_clock_drift
+
+
+##### SM clock locked at 1200 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x4096  torch_flash_fp16             4068.0     1407.926      346.1   132.0  
+     4x4096  torch_cudnn_fp16             4307.6     1302.826      302.4   124.6  
+     4x4096  A9_exp2_sync                 5176.0     1635.267      315.9   103.7  
+     4x4096  A10d_br128_x4                5405.7     1448.144      267.9    99.3  
+
+
+##### SM clock locked at 1500 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x4096  torch_cudnn_fp16             3596.8     1258.364      350.5   149.3  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  torch_flash_fp16             4011.5     1419.042      353.9   133.8  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  A10d_br128_x4                4347.3     1366.437      314.3   123.5  
+     4x4096  A9_exp2_sync                 4524.7     1566.509      346.3   118.7  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+
+##### SM clock locked at 1800 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x4096  torch_cudnn_fp16             3604.9     1255.753      348.3   148.9  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  A10d_br128_x4                3807.0     1327.361      348.6   141.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  torch_flash_fp16             4015.5     1412.207      351.7   133.7  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  A9_exp2_sync                 4521.0     1583.416      350.2   118.7  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+
+##### SM clock locked at 2100 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x4096  torch_cudnn_fp16             3614.5     1255.926      347.5   148.5  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  A10d_br128_x4                3809.8     1338.388      351.3   140.9  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  torch_flash_fp16             4031.3     1416.090      351.3   133.2  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     4x4096  A9_exp2_sync                 4532.0     1589.339      350.6   118.5  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+Saved 60 rows to /home/sachi/final/out_keb/attn_clk_1_attn_clk.csv

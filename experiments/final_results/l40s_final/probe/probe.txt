@@ -1,0 +1,19 @@
+date: 2026/11/24 07:11:49   user: sachi (uid 1003)   host: server
+Linux 5.15.0-198-generic
+GPU 0: NVIDIA L40S (UUID: GPU-201398b1-f4cc-f6ac-4c05-4d400522fadf)
+name, driver_version, compute_cap, pstate, power.limit [W], power.default_limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], temperature.gpu
+NVIDIA L40S, 610.57.04, 8.9, P8, 350.00 W, 350.00 W, 2520 MHz, 9001 MHz, 23
+nvcc: /usr/local/cuda/bin
+Cuda compilation tools, release 13.1, V13.1.115
+Build cuda_13.1.r13.1/compiler.37061995_0
+target arch: sm_89
+ncu: /usr/local/cuda/bin/ncu
+Version 2025.4.1.0 (build 37053803) (public-release)
+driver param: RmProfilingAdminOnly: 0
+python with CUDA torch: /home/sachi/kernel-energy-bench/.venv/bin/python
+torch 2.13.0+cu130 cuda 13.0 NVIDIA L40S
+--- admin rights (each test is undone right away)
+CLOCK LOCK: YES (via 'sudo -n nvidia-smi')
+--- other GPU processes
+pid, process_name, used_gpu_memory [MiB]
+--- free disk here: /dev/sda4       861G  805G   13G  99% /

@@ -47,6 +47,11 @@ layer's GEMMs give the model the tensor-core data it otherwise only has from att
 
     bash scripts/profile_ncu.sh 2>&1 | tee results/profile.log      # ~10 min; never during an energy run
 
+`scripts/run_power_limits.sh` measures every kernel alone and the whole layer under power limits (default
+350 300 250 200 W, default clocks, native setting, ~7 min per limit; the 350 W run is the same-session control)
+into `results/results_block_kernels_pl<W>.csv` and `results/results_block_pl<W>.csv`. The energy model predicts
+them (section 5 of `scripts/energy_model.py`); results in `experiments/profiling/README.md`.
+
 `--profile 1` is block_bench's ncu mode: it runs each step once more after the checked native chain,
 inside one profiler range, each behind a `layer_marker` kernel, and writes `results/profile_manifest.csv`.
 No timing or energy.

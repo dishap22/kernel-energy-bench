@@ -1,0 +1,20 @@
+{
+ "run_id": "20261124-151530",
+ "gpu": "NVIDIA L40S",
+ "git": "a1aad90",
+ "kernel_build": "9e7a55b16636",
+ "driver": "610.57.04",
+ "torch": "2.13.0+cu130",
+ "ncu": "Version 2025.4.1.0 (build 37053803) (public-release)",
+ "workload": "attn_d64",
+ "variant": "A9_exp2_sync",
+ "dtype": "float16",
+ "M": 4,
+ "N": 1024,
+ "block": "",
+ "sm_lock_mhz": "",
+ "calls": 3,
+ "status": "ok",
+ "reason": "",
+ "profile_s": 7.1
+}

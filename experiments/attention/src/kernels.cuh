@@ -23,6 +23,7 @@
 //  A7 cp_async        A6 + double-buffered cp.async prefetch of the next K/V tile
 //  A8 exp2            A7 + scale*log2(e) folded into one FFMA and ex2.approx instead of accurate expf
 //  A9 exp2_sync       A6 + the exp2 trick, no cp.async (added after ncu showed cp.async raising L2 traffic on L40S)
+//  A10a-e  A9 + the fixes the Nsight data pointed at (Eval 3): see kernels.cu
 //  K5 (causal tile skipping) = --causal 1 on any rung.
 enum Variant {
     V_A0_NAIVE = 0,
@@ -35,6 +36,11 @@ enum Variant {
     V_A7_CPASYNC,
     V_A8_EXP2,
     V_A9_EXP2_SYNC,
+    V_A10A_ASYNC_HALF,  // A9 + double-buffered cp.async.ca with 32-key tiles (same smem as A9 -> 4 blocks/SM)
+    V_A10B_LDSM_X4,     // A9 + ldmatrix.x4 for K and V
+    V_A10C_BR128,       // A9 with 128 query rows per block (8 warps): half the K/V tile traffic per row
+    V_A10D_BR128_X4,    // A10c + A10b
+    V_A10E_ALL,         // A10a + A10b + A10c
     V_COUNT
 };
 
@@ -53,3 +59,11 @@ bool variant_supported(int v, int BH, int N, int D, int block);
 // Returns false if unsupported (nothing launched).
 bool launch_attention(int v, const void* q, const void* k, const void* vv, void* o, void* ws,
                       int BH, int N, int D, int block, int causal, cudaStream_t s);
+
+// Strided Q/K/V/O for the fused transformer layer: element (bh, row, d) of a tensor is at
+// base + (bh / H) * sb + (bh % H) * sh + row * sr + d   (halves). The contiguous [BH][N][D] layout is
+// {sb = N*D, sh = 0, sr = D, H = 1}. Q, K and V share one layout (different base pointers).
+struct AttnLayout { long long sb, sh; int sr, H; };
+// Only A9 and A10a-e (v = V_A9_EXP2_SYNC or >= V_A10A_ASYNC_HALF). N must be a multiple of 128 for A10c-e.
+bool launch_attention_strided(int v, const void* q, const void* k, const void* vv, void* o, int BH, int N, int D,
+                              int causal, AttnLayout in, AttnLayout out, cudaStream_t s);

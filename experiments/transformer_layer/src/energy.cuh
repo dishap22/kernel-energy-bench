@@ -9,6 +9,7 @@
 #include <chrono>
 #include <utility>
 #include <cmath>
+#include <cstdlib>
 #ifndef NO_NVML
 #include <nvml.h>
 #endif
@@ -33,6 +34,8 @@ struct EnergyMeter {
     unsigned mem_mhz() { return 0; }
     unsigned temp_c() { return 0; }
     unsigned long long throttle_mask() { return 0; }
+    bool lock_clock(unsigned) { return false; }
+    bool reset_clock() { return false; }
 #else
     nvmlDevice_t dev;
     unsigned long long e0 = 0;
@@ -126,6 +129,21 @@ struct EnergyMeter {
         unsigned t = 0;
         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
         return t;
+    }
+    // lock / unlock the SM clock from inside the program: NVML (root), else the command in $ADMIN_SMI
+    // (e.g. "sudo -n nvidia-smi -i 0", set by run_final.sh); false if neither works
+    static bool admin_smi(const std::string& args) {
+        const char* c = getenv("ADMIN_SMI");
+        if (!c || !*c) return false;
+        return system((std::string(c) + " " + args + " >/dev/null 2>&1").c_str()) == 0;
+    }
+    bool lock_clock(unsigned mhz) {
+        if (ok && nvmlDeviceSetGpuLockedClocks(dev, mhz, mhz) == NVML_SUCCESS) return true;
+        return admin_smi("-lgc " + std::to_string(mhz) + "," + std::to_string(mhz));
+    }
+    bool reset_clock() {
+        if (ok && nvmlDeviceResetGpuLockedClocks(dev) == NVML_SUCCESS) return true;
+        return admin_smi("-rgc");
     }
 #endif
 };

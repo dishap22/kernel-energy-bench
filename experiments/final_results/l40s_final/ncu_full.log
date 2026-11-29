@@ -1,0 +1,212 @@
+2026/11/24 08:41:45 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_mma -o /home/sachi/final/out/ncu_full/attn_d64_s4096 /home/sachi/final/attention/build/attention_bench --device 0 --profile 1 --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --variants 8,9,10,11,12,13,14 --blocks 128 --manifest /home/sachi/final/out/ncu_full/manifest_d64.csv
+2026/11/24 08:41:46 ==PROF== Connected to process 1559333 (/home/sachi/final/attention/build/attention_bench)
+2026/11/24 08:41:52 ==PROF== Profiling "k_mma": 0%....50%....100% - 44 passes
+2026/11/24 08:41:55 ==PROF== Profiling "k_mma": 0%....50%....100% - 44 passes
+2026/11/24 08:41:58 ==PROF== Profiling "k_mma": 0%....50%....100% - 44 passes
+2026/11/24 08:42:01 ==PROF== Profiling "k_mma": 0%....50%....100% - 44 passes
+2026/11/24 08:42:05 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:08 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:11 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:14 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:17 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:20 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:23 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:26 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:30 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:33 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:33 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 08:42:33 
+2026/11/24 08:42:33 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/24 08:42:33 
+2026/11/24 08:42:33 Done. /home/sachi/final/out/ncu_full/manifest_d64.csv
+2026/11/24 08:42:33 ==PROF== Disconnected from process 1559333
+2026/11/24 08:42:33 ==PROF== Report: /home/sachi/final/out/ncu_full/attn_d64_s4096.ncu-rep
+2026/11/24 08:42:33 exit=0
+2026/11/24 08:42:37 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_mma -o /home/sachi/final/out/ncu_full/attn_d128_s2048_causal /home/sachi/final/attention/build/attention_bench --device 0 --profile 1 --Ns 2048 --B 4 --H 32 --D 128 --causal 1 --variants 9,10,11,12,13,14 --blocks 128 --manifest /home/sachi/final/out/ncu_full/manifest_d128.csv
+2026/11/24 08:42:38 ==PROF== Connected to process 1560208 (/home/sachi/final/attention/build/attention_bench)
+2026/11/24 08:42:42 ==PROF== Profiling "k_mma": 0%....50%....100% - 44 passes
+2026/11/24 08:42:44 ==PROF== Profiling "k_mma": 0%....50%....100% - 44 passes
+2026/11/24 08:42:46 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:48 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:50 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:52 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:54 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:57 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:42:59 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:43:01 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:43:03 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:43:04 ==PROF== Profiling "k_mma2": 0%....50%....100% - 44 passes
+2026/11/24 08:43:05 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 08:43:05 
+2026/11/24 08:43:05 === dist=normal causal  B=4 H=32 N=2048 D=128  (Q/K/V/O 67.1 MB each in fp16, 137.51 GFLOP) ===
+2026/11/24 08:43:05 
+2026/11/24 08:43:05 Done. /home/sachi/final/out/ncu_full/manifest_d128.csv
+2026/11/24 08:43:05 ==PROF== Disconnected from process 1560208
+2026/11/24 08:43:05 ==PROF== Report: /home/sachi/final/out/ncu_full/attn_d128_s2048_causal.ncu-rep
+2026/11/24 08:43:05 exit=0
+2026/11/24 08:43:08 $ env CUDA_VISIBLE_DEVICES=0 ncu --set full --import-source yes --cache-control all -f -k regex:flash --launch-skip 3 --launch-count 1 -o /home/sachi/final/out/ncu_full/torch_flash_d64_s4096_c0 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --Ns 4096 --B 4 --H 32 --D 64 --causal 0 --baselines torch_flash_fp16 --trials 1 --window 0.2 --warmup 0.2 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:43:09 ==PROF== Connected to process 1560976 (/usr/bin/python3.10)
+2026/11/24 08:43:14 ==PROF== Profiling "flash_fwd_kernel": 0%....50%....100% - 44 passes
+2026/11/24 08:43:15 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 08:43:15 Idle power: 40.77 W
+2026/11/24 08:43:15 
+2026/11/24 08:43:15 === dist=normal full B=4 H=32 N=4096 D=64 (549.76 GFLOP) ===
+2026/11/24 08:43:15   check torch_flash_fp16     max_abs=5.620e-05 PASS
+2026/11/24 08:43:15   trial 1/1 done
+2026/11/24 08:43:15 
+2026/11/24 08:43:15   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 08:43:15   torch_flash_fp16           3147.2    1370.8333    409.2   174.68     2.260
+2026/11/24 08:43:15 
+2026/11/24 08:43:15 Done. /dev/null
+2026/11/24 08:43:15 ==PROF== Disconnected from process 1560976
+2026/11/24 08:43:15 ==WARNING== No source files were imported. Check that the target application was compiled with -lineinfo.
+2026/11/24 08:43:15 ==PROF== Report: /home/sachi/final/out/ncu_full/torch_flash_d64_s4096_c0.ncu-rep
+2026/11/24 08:43:15 exit=0
+2026/11/24 08:43:16 $ env CUDA_VISIBLE_DEVICES=0 ncu --set full --import-source yes --cache-control all -f -k regex:flash --launch-skip 3 --launch-count 1 -o /home/sachi/final/out/ncu_full/torch_flash_d128_s2048_c1 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --Ns 2048 --B 4 --H 32 --D 128 --causal 1 --baselines torch_flash_fp16 --trials 1 --window 0.2 --warmup 0.2 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:43:17 ==PROF== Connected to process 1561264 (/usr/bin/python3.10)
+2026/11/24 08:43:21 ==PROF== Profiling "flash_fwd_kernel": 0%....50%....100% - 44 passes
+2026/11/24 08:43:21 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 08:43:21 Idle power: 67.89 W
+2026/11/24 08:43:21 
+2026/11/24 08:43:21 === dist=normal causal B=4 H=32 N=2048 D=128 (137.51 GFLOP) ===
+2026/11/24 08:43:21   check torch_flash_fp16     max_abs=8.426e-04 PASS
+2026/11/24 08:43:21   trial 1/1 done
+2026/11/24 08:43:21 
+2026/11/24 08:43:21   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 08:43:21   torch_flash_fp16           1007.5     452.4829    432.5   136.48     2.793
+2026/11/24 08:43:21 
+2026/11/24 08:43:21 Done. /dev/null
+2026/11/24 08:43:22 ==PROF== Disconnected from process 1561264
+2026/11/24 08:43:22 ==WARNING== No source files were imported. Check that the target application was compiled with -lineinfo.
+2026/11/24 08:43:22 ==PROF== Report: /home/sachi/final/out/ncu_full/torch_flash_d128_s2048_c1.ncu-rep
+2026/11/24 08:43:22 exit=0
+2026/11/24 08:43:23 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D4_sms0 /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4 --sms 0 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:43:23 ==PROF== Connected to process 1561551 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:43:39 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:43:40 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:43:41 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:43:41   check L=16384  D4_gqa         native  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1315.4 us)
+2026/11/24 08:43:41 Energy method: counter, idle power: 177.97 W
+2026/11/24 08:43:41   trial 1/1 done
+2026/11/24 08:43:41 
+2026/11/24 08:43:41   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:43:41   16384   D4_gqa         native      1284.4   -228.578       0.0    2520      836   -212.8
+2026/11/24 08:43:41 
+2026/11/24 08:43:41 Done -> /dev/null
+2026/11/24 08:43:41 ==PROF== Disconnected from process 1561551
+2026/11/24 08:43:41 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D4_sms0.ncu-rep
+2026/11/24 08:43:42 exit=0
+2026/11/24 08:43:42 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D4_sms32 /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4 --sms 32 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:43:43 ==PROF== Connected to process 1561833 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:43:59 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:44:01 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:44:01 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:44:01   check L=16384  D4_gqa         sms=32  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1783.5 us)
+2026/11/24 08:44:01 Energy method: counter, idle power: 87.79 W
+2026/11/24 08:44:01   trial 1/1 done
+2026/11/24 08:44:01 
+2026/11/24 08:44:01   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:44:01   16384   D4_gqa         sms=32      1750.4   -153.671       0.0    2520      614   -143.1
+2026/11/24 08:44:01 
+2026/11/24 08:44:01 Done -> /dev/null
+2026/11/24 08:44:01 ==PROF== Disconnected from process 1561833
+2026/11/24 08:44:02 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D4_sms32.ncu-rep
+2026/11/24 08:44:02 exit=0
+2026/11/24 08:44:02 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D5_sms0 /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 5 --sms 0 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:44:03 ==PROF== Connected to process 1562108 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:44:19 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:44:20 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:44:21 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:44:21   check L=16384  D5_fp8_kv      native  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (707.5 us)
+2026/11/24 08:44:21 Energy method: counter, idle power: 86.97 W
+2026/11/24 08:44:21   trial 1/1 done
+2026/11/24 08:44:21 
+2026/11/24 08:44:21   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:44:21   16384   D5_fp8_kv      native       673.2    -58.548       0.0    2520      798   -109.0
+2026/11/24 08:44:21 
+2026/11/24 08:44:21 Done -> /dev/null
+2026/11/24 08:44:21 ==PROF== Disconnected from process 1562108
+2026/11/24 08:44:21 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D5_sms0.ncu-rep
+2026/11/24 08:44:22 exit=0
+2026/11/24 08:44:22 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D5_sms32 /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 5 --sms 32 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:44:23 ==PROF== Connected to process 1562382 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:44:39 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:44:41 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:44:42 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:44:42   check L=16384  D5_fp8_kv      sms=32  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (1757.1 us)
+2026/11/24 08:44:42 Energy method: counter, idle power: 168.71 W
+2026/11/24 08:44:42   trial 1/1 done
+2026/11/24 08:44:42 
+2026/11/24 08:44:42   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:44:42   16384   D5_fp8_kv      sms=32      1725.8   -291.153       0.0    2520      311   -542.0
+2026/11/24 08:44:42 
+2026/11/24 08:44:42 Done -> /dev/null
+2026/11/24 08:44:42 ==PROF== Disconnected from process 1562382
+2026/11/24 08:44:42 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D5_sms32.ncu-rep
+2026/11/24 08:44:42 exit=0
+2026/11/24 08:44:43 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D6_sms0 /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 6 --sms 0 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:44:43 ==PROF== Connected to process 1562657 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:44:59 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:45:01 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:45:02 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:45:02   check L=16384  D6_unroll2     native  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1315.9 us)
+2026/11/24 08:45:02 Energy method: counter, idle power: 84.04 W
+2026/11/24 08:45:02   trial 1/1 done
+2026/11/24 08:45:02 
+2026/11/24 08:45:02   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:45:02   16384   D6_unroll2     native      1285.2    235.748     267.5    2520      836    219.5
+2026/11/24 08:45:02 
+2026/11/24 08:45:02 Done -> /dev/null
+2026/11/24 08:45:02 ==PROF== Disconnected from process 1562657
+2026/11/24 08:45:02 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D6_sms0.ncu-rep
+2026/11/24 08:45:02 exit=0
+2026/11/24 08:45:03 $ ncu --set full --import-source yes --cache-control all -f -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D6_sms32 /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 6 --sms 32 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:45:03 ==PROF== Connected to process 1562932 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:45:19 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:45:21 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:45:22 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:45:22   check L=16384  D6_unroll2     sms=32  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1499.6 us)
+2026/11/24 08:45:22 Energy method: counter, idle power: 83.33 W
+2026/11/24 08:45:22   trial 1/1 done
+2026/11/24 08:45:22 
+2026/11/24 08:45:22   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:45:22   16384   D6_unroll2     sms=32      1472.4    131.824     172.9    2520      729    122.7
+2026/11/24 08:45:22 
+2026/11/24 08:45:22 Done -> /dev/null
+2026/11/24 08:45:22 ==PROF== Disconnected from process 1562932
+2026/11/24 08:45:22 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D6_sms32.ncu-rep
+2026/11/24 08:45:22 exit=0
+2026/11/24 08:45:23 $ ncu --set full --import-source yes --cache-control all -f --clock-control none -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D4_sms32_1095MHz /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4 --sms 32 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:45:23 ==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+2026/11/24 08:45:23 ==PROF== Connected to process 1563208 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:45:40 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:45:41 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:45:42 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:45:42   check L=16384  D4_gqa         sms=32  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (3463.9 us)
+2026/11/24 08:45:42 Energy method: counter, idle power: 65.46 W
+2026/11/24 08:45:42   trial 1/1 done
+2026/11/24 08:45:42 
+2026/11/24 08:45:42   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:45:42   16384   D4_gqa         sms=32      3433.8   -224.779       0.0    1095      313   -209.3
+2026/11/24 08:45:42 
+2026/11/24 08:45:42 Done -> /dev/null
+2026/11/24 08:45:42 ==PROF== Disconnected from process 1563208
+2026/11/24 08:45:42 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D4_sms32_1095MHz.ncu-rep
+2026/11/24 08:45:42 exit=0
+2026/11/24 08:45:43 $ ncu --set full --import-source yes --cache-control all -f --clock-control none -k regex:k_dec --launch-skip 2 --launch-count 2 -o /home/sachi/final/out/ncu_full/decode_D6_sms32_1095MHz /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 6 --sms 32 --trials 1 --window 0.05 --warmup 0 --idle 0.1 --cooldown 0 --out /dev/null
+2026/11/24 08:45:43 ==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+2026/11/24 08:45:43 ==PROF== Connected to process 1563491 (/home/sachi/final/smthrottle/build/decode_bench)
+2026/11/24 08:46:00 ==PROF== Profiling "k_dec": 0%....50%....100% - 44 passes
+2026/11/24 08:46:01 ==PROF== Profiling "k_dec_combine": 0%....50%....100% - 44 passes
+2026/11/24 08:46:02 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 08:46:02   check L=16384  D6_unroll2     sms=32  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (3010.7 us)
+2026/11/24 08:46:02 Energy method: counter, idle power: 65.02 W
+2026/11/24 08:46:02   trial 1/1 done
+2026/11/24 08:46:02 
+2026/11/24 08:46:02   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 08:46:02   16384   D6_unroll2     sms=32      2981.1   -193.829       0.0    1095      360   -180.5
+2026/11/24 08:46:02 
+2026/11/24 08:46:02 Done -> /dev/null
+2026/11/24 08:46:02 ==PROF== Disconnected from process 1563491
+2026/11/24 08:46:02 ==PROF== Report: /home/sachi/final/out/ncu_full/decode_D6_sms32_1095MHz.ncu-rep
+2026/11/24 08:46:02 exit=0

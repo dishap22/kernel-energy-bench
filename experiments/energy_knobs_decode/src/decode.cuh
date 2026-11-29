@@ -10,15 +10,44 @@
 //   D3 split_kv     D2 + the key range split over several blocks (Flash-Decoding), then a small
 //                   combine kernel; fills the GPU when B*Hq blocks are too few
 //   D4 gqa          D3, but one block serves all g query heads of a KV head: K/V read once, used g times
+//   D5 fp8_kv       D4 with the KV cache stored in fp8 (e4m3, no scale): half the bytes per key
+//   D6 unroll2      D4 with each lane loading 2 keys before using them: twice the bytes in flight per
+//                   warp (for the co-located case, where decode had only 32 SMs at a low shared clock)
+//   D7 fp8_unroll2  D5 + D6
 // Every fused kernel is persistent over "virtual blocks", so it can also run on exactly k SMs
 // (sms=k mode: 512-thread blocks + a shared-memory pad that allows one block per SM).
 #include "emu.cuh"
 #include <algorithm>
 
-enum DecVariant { DV_D0_UNFUSED = 0, DV_D1_WARP, DV_D2_VEC, DV_D3_SPLIT, DV_D4_GQA, DV_COUNT };
+enum DecVariant { DV_D0_UNFUSED = 0, DV_D1_WARP, DV_D2_VEC, DV_D3_SPLIT, DV_D4_GQA, DV_D5_FP8, DV_D6_UNROLL,
+                  DV_D7_FP8_UNROLL, DV_COUNT };
 inline const char* dec_name(int v) {
-    static const char* n[DV_COUNT] = {"D0_unfused", "D1_fused_warp", "D2_fused_vec", "D3_split_kv", "D4_gqa"};
+    static const char* n[DV_COUNT] = {"D0_unfused", "D1_fused_warp", "D2_fused_vec", "D3_split_kv", "D4_gqa",
+                                      "D5_fp8_kv",  "D6_unroll2",    "D7_fp8_unroll2"};
     return (v >= 0 && v < DV_COUNT) ? n[v] : "invalid";
+}
+inline bool dec_fp8(int v) { return v == DV_D5_FP8 || v == DV_D7_FP8_UNROLL; }
+inline int dec_unroll(int v) { return (v == DV_D6_UNROLL || v == DV_D7_FP8_UNROLL) ? 2 : 1; }
+inline int dec_kv_bytes(int v) { return dec_fp8(v) ? 1 : 2; }
+
+// fp8 e4m3 (OCP "FN": bias 7, max 448, no infinities), round to nearest even, saturating.
+__host__ __device__ inline unsigned char f8_encode(float x) {
+    const unsigned char sign = x < 0.f ? 0x80 : 0;
+    float a = fabsf(x);
+    if (!(a == a)) return 0x7f;
+    if (a >= 448.f) return sign | 0x7e;
+    if (a < 0.015625f) return sign | (unsigned char)rintf(a * 512.f);  // subnormal: step 2^-9 (8 -> 2^-6, the min normal)
+    int ex;
+    const float f = frexpf(a, &ex);         // a = f * 2^ex, f in [0.5, 1)
+    int e = ex - 1, q = (int)rintf((2.f * f - 1.f) * 8.f);
+    if (q == 8) { q = 0; e++; }
+    const int code = ((e + 7) << 3) | q;
+    return sign | (unsigned char)(code > 0x7e ? 0x7e : code);
+}
+__host__ __device__ inline float f8_decode(unsigned char c) {
+    const int e = (c >> 3) & 15, m = c & 7;
+    const float v = e ? ldexpf(1.f + m * 0.125f, e - 7) : ldexpf(m * 0.125f, -6);
+    return (c & 0x80) ? -v : v;
 }
 
 struct DecShape {
@@ -82,6 +111,48 @@ template <> struct Vec<2> { typedef unsigned T; };
 template <> struct Vec<4> { typedef uint2 T; };
 template <> struct Vec<8> { typedef uint4 T; };
 
+// raw per-lane load (kept as integers until used, so several keys' loads can be in flight) + conversion
+template <int VEC, bool F8> struct RawT { typedef typename Vec<VEC>::T T; };
+template <> struct RawT<8, true> { typedef uint2 T; };
+template <int VEC> __device__ __forceinline__ void cvt_raw(const typename Vec<VEC>::T& raw, float* f) {
+    const __half2* h = reinterpret_cast<const __half2*>(&raw);
+#pragma unroll
+    for (int i = 0; i < VEC / 2; i++) {
+        const float2 t = __half22float2(h[i]);
+        f[2 * i] = t.x;
+        f[2 * i + 1] = t.y;
+    }
+}
+__device__ __forceinline__ void cvt_raw_f8(const uint2& raw, float* f) {
+#if !defined(EMU) && defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 890
+    const unsigned w[2] = {raw.x, raw.y};
+#pragma unroll
+    for (int i = 0; i < 4; i++) {
+        const unsigned short pair = (unsigned short)(w[i >> 1] >> (16 * (i & 1)));
+        unsigned hh;
+        asm("cvt.rn.f16x2.e4m3x2 %0, %1;" : "=r"(hh) : "h"(pair));
+        __half2 h2;
+        memcpy(&h2, &hh, 4);
+        const float2 t = __half22float2(h2);
+        f[2 * i] = t.x;
+        f[2 * i + 1] = t.y;
+    }
+#else
+    const unsigned w[2] = {raw.x, raw.y};
+#pragma unroll
+    for (int i = 0; i < 8; i++) f[i] = f8_decode((unsigned char)(w[i >> 2] >> (8 * (i & 3))));
+#endif
+}
+template <int VEC, bool F8> __device__ __forceinline__ typename RawT<VEC, F8>::T load_raw(const void* base, size_t elem) {
+    if (F8) return *reinterpret_cast<const typename RawT<VEC, F8>::T*>(static_cast<const unsigned char*>(base) + elem);
+    return *reinterpret_cast<const typename RawT<VEC, F8>::T*>(static_cast<const __half*>(base) + elem);
+}
+template <int VEC, bool F8> __device__ __forceinline__ void cvt_any(const typename RawT<VEC, F8>::T& r, float* f);
+template <> __device__ __forceinline__ void cvt_any<2, false>(const unsigned& r, float* f) { cvt_raw<2>(r, f); }
+template <> __device__ __forceinline__ void cvt_any<4, false>(const uint2& r, float* f) { cvt_raw<4>(r, f); }
+template <> __device__ __forceinline__ void cvt_any<8, false>(const uint4& r, float* f) { cvt_raw<8>(r, f); }
+template <> __device__ __forceinline__ void cvt_any<8, true>(const uint2& r, float* f) { cvt_raw_f8(r, f); }
+
 template <int VEC> __device__ __forceinline__ void load_vec(const __half* p, float* f) {
     typename Vec<VEC>::T raw = *reinterpret_cast<const typename Vec<VEC>::T*>(p);
     const __half2* h = reinterpret_cast<const __half2*>(&raw);
@@ -96,10 +167,11 @@ template <int VEC> __device__ __forceinline__ void load_vec(const __half* p, flo
 // Partial result layout in the workspace (split kernels): per (b, hq, split): o[D] (unnormalised,
 // relative to m), then m, then s.  m is in log2 units (scores are pre-multiplied by log2(e)).
 // Virtual block vb -> (split, unit): unit = query head (G == 1) or KV head (G > 1).
-template <int D, int VEC, int G>
-__global__ void __launch_bounds__(512) k_dec(const __half* __restrict__ Q, const __half* __restrict__ K,
-                                              const __half* __restrict__ V, __half* __restrict__ O,
+template <int D, int VEC, int G, bool F8, int UNR>
+__global__ void __launch_bounds__(512) k_dec(const __half* __restrict__ Q, const void* __restrict__ K,
+                                              const void* __restrict__ V, __half* __restrict__ O,
                                               float* __restrict__ W, DecShape s, int nsplit, float qscale) {
+    typedef typename RawT<VEC, F8>::T Raw;
     constexpr int LPK = D / VEC;   // lanes per key
     constexpr int KPW = 32 / LPK;  // keys per warp step
     DYN_SMEM(float, sm);           // [slots][D + 2]
@@ -115,8 +187,7 @@ __global__ void __launch_bounds__(512) k_dec(const __half* __restrict__ Q, const
         if (G == 1) { b = unit / s.Hq; hq0 = unit % s.Hq; hk = hq0 / s.g(); }
         else { b = unit / s.Hkv; hk = unit % s.Hkv; hq0 = hk * G; }
         const int l0 = split * chunk, l1 = min(s.L, l0 + chunk);
-        const __half* Kb = K + ((size_t)b * s.Hkv + hk) * s.L * D;
-        const __half* Vb = V + ((size_t)b * s.Hkv + hk) * s.L * D;
+        const size_t kvb = ((size_t)b * s.Hkv + hk) * s.L * D;  // element offset of this KV head
 
         float q[G][VEC], acc[G][VEC], m[G], ssum[G];
 #pragma unroll
@@ -127,17 +198,27 @@ __global__ void __launch_bounds__(512) k_dec(const __half* __restrict__ Q, const
             m[j] = -INFINITY;
             ssum[j] = 0.f;
         }
-        for (int base = l0 + warp * KPW; base < l1; base += nw * KPW) {  // warp-uniform trip count
-            const int l = base + grp;
-            const bool valid = l < l1;
-            float kf[VEC], vf[VEC];
-            if (valid) {
-                load_vec<VEC>(Kb + (size_t)l * D + sub * VEC, kf);
-                load_vec<VEC>(Vb + (size_t)l * D + sub * VEC, vf);
-            } else {
+        for (int base = l0 + warp * KPW; base < l1; base += nw * KPW * UNR) {  // warp-uniform trip count
+            Raw kr[UNR], vr[UNR];
+            bool vld[UNR];
 #pragma unroll
-                for (int e = 0; e < VEC; e++) { kf[e] = 0.f; vf[e] = 0.f; }
+            for (int u = 0; u < UNR; u++) {  // all UNR keys' loads are issued before any is used
+                const int l = base + u * nw * KPW + grp;
+                vld[u] = l < l1;
+                if (vld[u]) {
+                    kr[u] = load_raw<VEC, F8>(K, kvb + (size_t)l * D + sub * VEC);
+                    vr[u] = load_raw<VEC, F8>(V, kvb + (size_t)l * D + sub * VEC);
+                } else {
+                    memset(&kr[u], 0, sizeof(Raw));
+                    memset(&vr[u], 0, sizeof(Raw));
+                }
             }
+#pragma unroll
+            for (int u = 0; u < UNR; u++) {
+            const bool valid = vld[u];
+            float kf[VEC], vf[VEC];
+            cvt_any<VEC, F8>(kr[u], kf);
+            cvt_any<VEC, F8>(vr[u], vf);
 #pragma unroll
             for (int j = 0; j < G; j++) {
                 float dot = 0.f;
@@ -154,6 +235,7 @@ __global__ void __launch_bounds__(512) k_dec(const __half* __restrict__ Q, const
                     m[j] = mn;
                 }
             }
+            }  // u
         }
         // block combine, one query head at a time
         const int slot = warp * KPW + grp;
@@ -218,10 +300,10 @@ inline DecPlan dec_plan(int v, const DecShape& s, int nSM) {
     DecPlan p;
     if (s.Hq % s.Hkv || (s.D != 64 && s.D != 128)) return p;
     p.VEC = (v == DV_D1_WARP) ? s.D / 32 : 8;
-    p.G = (v == DV_D4_GQA) ? s.g() : 1;
+    p.G = (v >= DV_D4_GQA) ? s.g() : 1;
     if (p.G != 1 && p.G != 2 && p.G != 4 && p.G != 8) return p;
     p.units = (p.G == 1) ? s.B * s.Hq : s.B * s.Hkv;
-    if (v == DV_D3_SPLIT || v == DV_D4_GQA) {
+    if (v >= DV_D3_SPLIT) {
         const int want = (2 * nSM + p.units - 1) / p.units;
         p.nsplit = std::max(1, std::min(want, s.L / 256));
     }
@@ -237,11 +319,11 @@ inline size_t dec_workspace_bytes(int v, const DecShape& s, int nSM) {
 
 inline size_t dec_smem_bytes(int block, int D, int VEC) { return (size_t)(block / 32) * (32 / (D / VEC)) * (D + 2) * sizeof(float); }
 
-template <int D, int VEC, int G>
-inline void dec_launch_fused(const __half* q, const __half* k, const __half* vv, __half* o, float* w, DecShape s,
+template <int D, int VEC, int G, bool F8, int UNR>
+inline void dec_launch_fused(const __half* q, const void* k, const void* vv, __half* o, float* w, DecShape s,
                              int nsplit, int grid, int block, size_t smem, cudaStream_t st) {
     const float qscale = 1.4426950408889634f / sqrtf((float)D);
-    auto kern = k_dec<D, VEC, G>;
+    auto kern = k_dec<D, VEC, G, F8, UNR>;
     static bool once = (cudaFuncSetAttribute(kern, cudaFuncAttributeMaxDynamicSharedMemorySize, 96 * 1024), true);
     (void)once;
     KLAUNCH(kern, grid, block, smem, st, q, k, vv, o, w, s, nsplit, qscale);
@@ -251,22 +333,23 @@ inline void dec_launch_fused(const __half* q, const __half* k, const __half* vv,
     }
 }
 
-template <int D, int VEC>
-inline bool dec_launch_g(int G, const __half* q, const __half* k, const __half* vv, __half* o, float* w, DecShape s,
+template <int D, int VEC, bool F8, int UNR>
+inline bool dec_launch_g(int G, const __half* q, const void* k, const void* vv, __half* o, float* w, DecShape s,
                          int nsplit, int grid, int block, size_t smem, cudaStream_t st) {
     switch (G) {
-        case 1: dec_launch_fused<D, VEC, 1>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
-        case 2: dec_launch_fused<D, VEC, 2>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
-        case 4: dec_launch_fused<D, VEC, 4>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
-        case 8: dec_launch_fused<D, VEC, 8>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
+        case 1: dec_launch_fused<D, VEC, 1, F8, UNR>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
+        case 2: dec_launch_fused<D, VEC, 2, F8, UNR>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
+        case 4: dec_launch_fused<D, VEC, 4, F8, UNR>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
+        case 8: dec_launch_fused<D, VEC, 8, F8, UNR>(q, k, vv, o, w, s, nsplit, grid, block, smem, st); return true;
     }
     return false;
 }
 
 // sms <= 0: native (128-thread blocks, one per virtual block). sms = k: k blocks of 512 threads,
 // each with 'pad' bytes of dynamic smem (>= what the combine needs) so only one fits per SM.
+// D5/D7 read the fp8 copies k8/v8 (same [B][Hkv][L][D] layout, 1 byte per element) instead of k/vv.
 inline bool dec_launch(int v, const __half* q, const __half* k, const __half* vv, __half* o, void* ws, DecShape s,
-                       int nSM, int sms, size_t pad, cudaStream_t st) {
+                       int nSM, int sms, size_t pad, cudaStream_t st, const void* k8 = nullptr, const void* v8 = nullptr) {
     if (v == DV_D0_UNFUSED) {
         if (sms > 0) return false;
         float* S = static_cast<float*>(ws);
@@ -283,10 +366,28 @@ inline bool dec_launch(int v, const __half* q, const __half* k, const __half* vv
     const size_t need = dec_smem_bytes(block, s.D, p.VEC);
     const size_t smem = sms > 0 ? std::max(pad, need) : need;
     float* w = static_cast<float*>(ws);
-    if (s.D == 64) {
-        if (p.VEC == 2) return dec_launch_g<64, 2>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
-        return dec_launch_g<64, 8>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+    if (dec_fp8(v)) {
+        if (!k8 || !v8) return false;
+        const bool u2 = dec_unroll(v) == 2;
+        if (s.D == 64) return u2 ? dec_launch_g<64, 8, true, 2>(p.G, q, k8, v8, o, w, s, p.nsplit, grid, block, smem, st)
+                                 : dec_launch_g<64, 8, true, 1>(p.G, q, k8, v8, o, w, s, p.nsplit, grid, block, smem, st);
+        return u2 ? dec_launch_g<128, 8, true, 2>(p.G, q, k8, v8, o, w, s, p.nsplit, grid, block, smem, st)
+                  : dec_launch_g<128, 8, true, 1>(p.G, q, k8, v8, o, w, s, p.nsplit, grid, block, smem, st);
     }
-    if (p.VEC == 4) return dec_launch_g<128, 4>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
-    return dec_launch_g<128, 8>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+    if (dec_unroll(v) == 2) {
+        if (s.D == 64) return dec_launch_g<64, 8, false, 2>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+        return dec_launch_g<128, 8, false, 2>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+    }
+    if (s.D == 64) {
+        if (p.VEC == 2) return dec_launch_g<64, 2, false, 1>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+        return dec_launch_g<64, 8, false, 1>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+    }
+    if (p.VEC == 4) return dec_launch_g<128, 4, false, 1>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+    return dec_launch_g<128, 8, false, 1>(p.G, q, k, vv, o, w, s, p.nsplit, grid, block, smem, st);
+}
+
+// fp8 copy of an fp16 tensor (grid-stride)
+__global__ void k_to_f8(const __half* __restrict__ in, unsigned char* __restrict__ out, size_t n) {
+    for (size_t i = (size_t)blockIdx.x * blockDim.x + threadIdx.x; i < n; i += (size_t)gridDim.x * blockDim.x)
+        out[i] = f8_encode(__half2float(in[i]));
 }

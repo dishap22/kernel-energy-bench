@@ -10,7 +10,7 @@ CLOCKS=${CLOCKS:-default 1500 1200}
 SPLITS=${SPLITS:-16,24,32,48,64}
 MIXES=${MIXES:-0.1,0.25,0.5,0.75,0.9}
 OUT=${OUT:-results_mix.csv}
-make ARCHS=89 || exit 1
+make ARCHS=${ARCHS:-120} || exit 1
 trap 'sudo -n nvidia-smi -i "$DEV" -rgc >/dev/null 2>&1 || true' EXIT INT TERM
 for c in $CLOCKS; do
   if [[ "$c" == "default" ]]; then
