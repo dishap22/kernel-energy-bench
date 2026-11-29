@@ -124,6 +124,19 @@ def lock_blocks(rows, locks=LOCKS):
 
 
 def load_attention(day2):
+    prof = attention_profiles(day2)
+    out = []
+    for name, causal in (("results_clocks.csv", "0"), ("results_clocks_causal.csv", "1")):
+        rs = rows_of(day2 / name)
+        for r, lock in zip(rs, lock_blocks(rs)):
+            k = prof.get((r["variant"], r["N"], r["D"], causal))
+            if k:
+                out.append(measured(k, r, lock))
+    return out
+
+
+def attention_profiles(day2):
+    """(variant, N, D, causal) -> kernel"""
     prof = {}
     for name, causal in (("ncu_metrics.csv", "0"), ("ncu_metrics_a9.csv", "0"), ("ncu_metrics_causal.csv", "1")):
         for r in rows_of(day2 / name):
@@ -134,14 +147,7 @@ def load_attention(day2):
                 num(r["dram_total_B"]), num(r["l2_B"]), num(r["warp_inst"]), num(r["ffma_thread_inst"]) / 32,
                 num(r["xu_warp_inst"]), num(r["smem_wavefronts"]), tensor, num(r["dram_bw_pct"]) / 100,
                 num(r["sm_pct"]) / 100, ATTN_PROFILE_MHZ, num(r["gpu_time_ns"]) * 1e-9))
-    out = []
-    for name, causal in (("results_clocks.csv", "0"), ("results_clocks_causal.csv", "1")):
-        rs = rows_of(day2 / name)
-        for r, lock in zip(rs, lock_blocks(rs)):
-            k = prof.get((r["variant"], r["N"], r["D"], causal))
-            if k:
-                out.append(measured(k, r, lock))
-    return out
+    return prof
 
 
 def load_conv(folder):
@@ -169,12 +175,10 @@ def load_conv(folder):
     return out
 
 
-def load_layer(folder):
-    """the transformer layer's kernels (cuBLAS GEMMs on tensor cores, attention, row ops), native setting, every
-    clock: results_block_kernels.csv, joined with scripts/profile_ncu.sh's ncu_metrics.csv (nothing without it)."""
-    if not (folder / "ncu_metrics.csv").exists():
-        return []
+def layer_profiles(folder):
     prof = {}
+    if not (folder / "ncu_metrics.csv").exists():
+        return prof
     for r in rows_of(folder / "ncu_metrics.csv"):
         tensor = num(r["flops"]) if num(r["tensor_active_pct"]) > 0 else 0.0
         prof[(r["phase"], r["step"])] = kernel(
@@ -182,10 +186,47 @@ def load_layer(folder):
             num(r["fma_warp_inst"]), num(r["xu_warp_inst"]), num(r["smem_wavefronts"]), tensor,
             num(r["dram_bw_pct"]) / 100, max(num(r["sm_pct"]), num(r["l2_pct"])) / 100, num(r["sm_mhz"]),
             num(r["gpu_time_ns"]) * 1e-9)
+    return prof
+
+
+def load_layer(folder, csv_name="results_block_kernels.csv", cap=None):
+    """the transformer layer's kernels (cuBLAS GEMMs on tensor cores, attention, row ops), native setting, every
+    clock: results_block_kernels.csv, joined with scripts/profile_ncu.sh's ncu_metrics.csv (nothing without it).
+    with cap: one of scripts/run_power_limits.sh's files, run at default clocks under that power limit."""
+    prof = layer_profiles(folder)
+    if not prof or not (folder / csv_name).exists():
+        return []
     out = []
-    for r in rows_of(folder / "results_block_kernels.csv"):
+    for r in rows_of(folder / csv_name):
         if r["mech"] == "native" and (k := prof.get((r["phase"], r["step"]))):
-            out.append(measured(k, r, int(r["lock_mhz"]) or None))
+            out.append({**measured(k, r, int(r["lock_mhz"]) or None), "cap": cap or CAP_W})
+    return out
+
+
+def load_power_limits(layer_folder, knobs_folder, day2):
+    """runs under a power limit (nvidia-smi -pl), at default clocks: never used for fitting. the layer's kernels
+    (scripts/run_power_limits.sh: results_block_kernels_pl<W>.csv) and attention A9 at N=4096
+    (experiments/energy_knobs_decode/results/knobs/attn_pl<W>.csv). each comes with its own default-limit rows."""
+    out = []
+    for path in sorted(layer_folder.glob("results_block_kernels_pl*.csv")):
+        out += load_layer(layer_folder, path.name, cap=float(path.stem.split("_pl")[-1]))
+    if out:  # the same kernels at the default limit, from the clock sweep
+        out += [r for r in load_layer(layer_folder) if r["lock"] is None]
+    prof = attention_profiles(day2)
+    for path in sorted(knobs_folder.glob("attn_pl*.csv")) + [knobs_folder / "attn_default.csv"]:
+        if not path.exists():
+            continue
+        cap = float(path.stem.split("_pl")[-1]) if "_pl" in path.stem else CAP_W
+        groups = collections.defaultdict(list)
+        for r in rows_of(path):
+            groups[(r["variant"], r["N"], r["D"], r.get("causal", "0") or "0")].append(r)
+        for key, rs in groups.items():
+            if not (k := prof.get(key)):
+                continue
+            med = lambda c: statistics.median(num(r[c]) for r in rs)
+            out.append({**k, "lock": None, "cap": cap, "time": med("time_us") * 1e-6,
+                        "energy": med("energy_mJ") * 1e-3, "power": med("power_W"), "f_meas": med("sm_mhz"),
+                        "capped": any(int(r["throttle_mask"]) & 4 for r in rs)})
     return out
 
 
@@ -266,16 +307,18 @@ def time_at(k, f):
 
 
 def run_clock(model, k, f_lock):
-    """the clock the GPU actually settles at: the lock, or lower if the cap binds there."""
+    """the clock the GPU actually settles at: the lock, or lower if the cap binds there. the cap is the row's
+    power limit (nvidia-smi -pl), 350 W unless it was run under a lower one."""
+    cap = k.get("cap", CAP_W)
     p = lambda f: model.power([k], np.array([f]), np.array([time_at(k, f)]))[0]
-    if p(f_lock) <= CAP_W:
+    if p(f_lock) <= cap:
         return f_lock, False
     lo, hi = 300.0, f_lock
-    if p(lo) > CAP_W:
+    if p(lo) > cap:
         return lo, True
     for _ in range(40):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if p(mid) <= CAP_W else (lo, mid)
+        lo, hi = (mid, hi) if p(mid) <= cap else (lo, mid)
     return lo, True
 
 
@@ -291,6 +334,52 @@ def predict(model, k, lock):
 
 FEATURES = {"new": [["fma"], ["xu"], ["other"], ["smem"], ["tensor"]],
             "baseline": [["fma", "xu", "other"], ["tensor"]]}
+
+
+def usable(r):
+    return all(np.isfinite([r["time"], r["energy"], r["power"], r["f_meas"], r["dram"], r["l2"], r["d"], r["c"],
+                            r["t_prof"]]))
+
+
+def power_limit_table(rows, full):
+    """section 5: runs under a power limit, at default clocks. 'unseen' is fitted without the workload, 'all' on
+    everything (only the limit is new to it). a group is a layer phase (sum of its kernels) or one attention kernel,
+    compared with itself at the default 350 W limit."""
+    held = {w: PowerModel(FEATURES["new"]).fit([r for r in full["rows"] if r["workload"] != w and not r["capped"]])
+            for w in dict.fromkeys(r["workload"] for r in rows)}
+    pred = {name: [predict(m(r), r, r["lock"]) for r in rows]
+            for name, m in (("unseen", lambda r: held[r["workload"]]), ("all", lambda r: full["model"]))}
+    group = lambda r: r["kernel"].split(":")[0] if r["workload"] == "layer" else r["kernel"]
+    print("\npower limits (nvidia-smi -pl) at default clocks, never used for fitting. change vs the same kernels at "
+          "350 W; 'unseen' = fitted without this workload, 'all' = fitted on everything (only the limit is new):")
+    print("| Workload | Kernels | Limit | Measured | Predicted, unseen | Predicted, all | "
+          "Energy err per kernel, unseen / all | Clock MHz: measured / unseen / all |")
+    print("|---|---|---:|---|---|---|---:|---|")
+    keys = list(dict.fromkeys((r["workload"], group(r)) for r in rows))
+    for w, g in keys:
+        idx = [i for i, r in enumerate(rows) if (r["workload"], group(r)) == (w, g)]
+        caps = sorted({rows[i]["cap"] for i in idx}, reverse=True)
+        if CAP_W not in caps:
+            continue
+        def tot(cap, e_key, t_key, src):
+            ii = [i for i in idx if rows[i]["cap"] == cap]
+            get = (lambda i, k: rows[i][k]) if src == "meas" else (lambda i, k: pred[src][i][k])
+            e, t = sum(get(i, e_key) for i in ii), sum(get(i, t_key) for i in ii)
+            f = sum(get(i, "f_meas" if src == "meas" else "f_pred") * get(i, t_key) for i in ii) / t
+            return e, t, f, ii
+        for cap in caps:
+            if cap == CAP_W:
+                continue
+            cells, clocks = [], []
+            for src, ek, tk in (("meas", "energy", "time"), ("unseen", "e_pred", "t_pred"), ("all", "e_pred", "t_pred")):
+                e0, t0, _, _ = tot(CAP_W, ek, tk, src)
+                e, t, f, ii = tot(cap, ek, tk, src)
+                cells.append(f"{100 * (e / e0 - 1):+.1f}% E, {100 * (t / t0 - 1):+.1f}% T")
+                clocks.append(f"{f:.0f}")
+            errs = {s: np.median([abs(pred[s][i]["e_pred"] / rows[i]["energy"] - 1) for i in ii]) * 100
+                    for s in ("unseen", "all")}
+            print(f"| {w} | {g} | {cap:.0f} W | {cells[0]} | {cells[1]} | {cells[2]} | "
+                  f"{errs['unseen']:.1f}% / {errs['all']:.1f}% | {' / '.join(clocks)} |")
 
 
 def pct(xs, q):
@@ -309,8 +398,7 @@ def main():
     rows += load_attention(pathlib.Path("experiments/attention/results/day2"))
     rows += load_conv(pathlib.Path("experiments/conv"))
     rows += load_layer(pathlib.Path(a.layer))
-    rows = [r for r in rows if all(np.isfinite([r["time"], r["energy"], r["power"], r["f_meas"],
-                                                 r["dram"], r["l2"], r["d"], r["c"], r["t_prof"]]))]
+    rows = [r for r in rows if usable(r)]
     workloads = list(dict.fromkeys(r["workload"] for r in rows))
     print("rows (kernel x setting), uncapped / capped:")
     for w in workloads:
@@ -437,6 +525,13 @@ def main():
             print(f"| {phase} | {fmt(tot(pm, 'energy_j'), tot(pm, 'time_s'), pm + ': ')} | "
                   f"{fmt(tot(pb, 'energy_j'), tot(pb, 'time_s'), pb + ': ')} | "
                   f"{fmt(sum_at(km, 'energy_j'), sum_at(km, 'time_s'))} | {fmt(sum_at(kb, 'energy_j'), sum_at(kb, 'time_s'))} |")
+
+    # 5. power limits: the cap in the model is just the limit. never used for fitting
+    limited = [r for r in load_power_limits(pathlib.Path(a.layer),
+                                            pathlib.Path("experiments/energy_knobs_decode/results/knobs"),
+                                            pathlib.Path("experiments/attention/results/day2")) if usable(r)]
+    if limited:
+        power_limit_table(limited, {"rows": rows, "model": full})
 
     if a.out:
         with open(a.out, "w", newline="") as f:
