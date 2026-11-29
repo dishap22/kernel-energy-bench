@@ -12,3 +12,6 @@ build/
 
 # Nsight Compute reports (scripts/profile.py)
 profiles/
+
+# router logits dumped by experiments/moe_model/real_logits.py (~100 MB)
+experiments/moe_model/data/
