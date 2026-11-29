@@ -1,15 +1,15 @@
 """run Disha's kernel-energy-bench command line (keb.cli.main, unchanged) on our workloads.
 
-run it from HER repo root with her venv, exactly like her scripts/run.py:
+run it from the kernel-energy-bench repo root with the keb venv, exactly like keb's own scripts/run.py:
     cd ~/kernel-energy-bench
     .venv/bin/python ~/final/keb_ours/run.py attn_d64 --shapes 4x4096 --out ~/final/out_keb/attn_d64.csv
 every option is hers (--window --warmup --repeats --soak --variants --no-graph --sm-clocks --power-limits --out).
-the only thing added is our workloads, put into her WORKLOADS dict in memory; no file of hers is touched.
+the only thing added is our workloads, put into keb's WORKLOADS dict in memory; no keb file is touched.
 """
 import os
 import sys
 
-sys.path.insert(0, os.getcwd())  # her repo root -> import keb
+sys.path.insert(0, os.getcwd())  # the kernel-energy-bench repo root -> import keb
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 try:

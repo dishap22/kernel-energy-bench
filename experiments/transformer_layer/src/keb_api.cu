@@ -1,6 +1,6 @@
 // Plain-C entry points so Disha's kernel-energy-bench (keb) can measure OUR kernels with ITS harness,
-// without changing her repo: keb_ours/ours.py loads this library with ctypes (as keb/kernel_lib.py does
-// for her own kernels) and every launch goes on the stream keb passes (pytorch's current stream).
+// without changing kernel-energy-bench: keb_ours/ours.py loads this library with ctypes (as keb/kernel_lib.py does
+// for keb's own kernels) and every launch goes on the stream keb passes (pytorch's current stream).
 //   attention  : A0-A10e (attention/src/kernels.cu)
 //   decode     : D0-D7 (decode.cuh), native or on k SMs
 //   layer      : the whole transformer layer (prefill unfused / fused, decode D4 / D6), random or real weights

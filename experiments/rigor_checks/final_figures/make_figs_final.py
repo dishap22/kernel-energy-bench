@@ -13,7 +13,7 @@ plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'axes.spines
 BLUE, LBLUE, DBLUE, GREY, LGREY, RED = '#4c72b0', '#9fb7dc', '#2b4f8a', '#999999', '#cccccc', '#c44e52'
 def save(fig, name, rect=None): fig.tight_layout(rect=rect); fig.savefig(os.path.join(OUT, name), dpi=200); plt.close(fig); print('wrote', name)
 
-# ------------------------------------------------------------ energy rows (her CSVs)
+# ------------------------------------------------------------ energy rows (keb's CSVs)
 fs = [f for f in sorted(glob.glob(R + '/*.csv')) if not os.path.basename(f).startswith('check')]
 E = pd.concat([pd.read_csv(f).assign(file=os.path.basename(f)) for f in fs])
 E = E[E.status == 'ok'].copy()
@@ -28,7 +28,7 @@ def get(w, v, N, M=None, lock=0, d=None):
     if M is not None: x = x[x.M == M]
     return x.iloc[0]
 
-# ------------------------------------------------------------ ncu rows (her profile csvs)
+# ------------------------------------------------------------ ncu rows (keb's profile csvs)
 NC = R + '/ncu/'
 def prof(name):
     d = pd.read_csv(NC + f'profile_{name}.csv')
@@ -228,7 +228,7 @@ try:
     ax.set_xlabel('share of GPU time in one layer call (ncu)'); ax.legend(frameon=False, fontsize=8.5, ncol=3, loc='upper center', bbox_to_anchor=(0.4, -0.25)); ax.set_xticks(range(0, 101, 20))
     save(fig, 'f7_layer_breakdown.png')
 except Exception as e:
-    print('f7 skipped (needs her scripts.profile on sys.path, set KEB=...):', e)
+    print('f7 skipped (needs the keb scripts.profile on sys.path, set KEB=...):', e)
 
 # ------------------------------------------------------------ 8. clocks: memory-bound vs compute-bound vs capped
 clk = med(E[E.file.str.contains('_clk_')])
