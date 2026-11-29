@@ -535,6 +535,7 @@ static bool file_has_data(const std::string& p) {
 
 int main(int argc, char** argv) {
     Args a = parse(argc, argv);
+    setvbuf(stdout, nullptr, _IOLBF, 0);  // line by line even into a pipe (tee), so a crash doesn't eat the log
     CUDA_CHECK(cudaSetDevice(a.device));
     CUDA_CHECK(cudaFree(0));
     cudaDeviceProp prop;
@@ -599,8 +600,9 @@ int main(int argc, char** argv) {
     EnergyMeter em;
     double idle_W = NAN;
     const bool have_em = !a.profile && em.init(bus);  // ncu replays kernels: no energy in profile mode
-    if (!have_em && !a.profile) fprintf(stderr, "WARNING: NVML unavailable -> time only\n");
-    else {
+    if (!have_em) {
+        if (!a.profile) fprintf(stderr, "WARNING: NVML unavailable -> time only\n");
+    } else {
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
         em.begin();
         std::this_thread::sleep_for(std::chrono::milliseconds((int)(a.idle * 1000)));

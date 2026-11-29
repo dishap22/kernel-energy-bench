@@ -34,8 +34,12 @@ echo "metrics: $METRICS"
 
 mkdir -p results
 sudo -n nvidia-smi -i "$DEV" -rgc >/dev/null 2>&1 || true   # default clocks, in case a sweep left a lock
-ncu --csv --page raw --print-units base --profile-from-start off --cache-control none --clock-control none \
+if ! ncu --csv --page raw --print-units base --profile-from-start off --cache-control none --clock-control none \
     --metrics "$METRICS" --log-file results/ncu_raw.csv \
-    "$BIN" --device "$DEV" --profile 1 --mechs native --manifest results/profile_manifest.csv
+    "$BIN" --device "$DEV" --profile 1 --mechs native --manifest results/profile_manifest.csv; then
+  echo "ncu or block_bench failed. end of results/ncu_raw.csv (ncu writes its messages there):"
+  tail -30 results/ncu_raw.csv
+  exit 1
+fi
 
 $PY scripts/merge_ncu.py --raw results/ncu_raw.csv --manifest results/profile_manifest.csv --out "$OUT"
