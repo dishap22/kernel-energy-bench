@@ -152,6 +152,34 @@ inline void emu_ldmatrix_x2_trans(uint32_t& r0, uint32_t& r1, const void* p) {
     r0 = r[0]; r1 = r[1];
 }
 
+// ldmatrix.sync.aligned.m8n8.x4[.trans].shared.b16: lanes 8m..8m+7 give the row addresses of matrix m.
+// Without .trans lane L receives (M[g][2t], M[g][2t+1]) of matrix m in register m; with .trans
+// (M[2t][g], M[2t+1][g]).
+inline void emu_ldmatrix_x4(uint32_t& r0, uint32_t& r1, uint32_t& r2, uint32_t& r3, const void* p, bool trans) {
+    memcpy(emu_slot(t_lane), &p, sizeof(p));
+    __syncwarp();
+    const int g = t_lane >> 2, t = t_lane & 3;
+    uint32_t r[4];
+    for (int m = 0; m < 4; m++) {
+        uint16_t h0, h1;
+        if (trans) {
+            const void *p0, *p1;
+            memcpy(&p0, emu_slot(8 * m + 2 * t), sizeof(p0));
+            memcpy(&p1, emu_slot(8 * m + 2 * t + 1), sizeof(p1));
+            memcpy(&h0, (const char*)p0 + 2 * g, 2);
+            memcpy(&h1, (const char*)p1 + 2 * g, 2);
+        } else {
+            const void* pr;
+            memcpy(&pr, emu_slot(8 * m + g), sizeof(pr));
+            memcpy(&h0, (const char*)pr + 4 * t, 2);
+            memcpy(&h1, (const char*)pr + 4 * t + 2, 2);
+        }
+        r[m] = (uint32_t)h0 | ((uint32_t)h1 << 16);
+    }
+    __syncwarp();
+    r0 = r[0]; r1 = r[1]; r2 = r[2]; r3 = r[3];
+}
+
 // ---------------------------------------------------------------- WMMA (16x16x16 only)
 // Each lane keeps the whole logical tile (the real layout is opaque anyway); only lane 0 stores,
 // so a missing __syncwarp before other lanes read a stored tile shows up as wrong results.

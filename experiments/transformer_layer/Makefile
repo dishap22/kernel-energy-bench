@@ -11,7 +11,7 @@ BUILD     ?= build
 
 GENCODE := $(foreach a,$(ARCHS),-gencode arch=compute_$(a),code=sm_$(a))
 CXXFLAGS := -O3 -std=c++17 -lineinfo -Xcompiler -pthread -I$(CUDA_HOME)/include
-LIBS := -L$(CUDA_HOME)/lib64 -L$(CUDA_HOME)/lib -lcublas -Xlinker -rpath=$(CUDA_HOME)/lib64
+LIBS := -L$(CUDA_HOME)/lib64 -L$(CUDA_HOME)/lib -lcublas -lcublasLt -Xlinker -rpath=$(CUDA_HOME)/lib64
 
 ifeq ($(NVML),1)
   LIBS += -L$(CUDA_HOME)/lib64/stubs -lnvidia-ml
