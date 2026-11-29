@@ -36,6 +36,8 @@ PCT = {
     "tensor_active_pct": ["sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active"],
     "dram_bw_pct": ["dram__throughput.avg.pct_of_peak_sustained_elapsed"],
     "sm_pct": ["sm__throughput.avg.pct_of_peak_sustained_elapsed"],
+    "l2_pct": ["lts__throughput.avg.pct_of_peak_sustained_elapsed"],
+    "sm_hz": ["gpc__cycles_elapsed.avg.per_second"],  # the clock the kernels ran at (time-weighted)
     "warps_active_pct": ["sm__warps_active.avg.pct_of_peak_sustained_active"],
     "waves_per_sm": ["launch__waves_per_multiprocessor"],
     "regs_per_thread": ["launch__registers_per_thread"],

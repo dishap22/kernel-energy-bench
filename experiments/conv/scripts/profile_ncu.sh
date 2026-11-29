@@ -28,6 +28,7 @@ smsp__inst_executed_pipe_lsu.sum,smsp__inst_executed_pipe_xu.sum,\
 sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_active,\
 sm__pipe_tensor_op_hmma_cycles_active.avg.pct_of_peak_sustained_active,\
 dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,\
+lts__throughput.avg.pct_of_peak_sustained_elapsed,gpc__cycles_elapsed.avg.per_second,\
 sm__warps_active.avg.pct_of_peak_sustained_active,launch__waves_per_multiprocessor,launch__registers_per_thread,\
 launch__shared_mem_per_block_static,\
 smsp__average_warps_issue_stalled_long_scoreboard_per_issue_active.ratio,\

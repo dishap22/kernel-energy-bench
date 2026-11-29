@@ -22,6 +22,7 @@
 #include "decode.cuh"
 #include "gctx.cuh"
 #include "attn/kernels.cuh"
+#include <cuda_profiler_api.h>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -44,6 +45,8 @@ struct Args {
     double cwindow = 3.0;
     int B = 4, S = 2048, dB = 16, L = 4096, d = 4096, H = 32, F = 11008;
     int trials = 3, device = 0, lock = 0, check = 1, block_sweep = 1;
+    int profile = 0;  // 1: ncu mode (scripts/profile_ncu.sh): each step once, no timing or energy
+    std::string manifest = "profile_manifest.csv";
     double window = 1.5, bwindow = 3.0, warmup = 2.0, idle = 3.0, cooldown = 0.1;
 };
 
@@ -92,6 +95,8 @@ static Args parse(int argc, char** argv) {
         else if (k == "--mwork") a.mwork = atof(v.c_str());
         else if (k == "--tp_ref") a.tp_ref = atof(v.c_str());
         else if (k == "--td_ref") a.td_ref = atof(v.c_str());
+        else if (k == "--profile") a.profile = atoi(v.c_str());
+        else if (k == "--manifest") a.manifest = v;
         else { fprintf(stderr, "unknown arg %s\n", k.c_str()); exit(1); }
     }
     return a;
@@ -107,6 +112,9 @@ __global__ void k_fill(__half* p, size_t n, unsigned seed, float scale, float of
     for (size_t i = (size_t)blockIdx.x * blockDim.x + threadIdx.x; i < n; i += (size_t)gridDim.x * blockDim.x)
         p[i] = __float2half(offset + scale * hrand(seed, i));
 }
+// profile mode: launched before each profiled step, so merge_ncu.py can split cuBLAS's kernels by step
+__global__ void layer_marker() {}
+
 static unsigned g_seed = 1;
 static __half* dalloc(size_t n, float scale = 0.f, float offset = 0.f) {
     __half* p;
@@ -590,8 +598,8 @@ int main(int argc, char** argv) {
 
     EnergyMeter em;
     double idle_W = NAN;
-    const bool have_em = em.init(bus);
-    if (!have_em) fprintf(stderr, "WARNING: NVML unavailable -> time only\n");
+    const bool have_em = !a.profile && em.init(bus);  // ncu replays kernels: no energy in profile mode
+    if (!have_em && !a.profile) fprintf(stderr, "WARNING: NVML unavailable -> time only\n");
     else {
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
         em.begin();
@@ -600,13 +608,19 @@ int main(int argc, char** argv) {
         printf("energy: %s, idle %.1f W\n", em.method.c_str(), idle_W);
     }
     const bool new_k = !file_has_data(a.out), new_b = !file_has_data(a.bout);
-    FILE* kcsv = fopen(a.out.c_str(), "a");
-    FILE* bcsv = fopen(a.bout.c_str(), "a");
-    if (!kcsv || !bcsv) { fprintf(stderr, "cannot open output files\n"); return 1; }
-    if (new_k)
+    FILE* man = nullptr;
+    if (a.profile) {
+        man = fopen(a.manifest.c_str(), "w");
+        if (!man) { fprintf(stderr, "cannot open %s\n", a.manifest.c_str()); return 1; }
+        fputs("phase,idx,step,kind,flops,bytes\n", man);
+    }
+    FILE* kcsv = a.profile ? nullptr : fopen(a.out.c_str(), "a");
+    FILE* bcsv = a.profile ? nullptr : fopen(a.bout.c_str(), "a");
+    if (!a.profile && (!kcsv || !bcsv)) { fprintf(stderr, "cannot open output files\n"); return 1; }
+    if (new_k && kcsv)
         fputs("gpu,sms_total,phase,idx,step,kind,mech,k,k_actual,lock_mhz,trials,time_us,time_us_std,energy_mJ,energy_mJ_std,"
               "energy_net_mJ,power_W,idle_W,sm_mhz,throttle_mask,flops,bytes,time_vs_native,energy_vs_native,max_rel_err,pass\n", kcsv);
-    if (new_b)
+    if (new_b && bcsv)
         fputs("gpu,sms_total,phase,config,lock_mhz,trials,time_us,time_us_std,energy_mJ,energy_mJ_std,energy_net_mJ,power_W,"
               "idle_W,sm_mhz,throttle_mask,time_vs_native,energy_vs_native,max_rel_err,pass,plan\n", bcsv);
 
@@ -641,6 +655,23 @@ int main(int argc, char** argv) {
         }
         const auto ref_final = d2h(fout, std::min<size_t>(fn, 1 << 20));
         if (!chain_ok) printf("  WARNING: a native check failed; results are still recorded with pass=0\n");
+
+        // ---- profile mode: every step once more, native, after the chain above warmed it up, inside one
+        // profiler range and each behind a marker kernel. one manifest row per step
+        if (a.profile) {
+            CUDA_CHECK(cudaProfilerStart());
+            for (int i = 0; i < n; i++) {
+                layer_marker<<<1, 32, 0, prim.st>>>();
+                steps[i].run(prim.st, prim.blas, 0);
+                CUDA_CHECK(cudaGetLastError());
+                CUDA_CHECK(cudaStreamSynchronize(prim.st));
+                fprintf(man, "%s,%d,%s,%s,%.6g,%.6g\n", phase.c_str(), i, steps[i].name.c_str(),
+                        steps[i].kind.c_str(), steps[i].flops, steps[i].bytes);
+            }
+            CUDA_CHECK(cudaProfilerStop());
+            fflush(man);
+            continue;
+        }
 
         // ---- part 1: per-kernel settings
         std::vector<KCfg> cf;
@@ -1060,8 +1091,9 @@ int main(int argc, char** argv) {
             fclose(mcsv);
         }
     }
-    fclose(kcsv);
-    fclose(bcsv);
+    if (kcsv) fclose(kcsv);
+    if (bcsv) fclose(bcsv);
+    if (man) { fclose(man); printf("\nDone. %s\n", a.manifest.c_str()); }
     printf("\nDone -> %s, %s\n", a.out.c_str(), a.bout.c_str());
     return 0;
 }
