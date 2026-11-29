@@ -20,11 +20,12 @@ the model, per kernel, from counts in its profile (clock-independent: bytes, ins
 fitted on the uncapped rows only (a capped row's power is the cap, so says nothing about the costs).
 test: leave one workload out (fit on the others, predict every setting of the held-out one, capped or not).
 baseline: the same fit with one instruction class (all warp instructions) and no shared memory, like
-scripts/profile_report.py. attention is the only workload with tensor-core kernels, so it is also tested
-one config at a time (N, causal), to show the model once it has seen some tensor-core kernels.
+scripts/profile_report.py. attention is also tested one config at a time (N, causal): with the layer's
+profiles missing it is the only workload with tensor-core kernels.
 
 known gaps: kernels that wait on DRAM latency (R2_reg_topk) look SM-bound to the time model, like in
-predict_clock.py; the conv profile's clock wasn't recorded (assumed max boost).
+predict_clock.py; throttling under the cap at default clocks is less efficient than a fixed lock, which the
+model doesn't capture; conv profiles from before 29 nov have no clock (max boost is assumed).
 
 data: results/<gpu>/ (softmax, layernorm, moe: energy csvs + profile_*.csv), experiments/attention/results/day2
 and experiments/conv (their own csvs), and the transformer layer (experiments/transformer_layer/results, once
@@ -411,6 +412,31 @@ def main():
         print(f"| attention {c} | {pct(p_err, 50):.1f}% ({pct(p_err, 90):.1f}%) | {pct(e_err, 50):.1f}% "
               f"({pct(e_err, 90):.1f}%) | {100 * np.mean([p['capped_pred'] == r['capped'] for p, r in zip(preds, test)]):.0f}% | "
               f"{np.median(f_err) if f_err else float('nan'):.0f} | {m.e[-1] * 1e3:.2f} |")
+
+    # 4. using it: pick the transformer layer's clocks from the held-out predictions (the model never saw
+    # layer data), and score the picks against the measurements (whole layer = sum of its kernels alone)
+    layer = [r for r in out_rows if r["workload"] == "layer"]
+    if layer:
+        print("\ntransformer layer, clocks picked by the model (fitted without the layer) vs the best measured,"
+              " energy and time vs default clocks:")
+        print("| Phase | One clock: model | One clock: best | Per kernel: model | Per kernel: best |")
+        print("|---|---|---|---|---|")
+        for phase in dict.fromkeys(r["kernel"].split(":")[0] for r in layer):
+            rs = [r for r in layer if r["kernel"].startswith(phase + ":")]
+            cell = {(r["kernel"], str(r["lock"])): r for r in rs}
+            kernels = list(dict.fromkeys(r["kernel"] for r in rs))
+            settings = list(dict.fromkeys(str(r["lock"]) for r in rs))
+            tot = lambda s, key: sum(cell[(k, s)][key] for k in kernels)
+            e0, t0 = tot("default", "energy_j"), tot("default", "time_s")
+            fmt = lambda e, t, s="": f"{s}{100 * (e / e0 - 1):+.1f}% E, {100 * (t / t0 - 1):+.1f}% T"
+            one = lambda key: min(settings, key=lambda s: tot(s, key))
+            pm, pb = one("energy_pred_j"), one("energy_j")
+            per = lambda key: {k: min(settings, key=lambda s: cell[(k, s)][key]) for k in kernels}
+            km, kb = per("energy_pred_j"), per("energy_j")
+            sum_at = lambda pick, key: sum(cell[(k, pick[k])][key] for k in kernels)
+            print(f"| {phase} | {fmt(tot(pm, 'energy_j'), tot(pm, 'time_s'), pm + ': ')} | "
+                  f"{fmt(tot(pb, 'energy_j'), tot(pb, 'time_s'), pb + ': ')} | "
+                  f"{fmt(sum_at(km, 'energy_j'), sum_at(km, 'time_s'))} | {fmt(sum_at(kb, 'energy_j'), sum_at(kb, 'time_s'))} |")
 
     if a.out:
         with open(a.out, "w", newline="") as f:

@@ -135,47 +135,61 @@ uv run python -m scripts.energy_model --out results/NVIDIA_L40S/energy_model.csv
 - **The cap**: the GPU runs at the requested clock (max boost, 2520 MHz, for "default") unless P(f) > 350 W. Then the firmware lowers the clock until P = 350 W. So the run clock is the lock, or the clock where P(f) = 350 W, whichever is lower.
 - **Energy** = P × T at the run clock.
 
-The costs are fitted on uncapped rows only, since a capped row's power is just the cap. The data is 1,086 measured (kernel, clock) rows from softmax, LayerNorm and MoE (`results/NVIDIA_L40S/`), attention (`experiments/attention/results/day2/`) and conv (`experiments/conv/`). 296 of the rows are capped.
+The costs are fitted on uncapped rows only, since a capped row's power is just the cap. The data is 1,163 measured (kernel, clock) rows from six workloads; 279 of them are capped:
+- softmax, LayerNorm and MoE (`results/NVIDIA_L40S/`);
+- attention (`experiments/attention/results/day2/`);
+- conv (`experiments/conv/`);
+- every kernel of the transformer layer (`experiments/transformer_layer/results/`): cuBLAS GEMMs on tensor cores, prefill and decode attention, and row ops, each measured alone at every clock.
+
+Each workload comes with its own ncu profile. The conv and layer profiles record the clock they ran at.
 
 **Fitted costs** (all workloads, at 2100 MHz):
 
 | DRAM | L2 | FMA inst | other inst | XU inst | shared memory | tensor core | P0 at 900 / 2100 / 2520 MHz | g at 900 / 2100 / 2520 MHz |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 153 pJ/B | 34 pJ/B | 218 pJ/warp inst | 174 pJ/warp inst | ~0 | 373 pJ/access | 0.6 pJ/FLOP | 69 / 88 / 130 W | 1.06 / 1.00 / 1.31 |
+| 145 pJ/B | 33 pJ/B | 243 pJ/warp inst | 178 pJ/warp inst | ~0 | 322 pJ/access | 0.67 pJ/FLOP | 69 / 87 / 127 W | 1.06 / 1.00 / 1.34 |
 
 - **Shared memory is the biggest per-operation cost.** The earlier fit (`scripts/profile_report.py`) had no shared-memory term, and that is most of why it came out 44% too low on attention. Attention and conv move most of their data through shared memory; the row ops barely use it.
-- **The energy of each operation barely changes from 900 to 2100 MHz.** It rises about 30% only at the 2520 MHz boost clock, so the voltage increase is above 2100 MHz. That is why locking at 2100 saves energy on kernels that boost past it (the MoE and row-op L2 results). Below 2100, lowering the clock saves only the static and clock-tree power (P0, 88 → 69 W).
+- **The energy of each operation barely changes from 900 to 2100 MHz.** It rises about a third only at the 2520 MHz boost clock, so the voltage increase is above 2100 MHz. That is why locking at 2100 saves energy on kernels that boost past it (the MoE and row-op L2 results). Below 2100, lowering the clock saves only the static and clock-tree power (P0, 87 → 69 W).
 - **XU instructions** fit at about 0. XU work is small next to the rest and moves with the other instruction counts, so the fit can't separate its cost.
 
-**The test: leave one workload out.** Fit on the other workloads, then predict every setting of the held-out one, capped or not. Medians of |error|, with the 90th percentile in brackets. "Old fit" is the same model with one instruction class and no shared memory, like `profile_report.py`:
+**The test: leave one workload out.** Fit on the other five workloads, then predict every setting of the held-out one, capped or not. Medians of |error|, with the 90th percentile in brackets. "Old fit" is the same model with one instruction class and no shared memory, like `profile_report.py`:
 
 | Held out | Power at measured time and clock: new / old fit | Energy from the profile alone | Time from the profile | Cap predicted right | Best locked clock right | Worst regret |
 |---|---:|---:|---:|---:|---:|---:|
-| Softmax | 5.9% / 6.8% | 5.1% (21%) | 2.1% | 98% | 20/21 | 21.6% |
-| LayerNorm | 12.7% / 10.1% | 11.8% (26%) | 2.3% | 95% | 12/12 | 0.0% |
-| MoE | 8.6% / 14.3% | 7.4% (18%) | 3.6% | 95% | 72/88 | 15.5% |
-| Conv | 8.2% / 19.9% | 7.4% (16%) | 14.6% | 82% | 5/10 | 4.8% |
-| Attention | 12.2% / 24.5% | 17.7% (33%) | 5.5% | 73% | 15/26 | 4.1% |
+| Softmax | 5.2% / 5.0% | 4.8% (23%) | 2.2% | 97% | 20/21 | 21.6% |
+| LayerNorm | 8.7% / 7.6% | 8.2% (26%) | 2.1% | 97% | 12/12 | 0.0% |
+| MoE | 7.5% / 14.7% | 6.3% (17%) | 3.6% | 95% | 71/88 | 15.5% |
+| Conv | 8.6% / 20.0% | 9.7% (22%) | 2.7% | 82% | 5/10 | 3.8% |
+| Attention | 5.3% / 16.0% | 6.8% (18%) | 4.9% | 95% | 19/26 | 4.3% |
+| Transformer layer | 6.1% / 5.8% | 11.9% (22%) | 11.2% | 89% | 13/21 | 24.7% |
 
-- **Energy for a workload the model never saw comes out within 5–12%** for every workload except attention, and the model gets right whether a kernel will hit the cap 82–98% of the time.
-- **Picking the best clock** is as good as `predict_clock.py`, but needs no calibration kernel. The two worst misses are the same as before: torch_fp16 softmax (21.6%) and R2_reg_topk (15.5%).
-- **Attention is held back by missing data, not by the model.** It is the only workload with tensor-core kernels, so when it is held out the model has never seen tensor-core work, prices it at 0, and thinks A6–A9 stay under the cap.
+- **Energy for a workload the model never saw comes out within 5–12%** (median), and the model gets right whether a kernel will hit the cap 82–97% of the time.
+- **The per-class model matters most where the work isn't just streaming.** On attention and conv it is 2–3× more accurate than the old fit. On the row ops, which are mostly DRAM traffic, the two are about equal.
+- **Tensor-core cost needed a second tensor-core workload.** Before the layer was profiled, attention was the only workload with tensor-core kernels. Held out, it came out at 17.7% energy error with the cap right 73% of the time, because the model priced tensor-core work at 0. With the layer's GEMMs in training, that is 6.8% and 95%. Holding out one attention setting at a time (sequence length × causal) gives a tensor cost of 0.63–0.73 pJ/FLOP in every fold, and 2.8–10.7% energy error.
+- **Picking the best clock per kernel** is about as good as `predict_clock.py`, without its calibration kernel. The two worst row-op misses are the same as before: torch_fp16 softmax (21.6%) and R2_reg_topk (15.5%).
 
-  The check: hold out one attention setting (sequence length × causal) at a time, so the other three teach the model the tensor-core cost. Then the held-out setting comes out at:
-  - energy error 2.5–12%;
-  - the cap called right 91–97% of the time;
-  - a tensor cost that stays steady across folds, at 0.5–0.7 pJ/FLOP.
+**Where it errs on the layer** (`results/NVIDIA_L40S/energy_model.csv`, workload `layer`):
+- **Decode kernels** (GEMMs at batch 16, decode attention) are predicted 10–20% too high in energy, even though their time is right. The model over-prices power for kernels that stream weights or the KV cache from DRAM at about 95% of peak.
+- **Prefill GEMMs at the cap** come out about 10–15% low. The model puts their capped clock at about 1280 MHz, but they measured about 1150.
+- **Prefill row ops** (64–128 MB, about the L2 size) are 13–37% faster in the profile than inside the layer runs. The single profiled launch moved fewer DRAM bytes than the minimum, so some of its data was still in L2. Hence the layer's 11.2% time error.
 
-  | Held out | Power error | Energy error | Cap predicted right | Tensor cost (pJ/FLOP) |
-  |---|---:|---:|---:|---:|
-  | N=1024 | 2.4% | 2.5% | 94% | 0.61 |
-  | N=4096 | 8.3% | 11.8% | 91% | 0.52 |
-  | N=1024, causal | 9.9% | 12.2% | 97% | 0.69 |
-  | N=4096, causal | 5.9% | 10.9% | 93% | 0.56 |
+### Using it: picking clocks for a transformer layer from profiles alone
 
-  The fix is a second workload with tensor cores. The transformer layer's cuBLAS GEMMs are already measured at every clock (`experiments/transformer_layer/results/results_block_kernels.csv`); only their profiles are missing. `experiments/transformer_layer/scripts/profile_ncu.sh` collects them. The model picks them up from `experiments/transformer_layer/results/ncu_metrics.csv` as a sixth workload, "layer".
+Fit on the five other workloads, so the model has never seen any layer data. It predicts the energy of every layer kernel at every clock from the layer's profiles. Then it picks the clocks: one clock for the whole layer, or the cheapest clock per kernel.
+
+The table shows the measured saving of the model's picks, next to the best possible pick from the measurements. All savings are relative to default clocks; whole-layer numbers are the sum of each kernel measured alone.
+
+| Phase | One clock: model's pick | One clock: best measured | Clock per kernel: model's picks | Clock per kernel: best measured |
+|---|---|---|---|---|
+| Decode | 900 MHz: −24.7% energy, +7.0% time | the same (900 MHz) | −25.3% energy, +4.2% time | −25.8% energy, +2.1% time |
+| Prefill | 1800 MHz: −7.6% energy, −5.3% time | 1200 MHz: −9.6% energy, −4.4% time | −5.5% energy, −3.2% time | −10.1% energy, −6.7% time |
+
+- **Decode:** from one profile per kernel, the model finds the same clock as the full 6-clock sweep and gets 98% of the best per-kernel saving.
+- **Prefill:** the model leaves about 2 points (one clock) to 4.6 points (per kernel) on the table. The reason is something it doesn't model: **locking the clock makes the capped GEMMs faster**. At 2100–1500 MHz locks, prefill time drops 3.5–6.5% against default, while the model predicts no change. Under the cap at default the firmware keeps adjusting the clock, and a fixed lock seems to run more efficiently at about the same average clock.
 
 **Known gaps:**
 - **Kernels that wait on DRAM latency** (R2_reg_topk) look SM-bound to the time model, as in `predict_clock.py`. Fixing it from the issue-active and stall counters made the time model worse (median error 6.5% vs 4.6% over the row-op sweeps), so it isn't in.
-- **The clock conv was profiled at wasn't recorded** (assumed 2520 MHz), which is probably most of conv's 14.6% time error. The layer profile records its clock.
-- **The clocks between the knots** (900, 1200, …, 2100, 2520 MHz) are interpolated linearly. Nothing was measured between 2100 and 2520 MHz except unlocked row ops.
+- **Throttling under the cap** at default clocks is less efficient than a fixed lock (prefill above). The cap model assumes the GPU settles at one clock.
+- **Profile time** is taken from one launch, so for data about the size of L2 it can be faster than inside a real run (prefill row ops).
+- **The clocks between the knots** (900, 1200, …, 2100, 2520 MHz) are interpolated linearly. Nothing was measured between 2100 and 2520 MHz except unlocked kernels.
