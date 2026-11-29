@@ -1,12 +1,12 @@
 """nsight compute profiles of our kernels through Disha's scripts/profile.py, unchanged.
 
-her functions do all the work: profile_config (one process under ncu with --set full + her EXTRA_METRICS,
---cache-control none --clock-control none, 3 calls after 0.5 s warm-up), export_csv and build_csv (her
+keb's functions do all the work: profile_config (one process under ncu with --set full + keb's EXTRA_METRICS,
+--cache-control none --clock-control none, 3 calls after 0.5 s warm-up), export_csv and build_csv (keb's
 derived columns: bytes per memory level, x minimum, instruction mix per pipe, occupancy, stall ratios,
-roofline). we only pick the configs and the output folder (outside her repo), and the process that
+roofline). we only pick the configs and the output folder (outside the kernel-energy-bench repo), and the process that
 ncu starts gets our workloads registered first (keb_ours/profile_target.py).
 
-run from her repo root, like her script:
+run from the kernel-energy-bench repo root, like keb's own script:
     cd ~/kernel-energy-bench
     .venv/bin/python ~/final/keb_ours/profile_ours.py --out ~/final/out_keb/ncu   [--only attn_ladder,decode]
 """
@@ -26,9 +26,9 @@ import ours  # noqa: E402
 from keb.workloads import WORKLOADS  # noqa: E402
 
 WORKLOADS.update(ours.workloads())
-import scripts.profile as P  # noqa: E402  her profiler
+import scripts.profile as P  # noqa: E402  keb's profiler
 
-# (name, workload, shapes, variant patterns, kernel block sizes for her workloads)
+# (name, workload, shapes, variant patterns, kernel block sizes for keb's workloads)
 CONFIGS = [
     ("smoke", "attn_d64", "4x1024", ["A9*"], (256,)),  # run_keb.sh check only
     # the whole ladder at one shape (A0-A2 write the N x N scores: S=1024 keeps them small)
@@ -41,7 +41,7 @@ CONFIGS = [
     # whole layer: every kernel of one layer call (cuBLAS GEMMs included)
     ("layer_prefill", "layer_prefill", "4x2048", ["*"], (256,)),
     ("layer_decode", "layer_decode", "16x4096", ["*"], (256,)),
-    # her softmax kernels at 256 / 512 / 1024 threads per block
+    # the keb softmax kernels at 256 / 512 / 1024 threads per block
     ("softmax_blk", "softmax", "16384x4096,2048x32768", ["S3*", "S4*", "S8*", "torch_fp16"], (256, 512, 1024)),
 ]
 
@@ -79,7 +79,7 @@ def main():
     metrics = P.extra_metrics(ncu)
     known = P.known_metrics(ncu)
     metrics += [m for m in OUR_METRICS if m not in metrics and (known is None or m.split(".")[0] in known)]
-    # the process ncu starts: our launcher, which registers our workloads, then runs her --target code
+    # the process ncu starts: our launcher, which registers our workloads, then runs keb's --target code
     os.environ["OURS_PY"] = sys.executable
     os.environ["OURS_HERE"] = str(HERE)
     sys.executable = str(HERE / "profile_target.sh")

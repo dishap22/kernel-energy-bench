@@ -24,8 +24,8 @@ If the GPU machine has no internet, run this on your laptop first and copy the f
   python3 tools/get_llama_layer.py             # -> llama_l0/   (scp -r llama_l0 server:~/final/)
 If it was missing during a run, copy it over and run:  RETRY=1 STAGES=layer_real sh run_final.sh
 
-Send back (from each machine)
------------------------------
+Outputs (per machine)
+---------------------
   final_results_<gpu>.tgz     all CSVs and logs (small)
   ncu_reports_<gpu>.tgz       the Nsight Compute reports (big; only if you want to open them in the GUI)
 
@@ -56,12 +56,13 @@ Knobs: BUDGET_MIN=170 (stop before a stage that would not fit), STAGES="attn10 d
        stages that could not complete last time), TAILS="1200 1500", LAYER_CLOCKS="1500 1200",
        LLAMA=/path/to/llama_l0, TRACE="0.75,0.25,0.5,0.1,0.9,0.5" (prefill share of each trace segment).
 
-What was checked before you got this
-------------------------------------
-* Every new kernel was run on the CPU emulator against an FP64 reference:
+Checks and status
+-----------------
+* Every new kernel was run on the CPU emulator against an FP64 reference before any GPU run:
   attention 126/126 (incl. A10a-e, causal, D=64/128, and 30 strided-layout cases for the fused layer);
   decode 60/60 (incl. D5-D7, native and k-SM launches; the fp8 codec round-trips all 254 codes).
-* attention, decode, block (fused layer, cuBLASLt, real weights, dynamic split, attention+softmax pair) and clk_switch compile for sm_89 and sm_120 with CUDA 13.
-* The weight download script was tested on a fake checkpoint (local file and HTTP range requests, byte-exact).
-* The script's stage flow was dry-run with fake binaries. Not run on a real GPU yet: the check stage
-  runs first and prints PASS/FAIL for every new rung.
+* attention, decode, block (fused layer, cuBLASLt, real weights, dynamic split, attention+softmax pair) and
+  clk_switch compile for sm_89 and sm_120 with CUDA 13.
+* The weight download script was tested on a synthetic checkpoint (local file and HTTP range requests, byte-exact).
+* Run on the L40S on 24 Nov 2026: all 16 stages completed, every correctness check passed.
+  Results: experiments/final_results/l40s_final/ (see experiments/final_results/README.md).

@@ -437,11 +437,11 @@ class Factory:
     """what keb.cli expects in WORKLOADS: callable as WORKLOADS[name](blocks, kernels=...) and with .shapes / .name."""
 
     def __init__(self, name, cls, args, shapes):
-        # her scripts/run_all.py reads all three keys of every workload at import
+        # keb's scripts/run_all.py reads all three keys of every workload at import
         self.name, self.cls, self.args, self.shapes = name, cls, args, {"dram": shapes, "l2": shapes, "clocks": shapes}
 
     def __call__(self, blocks=(256,), kernels=True):
-        if os.environ.get("OURS_FORCE_KERNELS"):  # under her profiler (see profile_target.py)
+        if os.environ.get("OURS_FORCE_KERNELS"):  # under keb's profiler (see profile_target.py)
             kernels = True
         return self.cls(*self.args, blocks=blocks, kernels=kernels)
 

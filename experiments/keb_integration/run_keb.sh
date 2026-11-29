@@ -1,9 +1,9 @@
 #!/bin/sh
 # Our part (attention ladder, decode incl. fp8, whole layer, co-location, attention+softmax pair,
 # everything stacked, softmax block sizes, clock sweeps)
-# measured with Disha's kernel-energy-bench, unchanged: her keb.cli / keb.runner do every measurement
+# measured with Disha's kernel-energy-bench, unchanged: keb.cli / keb.runner do every measurement
 # (fp64 check, calibration, CUDA graphs, heat soak, 10 s windows, 2 s warm-up, 3 shuffled repeats,
-# sampler flags, her CSV columns). keb_ours/run.py only adds our workloads to her WORKLOADS in memory.
+# sampler flags, keb's CSV columns). keb_ours/run.py only adds our workloads to keb's WORKLOADS in memory.
 #
 #   sh keb_ours/run_keb.sh check      # ~3 min: builds libours.so, 1 quick window per workload
 #   sh keb_ours/run_keb.sh            # the real run. Stop it any time (slot over, Ctrl-C): every finished step
@@ -45,7 +45,7 @@ unlock() { can_lock && sudo -n nvidia-smi -i "$DEV" -rgc >/dev/null 2>&1; return
 trap 'pack' EXIT
 trap 'say "stopped: finished steps are saved; run the same command next slot to continue"; unlock; exit 130' INT TERM HUP
 
-# one STEP = one run of her command line. $1 = csv name, the rest = her options.
+# one STEP = one run of keb's command line. $1 = csv name, the rest = keb's options.
 # a finished step is never rerun; a step cut off halfway keeps its rows (renamed *.interrupted_<time>.csv)
 # and runs again from its start next time. every step takes 2-15 min, so a sudden stop loses at most that.
 k() {
@@ -63,7 +63,7 @@ k() {
 CLOCKS=default,2100,1800,1500,1200,900
 case "$GPUTAG" in *5000*) CLOCKS=default,2100,1800,1500,1200,900 ;; esac
 
-# ---------------------------------------------------------------- stages (her defaults unless said)
+# ---------------------------------------------------------------- stages (keb's defaults unless said)
 A10="A9*,A10*,torch*"
 st_attn_d64() {      # every rung at S=4096; A9/A10 + torch at the other lengths
   k attn_d64 attn_d64 --shapes 4x4096
@@ -94,19 +94,19 @@ st_coloc_stacked() { # everything at once: fused prefill (A10d) + fp8 decode (D7
                      # compare with coloc serial_D4 (plain A9 layer + D4, taking turns) at the same MxN = same work
   for shp in 1x4 1x12 1x35; do k coloc_stacked coloc_stacked --no-graph --shapes $shp; done
 }
-st_softmax_blk() {   # HER softmax workload and kernels, block sizes 256 / 512 / 1024 (no code of ours)
+st_softmax_blk() {   # the keb softmax workload and kernels, block sizes 256 / 512 / 1024 (no code of ours)
   [ -f "$KEB/build/libkeb_softmax.so" ] || (cd "$KEB" && "$PY" -m scripts.build_kernels) >> "$OUT/$STAGE.log" 2>&1
   for shp in 16384x4096 2048x32768; do  # one step per shape
     STEP=$((STEP + 1)); _id=${STAGE}_$STEP; _csv=$OUT/${_id}_softmax_blk.csv
     [ -f "$OUT/.done_step_$_id" ] && continue
     [ -f "$_csv" ] && mv "$_csv" "${_csv%.csv}.interrupted_$(date +%m%d%H%M).csv"
-    say "--- step $_id: her softmax $shp"
+    say "--- step $_id: the keb softmax $shp"
     { (cd "$KEB" && "$PY" -m scripts.run softmax --variants "S3*,S4*,S8*,torch_fp16" --blocks 256,512,1024 \
        --shapes $shp --out "$_csv") 2>&1; echo $? > "$OUT/.rc"; } | tee -a "$OUT/$STAGE.log"
     if [ "$(cat "$OUT/.rc")" = 0 ]; then touch "$OUT/.done_step_$_id"; pack; else FAILED=1; fi
   done
 }
-st_decode_clk() {    # her --sm-clocks sweep (sudo -n nvidia-smi), 5 s windows
+st_decode_clk() {    # keb's --sm-clocks sweep (sudo -n nvidia-smi), 5 s windows
   can_lock || { say "no sudo nvidia-smi here: clock sweeps skipped"; return 1; }
   k decode_clk decode_gqa --shapes 16x16384 --variants "D4_gqa,D5_fp8_kv,D6_unroll2,D7_fp8_unroll2,torch*" \
     --sm-clocks "$CLOCKS" --window 5 --soak 60
@@ -126,7 +126,7 @@ st_coloc_clk() {     # co-location plus a clock lock: do the two savings add up?
   k coloc_clk coloc --no-graph --shapes 1x12 --variants "serial_D6,split_d3?_D6" \
     --sm-clocks default,1800,1500,1200 --window 5 --soak 60
 }
-st_ncu() {           # Nsight Compute through her profiler code: why each rung costs what it costs
+st_ncu() {           # Nsight Compute through keb's profiler code: why each rung costs what it costs
   NCU=$(find_tool ncu) || { say "no ncu found: profiles skipped"; return 1; }
   { (cd "$KEB" && "$PY" "$HERE/profile_ours.py" --ncu "$NCU" --out "$OUT/ncu") 2>&1; echo $? > "$OUT/.rc"; } | tee -a "$OUT/$STAGE.log"
   [ "$(cat "$OUT/.rc")" = 0 ] || FAILED=1
@@ -166,7 +166,7 @@ setup() {
     python3 "$TOP/tools/get_llama_layer.py" --out "$OURS_WEIGHTS" >> "$LOG" 2>&1 || say "download failed: the *_llama workloads are skipped"
   fi
   (cd "$KEB" && git rev-parse --short HEAD 2>/dev/null; git status --short 2>/dev/null | head -5) > "$OUT/keb_version.txt"
-  say "her repo: $KEB at $(head -1 "$OUT/keb_version.txt") ($(sed -n '2,$p' "$OUT/keb_version.txt" | wc -l) local changes)"
+  say "kernel-energy-bench: $KEB at $(head -1 "$OUT/keb_version.txt") ($(sed -n '2,$p' "$OUT/keb_version.txt" | wc -l) local changes)"
 }
 
 case "${1:-all}" in
