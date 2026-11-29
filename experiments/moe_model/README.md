@@ -58,7 +58,7 @@ Ctrl+C. After a `kill -9`: `sudo nvidia-smi -rgc`. Each script prints a summary 
 | `serve_energy.py` | Request mixes B × P × G (B sequences, P prompt tokens of real text, G generated tokens, greedy): `prompt` 16×2048×16, `chat` 32×512×128, `gen` 32×128×512. For each, prefill and decode energy and time at `default`, 1800, 1500, 1200 and 900 MHz, and per phase: `1800/900` and `default/900` (prefill clock / decode clock). Per-phase runs switch the clock between phases, and each switch is timed. Settings are shuffled each round, 3 rounds | `serve_<model>_<run>.csv`: one row per (mix, setting, round, phase). Summary: energy and latency per request batch vs default, J per prompt token, J per generated token, switch time |
 | `routing_share.py` | One MoE layer (the middle one), on the hidden states it really sees in a 32×512 prefill and a 32-sequence decode step. The whole model, the MoE block, the router, the router's linear layer alone, and routing (top-k + softmax) on its real logits: PyTorch both ways, and our R5 / R6 | `routing_share_<model>_<run>.csv`. Summary: each part's share of a forward pass, and the saving if PyTorch's routing were swapped for our kernel |
 | `real_logits.py dump` | Router logits from every MoE layer for 32k tokens of real text | `data/router_logits_<model>.pt`, plus how peaked they are (top-1 probability, top-k mass, entropy) next to random logits |
-| `real_logits.py ladder` | The routing ladder (same variants as the clock sweeps, same harness: CUDA graphs, heat soak, 3 rounds) at 256 MB and 16 MB, E = the model's experts, on random logits, random logits with the real mean and spread, and real logits | `ladder_<input>_<model>_<run>.csv` in the study's format. Summary: energy per variant on each input, as a change from random |
+| `real_logits.py ladder` | The routing ladder (same variants as the clock sweeps, same harness: CUDA graphs, heat soak, 3 rounds) at 256 MB and 16 MB, E = the model's experts, on random logits, random logits with the real mean and spread, and real logits (also, with `--inputs`: random logits rounded to bf16, and real logits with their low bits filled) | `ladder_<input>_<model>_<run>.csv` in the study's format. Summary: energy per variant on each input, as a change from random |
 
 ## Results (L40S, Nov 29 2026, `run_all.sh` on both models)
 
@@ -153,7 +153,16 @@ by 3–6% (OLMoE: R2 −5.0%, R1 −4.6%, R0 −3.8%; Granite: R2 −5.7%, R1 �
   zero: fewer bits toggle as data moves through DRAM, L2 and registers. R6 fits this: it converts the input to fp16
   (only 3 of 10 mantissa bits stay zero) and gains only 1–3%. R2 gains clock but little time, so at 256 MB it is
   limited by something that does not follow the clock. Not yet ruled out: an effect of the real values' structure.
-  A `random_bf16` input (random_scaled rounded to bf16) would separate the two.
+  Two more inputs separate the two (results to come): `random_bf16` (random_scaled rounded to bf16, so its low
+  bits are zero like real's) and `real_fullbits` (real with its low 16 bits filled with random bits). If it is the
+  bits, random_bf16 is as cheap as real and real_fullbits as dear as random. About 40 min per model, both models
+  in one tmux line:
+
+  ```bash
+  for m in ibm-granite/granite-3.0-1b-a400m-base allenai/OLMoE-1B-7B-0924; do uv run python experiments/moe_model/real_logits.py ladder --model $m --inputs random,random_bf16,real,real_fullbits 2>&1 | tee experiments/moe_model/results/bits_${m##*/}.log; done
+  ```
+
+  Random and real are rerun in the same session, so the comparison does not lean on yesterday's run.
 - **PyTorch's logit-then-top-k path is the exception:** it changes with random_scaled too (−9% to −14% on OLMoE's
   mean of −1.26, in time, not power), so its top-k does data-dependent work.
 - **The ranking does not change.** On real logits our best kernel is still 4.5–6× cheaper than PyTorch's cheapest at

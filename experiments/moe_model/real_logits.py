@@ -8,10 +8,16 @@ dump: real-text prefills (wikitext-2 test) through the model, with a hook on eve
 every layer's logits are kept, as fp32 (the model computes them in bf16, so they are bf16 values).
 
 ladder: the MoE routing ladder (the same variants as the clock sweeps, keb.runner.run_sweep, CUDA graphs,
-heat soak, rounds) at a 256 MB and a 16 MB shape with E = the model's experts, on three inputs:
+heat soak, rounds) at a 256 MB and a 16 MB shape with E = the model's experts, on these inputs:
   random         randn, as in the whole study
   random_scaled  randn with the real logits' mean and standard deviation (separates scale from structure)
   real           rows drawn at random from the dumped logits
+  random_bf16    random_scaled rounded to bf16 (so the low 16 bits of each fp32 are zero, as in real)
+  real_fullbits  real with its low 16 bits filled with random bits (real values to within a bf16 step)
+the last two separate the bits from the values: real logits were cheaper than random ones (run_all's default
+inputs, the first three), and they differ both in their values and in having the low 16 bits zero. if
+random_bf16 is as cheap as real and real_fullbits as dear as random, it is the bits:
+    uv run python experiments/moe_model/real_logits.py ladder --inputs random,random_bf16,real,real_fullbits
 one CSV per input in experiments/moe_model/results/, in the study's CSV format (scripts/report.py can't group
 them, so compare them with the summary this prints).
 """
@@ -74,8 +80,12 @@ def stats(logits, E):
               f"top-{k} mass {p.topk(k, dim=1).values.sum(1).mean():.3f} | entropy {ent.mean():.3f} of max")
 
 
+INPUTS = ("random", "random_scaled", "real", "random_bf16", "real_fullbits")
+LOW16 = 0xFFFF  # the fp32 bits below bf16's mantissa
+
+
 class Input(MoeWorkload):
-    """the MoE workload with its input replaced: 'random_scaled' or 'real' (see the module docstring)."""
+    """the MoE workload with its input replaced by one of INPUTS other than 'random' (see the module docstring)."""
 
     def __init__(self, kind, logits, **kw):
         super().__init__(**kw)
@@ -84,11 +94,17 @@ class Input(MoeWorkload):
 
     def make_input(self, shape, seed):
         M, E = shape
-        if self.kind == "random_scaled":
-            return super().make_input(shape, seed) * self.std + self.mean
+        if self.kind in ("random_scaled", "random_bf16"):
+            x = super().make_input(shape, seed) * self.std + self.mean
+            return x.bfloat16().float() if self.kind == "random_bf16" else x
         gen = torch.Generator().manual_seed(seed)
         rows = torch.randint(0, self.logits.shape[0], (M,), generator=gen)
-        return self.logits[rows].cuda().contiguous()
+        x = self.logits[rows].cuda().contiguous()
+        if self.kind == "real_fullbits":
+            cuda_gen = torch.Generator(device="cuda").manual_seed(seed + 1)
+            low = torch.randint(0, LOW16 + 1, x.shape, generator=cuda_gen, device="cuda", dtype=torch.int32)
+            x = ((x.view(torch.int32) & ~LOW16) | low).view(torch.float32)
+        return x
 
 
 def ladder(a):
@@ -156,13 +172,17 @@ def main():
     p.add_argument("--prefill", default="16x1024", help="dump: B x P tokens per prefill")
     p.add_argument("--batches", type=int, default=2, help="dump: prefills (different text each)")
     p.add_argument("--text", help="dump: text file (default: wikitext-2 test, needs `datasets`)")
-    p.add_argument("--inputs", default="random,random_scaled,real", help="ladder: which inputs")
+    p.add_argument("--inputs", default="random,random_scaled,real",
+                   help=f"ladder: which inputs, comma-separated, from {', '.join(INPUTS)}")
     p.add_argument("--window", type=float, default=5.0)
     p.add_argument("--warmup", type=float, default=2.0)
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--soak", type=float, default=60.0)
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
+    bad = set(a.inputs.split(",")) - set(INPUTS)
+    if bad:
+        p.error(f"unknown --inputs {', '.join(sorted(bad))}; choose from {', '.join(INPUTS)}")
     dump(a) if a.step == "dump" else ladder(a)
 
 
