@@ -210,7 +210,8 @@ def load_power_limits(layer_folder, knobs_folder, day2):
     out = []
     for path in sorted(layer_folder.glob("results_block_kernels_pl*.csv")):
         out += load_layer(layer_folder, path.name, cap=float(path.stem.split("_pl")[-1]))
-    if out:  # the same kernels at the default limit, from the clock sweep
+    if out and not any(r["cap"] == CAP_W for r in out):
+        # no same-session 350 W run: fall back to the clock sweep's default-clock rows (another session)
         out += [r for r in load_layer(layer_folder) if r["lock"] is None]
     prof = attention_profiles(day2)
     for path in sorted(knobs_folder.glob("attn_pl*.csv")) + [knobs_folder / "attn_default.csv"]:
