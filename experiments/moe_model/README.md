@@ -37,7 +37,9 @@ uv run python experiments/moe_model/real_logits.py dump      2>&1 | tee experime
 uv run python experiments/moe_model/real_logits.py ladder    2>&1 | tee experiments/moe_model/results/ladder.log   # ~30 min
 ```
 
-Or, after the smoke test, all four in order (one log per step, ~1.5–2 h): `bash experiments/moe_model/run_all.sh`.
+Or, after the smoke test, all four in order (one log per step, ~1.5–2 h per model): `bash experiments/moe_model/run_all.sh`.
+For Granite and then OLMoE (64 experts, the study's central expert count; a 14 GB download, so check `df -h ~`):
+`MODELS="ibm-granite/granite-3.0-1b-a400m-base allenai/OLMoE-1B-7B-0924" bash experiments/moe_model/run_all.sh`.
 
 `serve_energy.py` locks clocks with `sudo -n nvidia-smi` and always resets them (keb's `GpuSettings`), even on
 Ctrl+C. After a `kill -9`: `sudo nvidia-smi -rgc`. Each script prints a summary table at the end; the CSVs go to
