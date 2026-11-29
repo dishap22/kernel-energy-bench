@@ -188,6 +188,45 @@ The table shows the measured saving of the model's picks, next to the best possi
 - **Decode:** from one profile per kernel, the model finds the same clock as the full 6-clock sweep and gets 98% of the best per-kernel saving.
 - **Prefill:** the model leaves about 2 points (one clock) to 4.6 points (per kernel) on the table. The reason is something it doesn't model: **locking the clock makes the capped GEMMs faster**. At 2100–1500 MHz locks, prefill time drops 3.5–6.5% against default, while the model predicts no change. Under the cap at default the firmware keeps adjusting the clock, and a fixed lock seems to run more efficiently at about the same average clock.
 
+### Using it: predicting a power limit
+
+A power limit (`nvidia-smi -pl`) is the knob data centres use to fit GPUs into a power budget. In the model it is just the cap: the GPU lowers its clock until the kernel's power fits under the limit instead of 350 W. Nothing else changes, and **no power-limited run was used for fitting**.
+
+The test data is the transformer layer at 350, 300, 250 and 200 W (`experiments/transformer_layer/scripts/run_power_limits.sh`, default clocks, native setting). It covers every kernel alone, and the whole layer back to back. All four limits were measured in one session, because the default-clock rows of the earlier clock sweep don't compare cleanly: the row ops ran up to about 30% slower there, at the same clock. There is also attention A9 at 150–300 W, from `experiments/energy_knobs_decode/results/knobs/`.
+
+**Measured, whole layer, against 350 W:**
+
+| Limit | Prefill | Decode |
+|---|---|---|
+| 300 W | +11.6% energy, +29.5% time | +2.9% energy, +0.0% time |
+| 250 W | +20.7% energy, +66.9% time | **−13.2% energy, +0.5% time** |
+| 200 W | +31.7% energy, +128% time | −20.7% energy, +14.7% time |
+
+- **For prefill, every power limit costs both energy and time.** Its GEMMs and attention are already at the 350 W cap, so a lower limit drags their clock down: 1220–1580 → 910–1170 MHz at 300 W, about 500–700 at 200 W. Time grows about as fast as the clock falls, but power falls more slowly, because the static and memory power stay. So energy per operation rises. Locking the clock has the opposite effect: 1200 MHz cut prefill energy by 9.6% (above). A lock keeps the GEMMs near 1100–1200 MHz without the firmware's throttling; a power limit pushes them far below that.
+- **For decode, 250 W is a free saving:** 13% less energy for 0.5% more time. Its weight-streaming GEMMs drop from 2520 to about 1130–1400 MHz, and they are memory-bound, so the clock doesn't matter. 300 W does nothing: decode only draws about 290 W. 200 W saves more but costs time, because decode attention and the GEMMs then drop to about 500–600 MHz.
+- **One GPU-wide limit can't suit both phases:** 250 W saves 13% on decode and costs 21% on prefill. It fits disaggregated serving (prefill and decode on different GPUs, each with its own limit), not one GPU doing both. Even for decode, locking the clock does better than limiting power: 900 MHz saved 24.7% (above), against 13–21% here.
+- Between the limit runs, the small row-op and decode kernels vary by up to about ±7% in energy even where their clock didn't change. Treat smaller differences as noise.
+
+**The model vs the measurements** (sum of each kernel alone; "unseen" = fitted without that workload; `scripts/energy_model.py`, section 5):
+
+| Kernels | Limit | Measured | Predicted (unseen) | Clock: measured / predicted |
+|---|---:|---|---|---|
+| Layer, prefill | 300 W | +17.0% energy, +31.7% time | +2.5% energy, +18.8% time | 1091 / 1196 MHz |
+| Layer, prefill | 250 W | +25.0% energy, +67.6% time | +6.3% energy, +47.9% time | 828 / 886 MHz |
+| Layer, prefill | 200 W | +38.5% energy, +131.5% time | +17.2% energy, +103.8% time | 568 / 624 MHz |
+| Layer, decode | 300 W | +1.2% energy, +0.1% time | −7.5% energy, +0.0% time | 2475 / 2348 MHz |
+| Layer, decode | 250 W | −12.5% energy, +1.2% time | −21.6% energy, +1.5% time | 2031 / 988 MHz |
+| Layer, decode | 200 W | −14.0% energy, +22.1% time | −14.9% energy, +35.2% time | 588 / 504 MHz |
+| Attention A9, N=4096 | 300 W | +6.2% energy, +23.4% time | +3.1% energy, +20.3% time | 1038 / 1184 MHz |
+| Attention A9, N=4096 | 250 W | +13.2% energy, +57.9% time | +7.9% energy, +51.0% time | 800 / 943 MHz |
+| Attention A9, N=4096 | 200 W | +22.6% energy, +110.4% time | +18.9% energy, +108.1% time | 618 / 685 MHz |
+| Attention A9, N=4096 | 150 W | +42.5% energy, +228.3% time | +44.6% energy, +237.5% time | 388 / 422 MHz |
+
+- **The direction is right everywhere:** limits cost energy on prefill and attention, and save it on decode. The model also gets right which limits leave decode's time untouched (300 and 250 W) and which don't (200 W).
+- **It understates the prefill penalty by 14–21 points.** It puts the throttled clock 50–100 MHz too high, so the kernels finish too soon in the prediction. This is the same gap as at 350 W: the model under-prices the GEMMs' power at the cap by 10–15%.
+- **It overstates decode's saving at 250 W:** −21.6% vs −12.5%, and a clock of 988 MHz where the GPU stayed at 2031. It over-prices decode's power by 10–20% (above), so it thinks the limit binds harder than it does.
+- **For attention it is within 1–5 points at every limit.**
+
 **Known gaps:**
 - **Kernels that wait on DRAM latency** (R2_reg_topk) look SM-bound to the time model, as in `predict_clock.py`. Fixing it from the issue-active and stall counters made the time model worse (median error 6.5% vs 4.6% over the row-op sweeps), so it isn't in.
 - **Throttling under the cap** at default clocks is less efficient than a fixed lock (prefill above). The cap model assumes the GPU settles at one clock.
