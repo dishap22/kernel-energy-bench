@@ -1,0 +1,15 @@
++ /usr/local/cuda/bin/nvcc -O3 -std=c++17 -lineinfo -shared -Xcompiler -fPIC -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda/include -o /home/sachi/final/keb_ours/build/libours.so /home/sachi/final/block/src/keb_api.cu /home/sachi/final/block/src/attn/kernels.cu -L/usr/local/cuda/lib64 -L/usr/local/cuda/lib -lcublas -lcublasLt -L/usr/local/cuda/lib64/stubs -lnvidia-ml -Xlinker -rpath=/usr/local/cuda/lib64
+/home/sachi/final/block/src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+/home/sachi/final/block/src/energy.cuh:125:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+  125 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+/usr/local/cuda/include/nvml.h:5873:40: note: declared here
+ 5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/sachi/final/block/src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+/home/sachi/final/block/src/energy.cuh:130:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+  130 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/cuda/include/nvml.h:5705:40: note: declared here
+ 5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~

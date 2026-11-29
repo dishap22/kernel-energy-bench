@@ -1,0 +1,208 @@
+2026/11/24 16:14:16 $ run.py decode_gqa --shapes 16x16384
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+13 variants x 1 shapes x 3 repeats -> at most ~9.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/decode_1_decode_gqa.csv
+
+=== decode_gqa M=16 N=16384 ===
+  13 variants passed the correctness check; calibrating
+  heat soak: 70 -> 74 C in 40 s (levelled off)
+  rep 0  D1_fused_warp                1866.6 us    653.554 mJ  350.1 W   575.2 GB/s  SwPowerCap
+  rep 0  D6_unroll2/sms32             1467.1 us    484.745 mJ  330.4 W   731.9 GB/s  
+  rep 0  D5_fp8_kv/sms32              1711.5 us    462.284 mJ  270.1 W   627.4 GB/s  
+  rep 0  D5_fp8_kv                     677.8 us    237.771 mJ  350.8 W  1584.2 GB/s  SwPowerCap
+  rep 0  D7_fp8_unroll2/sms32         1414.7 us    417.866 mJ  295.4 W   759.0 GB/s  
+  rep 0  D2_fused_vec                 1634.5 us    572.019 mJ  350.0 W   656.9 GB/s  SwPowerCap
+  rep 0  D3_split_kv                  1636.7 us    571.875 mJ  349.4 W   656.1 GB/s  SwPowerCap
+  rep 0  D7_fp8_unroll2                658.7 us    230.532 mJ  350.0 W  1630.2 GB/s  SwPowerCap
+  rep 0  D4_gqa/sms32                 1743.0 us    532.311 mJ  305.4 W   616.0 GB/s  
+  rep 0  D4_gqa                       1283.1 us    448.611 mJ  349.6 W   836.9 GB/s  SwPowerCap
+  rep 0  D0_unfused                   4386.4 us   1521.926 mJ  347.0 W   244.8 GB/s  SwPowerCap
+  rep 0  torch_sdpa_fp16              1282.3 us    440.990 mJ  343.9 W   837.3 GB/s  
+  rep 0  D6_unroll2                   1284.0 us    449.077 mJ  349.7 W   836.2 GB/s  SwPowerCap
+  rep 1  D4_gqa                       1283.1 us    448.596 mJ  349.6 W   836.8 GB/s  SwPowerCap
+  rep 1  D1_fused_warp                1868.7 us    653.738 mJ  349.8 W   574.6 GB/s  SwPowerCap
+  rep 1  D5_fp8_kv                     677.6 us    235.562 mJ  347.6 W  1584.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  D6_unroll2                   1284.0 us    448.944 mJ  349.6 W   836.2 GB/s  SwPowerCap
+  rep 1  D3_split_kv                  1637.1 us    571.800 mJ  349.3 W   655.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  D2_fused_vec                 1637.1 us    572.273 mJ  349.6 W   655.9 GB/s  SwPowerCap
+  rep 1  D7_fp8_unroll2                658.7 us    230.492 mJ  349.9 W  1630.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  D0_unfused                   4384.2 us   1536.274 mJ  350.4 W   244.9 GB/s  SwPowerCap
+  rep 1  D6_unroll2/sms32             1467.6 us    484.366 mJ  330.0 W   731.6 GB/s  
+  rep 1  torch_sdpa_fp16              1282.3 us    439.026 mJ  342.4 W   837.4 GB/s  
+  rep 1  D7_fp8_unroll2/sms32         1415.3 us    411.316 mJ  290.6 W   758.7 GB/s  
+  rep 1  D5_fp8_kv/sms32              1712.0 us    460.219 mJ  268.8 W   627.2 GB/s  
+  rep 1  D4_gqa/sms32                 1743.0 us    535.410 mJ  307.2 W   616.0 GB/s  
+  rep 2  D4_gqa                       1283.1 us    448.583 mJ  349.6 W   836.9 GB/s  SwPowerCap
+  rep 2  torch_sdpa_fp16              1282.3 us    442.890 mJ  345.4 W   837.4 GB/s  
+  rep 2  D3_split_kv                  1635.1 us    572.340 mJ  350.0 W   656.7 GB/s  SwPowerCap
+  rep 2  D6_unroll2/sms32             1467.0 us    492.022 mJ  335.4 W   731.9 GB/s  
+  rep 2  D7_fp8_unroll2                658.7 us    230.489 mJ  349.9 W  1630.2 GB/s  SwPowerCap
+  rep 2  D6_unroll2                   1284.1 us    449.086 mJ  349.7 W   836.2 GB/s  SwPowerCap
+  rep 2  D5_fp8_kv                     677.7 us    237.896 mJ  351.0 W  1584.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D4_gqa/sms32                 1743.0 us    532.841 mJ  305.7 W   616.0 GB/s  
+  rep 2  D0_unfused                   4387.7 us   1536.004 mJ  350.1 W   244.7 GB/s  SwPowerCap
+  rep 2  D2_fused_vec                 1635.4 us    572.128 mJ  349.8 W   656.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D7_fp8_unroll2/sms32         1415.3 us    408.996 mJ  289.0 W   758.7 GB/s  
+  rep 2  D1_fused_warp                1867.5 us    653.586 mJ  350.0 W   575.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D5_fp8_kv/sms32              1711.5 us    461.738 mJ  269.8 W   627.4 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D7_fp8_unroll2                658.7      230.492      349.9  1630.2  SwPowerCap, sm_clock_drift
+    16x16384 D5_fp8_kv                     677.7      237.771      350.8  1584.3  SwPowerCap, sm_clock_drift
+    16x16384 torch_sdpa_fp16              1282.3      440.990      343.9   837.4  
+    16x16384 D4_gqa                       1283.1      448.596      349.6   836.9  SwPowerCap
+    16x16384 D6_unroll2                   1284.0      449.077      349.7   836.2  SwPowerCap
+    16x16384 D7_fp8_unroll2/sms32         1415.3      411.316      290.6   758.7  
+    16x16384 D6_unroll2/sms32             1467.1      484.745      330.4   731.9  
+    16x16384 D2_fused_vec                 1635.4      572.128      349.8   656.6  SwPowerCap, sm_clock_drift
+    16x16384 D3_split_kv                  1636.7      571.875      349.4   656.1  SwPowerCap, sm_clock_drift
+    16x16384 D5_fp8_kv/sms32              1711.5      461.738      269.8   627.4  
+    16x16384 D4_gqa/sms32                 1743.0      532.841      305.7   616.0  
+    16x16384 D1_fused_warp                1867.5      653.586      350.0   575.0  SwPowerCap, sm_clock_drift
+    16x16384 D0_unfused                   4386.4     1536.004      350.1   244.8  SwPowerCap
+
+Saved 39 rows to /home/sachi/final/out_keb/decode_1_decode_gqa.csv
+2026/11/24 16:23:08 $ run.py decode_gqa --shapes 16x4096 --variants D4*,D5*,D6*,D7*,torch*
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+9 variants x 1 shapes x 3 repeats -> at most ~7.4 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/decode_2_decode_gqa.csv
+
+=== decode_gqa M=16 N=4096 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 73 -> 74 C in 31 s (levelled off)
+  rep 0  D7_fp8_unroll2/sms32          421.8 us    112.819 mJ  267.5 W   636.4 GB/s  
+  rep 0  D5_fp8_kv/sms32               492.4 us    124.534 mJ  252.9 W   545.1 GB/s  
+  rep 0  D5_fp8_kv                     178.4 us     62.470 mJ  350.2 W  1504.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  D7_fp8_unroll2                173.3 us     60.425 mJ  348.7 W  1548.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  D4_gqa/sms32                  501.7 us    143.133 mJ  285.3 W   535.0 GB/s  
+  rep 0  D6_unroll2                    329.0 us    114.329 mJ  347.5 W   815.8 GB/s  SwPowerCap
+  rep 0  D4_gqa                        329.8 us    115.731 mJ  350.9 W   813.8 GB/s  SwPowerCap
+  rep 0  torch_sdpa_fp16               326.8 us    111.088 mJ  339.9 W   821.4 GB/s  
+  rep 0  D6_unroll2/sms32              434.8 us    132.804 mJ  305.5 W   617.4 GB/s  
+  rep 1  D5_fp8_kv                     178.4 us     62.445 mJ  349.9 W  1504.3 GB/s  SwPowerCap
+  rep 1  D7_fp8_unroll2/sms32          421.3 us    112.799 mJ  267.7 W   637.2 GB/s  
+  rep 1  D7_fp8_unroll2                173.3 us     60.412 mJ  348.6 W  1549.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  D6_unroll2/sms32              435.3 us    131.496 mJ  302.1 W   616.7 GB/s  
+  rep 1  D4_gqa                        329.8 us    115.684 mJ  350.7 W   813.9 GB/s  SwPowerCap
+  rep 1  D5_fp8_kv/sms32               492.4 us    125.033 mJ  253.9 W   545.1 GB/s  
+  rep 1  D4_gqa/sms32                  501.7 us    143.100 mJ  285.2 W   535.0 GB/s  
+  rep 1  D6_unroll2                    329.0 us    115.450 mJ  350.9 W   815.8 GB/s  SwPowerCap
+  rep 1  torch_sdpa_fp16               326.8 us    111.120 mJ  340.0 W   821.4 GB/s  
+  rep 2  D7_fp8_unroll2                173.3 us     60.422 mJ  348.6 W  1548.9 GB/s  SwPowerCap
+  rep 2  D5_fp8_kv                     178.4 us     62.442 mJ  350.1 W  1505.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D6_unroll2/sms32              434.8 us    132.233 mJ  304.1 W   617.4 GB/s  
+  rep 2  torch_sdpa_fp16               326.8 us    111.129 mJ  340.0 W   821.4 GB/s  
+  rep 2  D4_gqa/sms32                  501.3 us    145.711 mJ  290.7 W   535.5 GB/s  
+  rep 2  D5_fp8_kv/sms32               492.1 us    125.542 mJ  255.1 W   545.5 GB/s  
+  rep 2  D6_unroll2                    329.0 us    115.502 mJ  351.0 W   815.8 GB/s  SwPowerCap
+  rep 2  D4_gqa                        329.8 us    115.712 mJ  350.8 W   813.8 GB/s  SwPowerCap
+  rep 2  D7_fp8_unroll2/sms32          421.3 us    112.555 mJ  267.2 W   637.2 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2                173.3       60.422      348.6  1548.9  SwPowerCap, sm_clock_drift
+    16x4096  D5_fp8_kv                     178.4       62.445      350.1  1504.8  SwPowerCap, sm_clock_drift
+    16x4096  torch_sdpa_fp16               326.8      111.120      340.0   821.4  
+    16x4096  D6_unroll2                    329.0      115.450      350.9   815.8  SwPowerCap
+    16x4096  D4_gqa                        329.8      115.712      350.8   813.8  SwPowerCap
+    16x4096  D7_fp8_unroll2/sms32          421.3      112.799      267.5   637.2  
+    16x4096  D6_unroll2/sms32              434.8      132.233      304.1   617.4  
+    16x4096  D5_fp8_kv/sms32               492.4      125.033      253.9   545.1  
+    16x4096  D4_gqa/sms32                  501.7      143.133      285.3   535.0  
+
+Saved 27 rows to /home/sachi/final/out_keb/decode_2_decode_gqa.csv
+2026/11/24 16:29:20 $ run.py decode_gqa --shapes 16x32768 --variants D4*,D5*,D6*,D7*,torch*
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+9 variants x 1 shapes x 3 repeats -> at most ~7.4 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/decode_3_decode_gqa.csv
+
+=== decode_gqa M=16 N=32768 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 73 -> 74 C in 31 s (levelled off)
+  rep 0  D7_fp8_unroll2/sms32         2747.2 us    825.522 mJ  300.5 W   781.7 GB/s  
+  rep 0  D5_fp8_kv/sms32              3363.8 us    939.583 mJ  279.3 W   638.4 GB/s  
+  rep 0  D5_fp8_kv                    1381.8 us    483.035 mJ  349.6 W  1554.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  D7_fp8_unroll2               1312.8 us    463.098 mJ  352.8 W  1635.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  D4_gqa/sms32                 3438.1 us   1048.257 mJ  304.9 W   624.6 GB/s  
+  rep 0  D6_unroll2                   2565.2 us    895.865 mJ  349.2 W   837.2 GB/s  SwPowerCap
+  rep 0  D4_gqa                       2582.8 us    901.679 mJ  349.1 W   831.5 GB/s  SwPowerCap
+  rep 0  torch_sdpa_fp16              2555.4 us    882.473 mJ  345.3 W   840.4 GB/s  
+  rep 0  D6_unroll2/sms32             2855.2 us    967.072 mJ  338.7 W   752.1 GB/s  
+  rep 1  D5_fp8_kv                    1382.6 us    483.362 mJ  349.6 W  1553.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  D7_fp8_unroll2/sms32         2747.7 us    818.395 mJ  297.8 W   781.5 GB/s  
+  rep 1  D7_fp8_unroll2               1312.8 us    458.672 mJ  349.4 W  1635.8 GB/s  SwPowerCap
+  rep 1  D6_unroll2/sms32             2855.0 us    977.523 mJ  342.4 W   752.2 GB/s  
+  rep 1  D4_gqa                       2582.4 us    909.984 mJ  352.4 W   831.6 GB/s  SwPowerCap
+  rep 1  D5_fp8_kv/sms32              3363.9 us    934.461 mJ  277.8 W   638.4 GB/s  
+  rep 1  D4_gqa/sms32                 3437.5 us   1077.385 mJ  313.4 W   624.7 GB/s  
+  rep 1  D6_unroll2                   2565.2 us    896.111 mJ  349.3 W   837.1 GB/s  SwPowerCap
+  rep 1  torch_sdpa_fp16              2555.4 us    881.230 mJ  344.8 W   840.4 GB/s  
+  rep 2  D7_fp8_unroll2               1312.8 us    458.659 mJ  349.4 W  1635.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D5_fp8_kv                    1381.4 us    483.215 mJ  349.8 W  1554.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D6_unroll2/sms32             2855.3 us    964.846 mJ  337.9 W   752.1 GB/s  
+  rep 2  torch_sdpa_fp16              2555.4 us    882.801 mJ  345.5 W   840.4 GB/s  
+  rep 2  D4_gqa/sms32                 3437.5 us   1062.401 mJ  309.1 W   624.7 GB/s  
+  rep 2  D5_fp8_kv/sms32              3363.9 us    934.513 mJ  277.8 W   638.4 GB/s  
+  rep 2  D6_unroll2                   2565.3 us    895.907 mJ  349.2 W   837.1 GB/s  SwPowerCap
+  rep 2  D4_gqa                       2582.8 us    901.277 mJ  349.0 W   831.5 GB/s  SwPowerCap
+  rep 2  D7_fp8_unroll2/sms32         2747.2 us    827.752 mJ  301.3 W   781.7 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x32768 D7_fp8_unroll2               1312.8      458.672      349.4  1635.8  SwPowerCap, sm_clock_drift
+    16x32768 D5_fp8_kv                    1381.8      483.215      349.6  1554.1  SwPowerCap, sm_clock_drift
+    16x32768 torch_sdpa_fp16              2555.4      882.473      345.3   840.4  
+    16x32768 D6_unroll2                   2565.2      895.907      349.2   837.1  SwPowerCap
+    16x32768 D4_gqa                       2582.8      901.679      349.1   831.5  SwPowerCap
+    16x32768 D7_fp8_unroll2/sms32         2747.2      825.522      300.5   781.7  
+    16x32768 D6_unroll2/sms32             2855.2      967.072      338.7   752.1  
+    16x32768 D5_fp8_kv/sms32              3363.9      934.513      277.8   638.4  
+    16x32768 D4_gqa/sms32                 3437.5     1062.401      309.1   624.7  
+
+Saved 27 rows to /home/sachi/final/out_keb/decode_3_decode_gqa.csv
+2026/11/24 16:35:34 $ run.py decode_mha --shapes 16x4096 --variants D4_gqa,D5_fp8_kv,D6_unroll2,D7_fp8_unroll2,torch*
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+9 variants x 1 shapes x 3 repeats -> at most ~7.4 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/decode_4_decode_mha.csv
+
+=== decode_mha M=16 N=4096 ===
+  9 variants passed the correctness check; calibrating
+  heat soak: 71 -> 73 C in 36 s (levelled off)
+  rep 0  D7_fp8_unroll2/sms32          716.8 us    230.364 mJ  321.4 W  1497.9 GB/s  
+  rep 0  D5_fp8_kv/sms32               999.3 us    282.665 mJ  282.9 W  1074.5 GB/s  
+  rep 0  D5_fp8_kv                     647.7 us    217.625 mJ  336.0 W  1657.7 GB/s  
+  rep 0  D7_fp8_unroll2                641.9 us    216.855 mJ  337.9 W  1672.9 GB/s  
+  rep 0  D4_gqa/sms32                 1599.4 us    449.828 mJ  281.2 W   671.3 GB/s  
+  rep 0  D6_unroll2                   1274.7 us    391.565 mJ  307.2 W   842.4 GB/s  
+  rep 0  D4_gqa                       1274.6 us    394.689 mJ  309.7 W   842.4 GB/s  
+  rep 0  torch_sdpa_fp16              1285.3 us    453.528 mJ  352.9 W   835.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  D6_unroll2/sms32             1280.7 us    386.723 mJ  302.0 W   838.4 GB/s  
+  rep 1  D5_fp8_kv                     647.7 us    216.508 mJ  334.3 W  1657.7 GB/s  
+  rep 1  D7_fp8_unroll2/sms32          716.8 us    229.491 mJ  320.1 W  1497.9 GB/s  
+  rep 1  D7_fp8_unroll2                641.8 us    217.072 mJ  338.2 W  1672.9 GB/s  
+  rep 1  D6_unroll2/sms32             1280.7 us    388.705 mJ  303.5 W   838.4 GB/s  
+  rep 1  D4_gqa                       1274.5 us    392.346 mJ  307.8 W   842.4 GB/s  
+  rep 1  D5_fp8_kv/sms32               999.4 us    283.613 mJ  283.8 W  1074.4 GB/s  
+  rep 1  D4_gqa/sms32                 1599.4 us    458.131 mJ  286.4 W   671.3 GB/s  
+  rep 1  D6_unroll2                   1274.7 us    394.664 mJ  309.6 W   842.4 GB/s  
+  rep 1  torch_sdpa_fp16              1285.3 us    449.095 mJ  349.4 W   835.4 GB/s  SwPowerCap
+  rep 2  D7_fp8_unroll2                641.8 us    215.486 mJ  335.7 W  1672.9 GB/s  
+  rep 2  D5_fp8_kv                     647.7 us    216.574 mJ  334.4 W  1657.7 GB/s  
+  rep 2  D6_unroll2/sms32             1280.7 us    388.089 mJ  303.0 W   838.4 GB/s  
+  rep 2  torch_sdpa_fp16              1285.2 us    449.192 mJ  349.5 W   835.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  D4_gqa/sms32                 1599.5 us    444.929 mJ  278.2 W   671.3 GB/s  
+  rep 2  D5_fp8_kv/sms32               999.5 us    276.889 mJ  277.0 W  1074.3 GB/s  
+  rep 2  D6_unroll2                   1274.7 us    386.254 mJ  303.0 W   842.4 GB/s  
+  rep 2  D4_gqa                       1274.5 us    389.302 mJ  305.4 W   842.5 GB/s  
+  rep 2  D7_fp8_unroll2/sms32          716.9 us    227.968 mJ  318.0 W  1497.8 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2                641.8      216.855      337.9  1672.9  
+    16x4096  D5_fp8_kv                     647.7      216.574      334.4  1657.7  
+    16x4096  D7_fp8_unroll2/sms32          716.8      229.491      320.1  1497.9  
+    16x4096  D5_fp8_kv/sms32               999.4      282.665      282.9  1074.4  
+    16x4096  D4_gqa                       1274.5      392.346      307.8   842.4  
+    16x4096  D6_unroll2                   1274.7      391.565      307.2   842.4  
+    16x4096  D6_unroll2/sms32             1280.7      388.089      303.0   838.4  
+    16x4096  torch_sdpa_fp16              1285.3      449.192      349.5   835.4  SwPowerCap, sm_clock_drift
+    16x4096  D4_gqa/sms32                 1599.4      449.828      281.2   671.3  
+
+Saved 27 rows to /home/sachi/final/out_keb/decode_4_decode_mha.csv

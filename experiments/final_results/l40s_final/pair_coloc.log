@@ -1,0 +1,74 @@
+2026/11/24 08:32:26 $ /home/sachi/final/block/build/block_bench --device 0 --phases  --pair 1 --fattn 13 --coloc 1 --splits 16,32,48 --trials 3 --lock 0 --cout /home/sachi/final/out/pair_coloc/results_pair.csv --out /dev/null --bout /dev/null
+2026/11/24 08:34:28 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+2026/11/24 08:34:28 native: probe kernel used 142 of 142 SMs
+2026/11/24 08:34:28 green context k=96: driver gave 96 SMs, probe kernel used 96
+2026/11/24 08:34:28 green context k=64: driver gave 64 SMs, probe kernel used 64
+2026/11/24 08:34:28 green context k=48: driver gave 48 SMs, probe kernel used 48
+2026/11/24 08:34:28 green context k=32: driver gave 32 SMs, probe kernel used 32
+2026/11/24 08:34:28 energy: counter, idle 103.5 W
+2026/11/24 08:34:28 pair: attention_A10d_br128_x4 max rel err 5.05e-04, softmax max rel err 9.54e-03
+2026/11/24 08:34:28 split: decode on 16 SMs (probe used 16), prefill on 126 SMs (probe used 126), shared SMs 0
+2026/11/24 08:34:28 split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+2026/11/24 08:34:28 split: decode on 48 SMs (probe used 48), prefill on 94 SMs (probe used 94), shared SMs 0
+2026/11/24 08:34:28 
+2026/11/24 08:34:28 ===== co-location: 12 settings, 3.0 s windows =====
+2026/11/24 08:34:28   co-location trial 1/3 done
+2026/11/24 08:34:28   co-location trial 2/3 done
+2026/11/24 08:34:28   co-location trial 3/3 done
+2026/11/24 08:34:28   alone on all SMs: prefill 368.8 mJ / 1.06 ms per layer, decode 130.45 mJ / 0.423 ms per layer
+2026/11/24 08:34:28 
+2026/11/24 08:34:28   setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+2026/11/24 08:34:28   attn_alone        142    0    3.00  1039.93   346.6   1714     939.7       0.0    1.000    1.000
+2026/11/24 08:34:28   softmax_alone       0  142    3.00   926.36   308.6   2520       0.0    2365.8    1.000    1.000
+2026/11/24 08:34:28   both_shared       142  142    3.00  1044.19   347.8   1672     764.9     767.3    0.910    0.878
+2026/11/24 08:34:28   split_d16         126   16    3.00  1040.13   346.3   1393     687.5    1207.4    0.842    0.805
+2026/11/24 08:34:28   attn_on126        126    0    3.00  1047.43   349.0   1890     927.4       0.0    1.020    1.013
+2026/11/24 08:34:28   softmax_on16        0   16    3.00   880.47   293.3   2520       0.0    2173.4    1.034    1.089
+2026/11/24 08:34:28   split_d32         110   32    3.00  1044.59   348.1   1287     534.2    2140.7    0.731    0.679
+2026/11/24 08:34:28   attn_on110        110    0    3.00  1042.31   347.4   2093     906.7       0.0    1.039    1.036
+2026/11/24 08:34:28   softmax_on32        0   32    3.00  1005.51   335.1   2519       0.0    2940.0    0.874    0.805
+2026/11/24 08:34:28   split_d48          94   48    3.00  1050.43   349.9   2103     395.7    2537.0    0.734    0.670
+2026/11/24 08:34:28   attn_on94          94    0    3.00  1038.74   346.2   2204     829.5       0.0    1.132    1.133
+2026/11/24 08:34:28   softmax_on48        0   48    3.00   988.28   329.2   2519       0.0    2915.3    0.866    0.811
+2026/11/24 08:34:28 
+2026/11/24 08:34:28 Done -> /dev/null, /dev/null
+2026/11/24 08:34:28 exit=0
+2026/11/24 08:34:28 $ /home/sachi/final/block/build/block_bench --device 0 --phases  --pair 1 --fattn 13 --coloc 2 --splits 32 --mixes 0.25,0.5,0.75 --trials 3 --lock 0 --mout /home/sachi/final/out/pair_coloc/results_pair_mix.csv --cout /home/sachi/final/out/pair_coloc/pair_alone.csv --out /dev/null --bout /dev/null
+2026/11/24 08:36:09 GPU: NVIDIA L40S (sm_89), 142 SMs, driver CUDA 13.3, lock tag 0 MHz
+2026/11/24 08:36:09 native: probe kernel used 142 of 142 SMs
+2026/11/24 08:36:09 green context k=96: driver gave 96 SMs, probe kernel used 96
+2026/11/24 08:36:09 green context k=64: driver gave 64 SMs, probe kernel used 64
+2026/11/24 08:36:09 green context k=48: driver gave 48 SMs, probe kernel used 48
+2026/11/24 08:36:09 green context k=32: driver gave 32 SMs, probe kernel used 32
+2026/11/24 08:36:09 energy: counter, idle 103.7 W
+2026/11/24 08:36:09 pair: attention_A10d_br128_x4 max rel err 5.05e-04, softmax max rel err 9.54e-03
+2026/11/24 08:36:09 split: decode on 32 SMs (probe used 32), prefill on 110 SMs (probe used 110), shared SMs 0
+2026/11/24 08:36:09 
+2026/11/24 08:36:09 ===== co-location: 2 settings, 3.0 s windows =====
+2026/11/24 08:36:09   co-location trial 1/3 done
+2026/11/24 08:36:09   co-location trial 2/3 done
+2026/11/24 08:36:09   co-location trial 3/3 done
+2026/11/24 08:36:09   alone on all SMs: prefill 368.1 mJ / 1.06 ms per layer, decode 132.07 mJ / 0.423 ms per layer
+2026/11/24 08:36:09 
+2026/11/24 08:36:09   setting            kp   kd  time_s        J       W    MHz prefill/s  decode/s    E/ser    t/ser
+2026/11/24 08:36:09   attn_alone        142    0    3.00  1046.61   348.8   1732     947.5       0.0    1.000    1.000
+2026/11/24 08:36:09   softmax_alone       0  142    3.00   938.21   312.5   2519       0.0    2366.5    1.000    1.000
+2026/11/24 08:36:09 
+2026/11/24 08:36:09 ===== fixed work mixes: 9 settings, ~3.0 s of serial work each =====
+2026/11/24 08:36:09   mix trial 1/3 done
+2026/11/24 08:36:09   mix trial 2/3 done
+2026/11/24 08:36:09   mix trial 3/3 done
+2026/11/24 08:36:09 
+2026/11/24 08:36:09       f setting        kp   kd     np     nd  time_s        J       W    MHz  p_done  d_done    E/ser    t/ser
+2026/11/24 08:36:09    0.25 serial        142  142    711   5328   2.982   971.20   325.7   2326   0.730   2.982    1.000    1.000
+2026/11/24 08:36:09    0.25 both_shared   142  142    711   5328   2.854   941.41   329.9   2254   0.902   2.854    0.969    0.957
+2026/11/24 08:36:09    0.25 split_d32     110   32    711   5328   2.161   736.95   341.1   1754   1.322   2.161    0.759    0.725
+2026/11/24 08:36:09    0.50 serial        142  142   1421   3552   3.008  1001.35   332.9   2094   1.506   3.008    1.000    1.000
+2026/11/24 08:36:09    0.50 both_shared   142  142   1421   3552   2.742   936.41   341.5   1952   1.842   2.742    0.935    0.912
+2026/11/24 08:36:09    0.50 split_d32     110   32   1421   3552   2.239   777.35   347.2   1516   2.239   1.626    0.776    0.744
+2026/11/24 08:36:09    0.75 serial        142  142   2132   1776   3.027  1027.22   339.4   1885   2.276   3.027    1.000    1.000
+2026/11/24 08:36:09    0.75 both_shared   142  142   2132   1776   2.699   948.47   351.4   1683   2.699   2.321    0.923    0.892
+2026/11/24 08:36:09    0.75 split_d32     110   32   2132   1776   2.682   929.96   346.7   1897   2.682   0.778    0.905    0.886
+2026/11/24 08:36:09 
+2026/11/24 08:36:09 Done -> /dev/null, /dev/null
+2026/11/24 08:36:09 exit=0

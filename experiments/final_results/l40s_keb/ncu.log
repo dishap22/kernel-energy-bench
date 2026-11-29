@@ -1,0 +1,104 @@
+Not available in this ncu / GPU, left out (5): smsp__inst_executed_pipe_fp16.sum, sm__pipe_fp16_cycles_active.avg.pct_of_peak_sustained_active, sm__pipe_shared_cycles_active.avg.pct_of_peak_sustained_active, sm__pipe_xu_cycles_active.avg.pct_of_peak_sustained_active, sm__maximum_warps_per_active_cycle_pct
+GPU NVIDIA L40S  ncu Version 2025.4.1.0 (build 37053803) (public-release)  133 extra metrics + --set full
+
+######## attn_ladder: attn_d64 4x1024, 17 variants
+  A0_naive_unfused__4x1024__default: 36.5 s
+  A1_tiled_gemm__4x1024__default: 19.4 s
+  A2_unfused_best__4x1024__default: 17.7 s
+  A3_fused_row__4x1024__default: 13.9 s
+  A4_fused_tiled__4x1024__default: 11.3 s
+  A5_wmma__4x1024__default: 7.9 s
+  A6_mma_regs__4x1024__default: 7.4 s
+  A7_cp_async__4x1024__default: 7.4 s
+  A8_exp2__4x1024__default: 7.2 s
+  A9_exp2_sync__4x1024__default: 7.0 s
+  A10a_async_half__4x1024__default: 7.1 s
+  A10b_ldsm_x4__4x1024__default: 7.1 s
+  A10c_br128__4x1024__default: 7.2 s
+  A10d_br128_x4__4x1024__default: 7.3 s
+  A10e_all__4x1024__default: 7.1 s
+  torch_flash_fp16__4x1024__default: 8.1 s
+  torch_cudnn_fp16__4x1024__default: 6.7 s
+/home/sachi/final/out_keb/ncu/profile_attn_ladder.csv: 17 rows
+
+######## attn_a10: attn_d128_causal 4x2048,4x4096, 8 variants
+  A9_exp2_sync__4x2048__default: 8.4 s
+  A10a_async_half__4x2048__default: 8.7 s
+  A10b_ldsm_x4__4x2048__default: 8.6 s
+  A10c_br128__4x2048__default: 8.3 s
+  A10d_br128_x4__4x2048__default: 8.3 s
+  A10e_all__4x2048__default: 8.2 s
+  torch_flash_fp16__4x2048__default: 7.9 s
+  torch_cudnn_fp16__4x2048__default: 7.4 s
+  A9_exp2_sync__4x4096__default: 11.0 s
+  A10a_async_half__4x4096__default: 11.5 s
+  A10b_ldsm_x4__4x4096__default: 10.4 s
+  A10c_br128__4x4096__default: 10.7 s
+  A10d_br128_x4__4x4096__default: 10.1 s
+  A10e_all__4x4096__default: 10.2 s
+  torch_flash_fp16__4x4096__default: 10.0 s
+  torch_cudnn_fp16__4x4096__default: 8.8 s
+/home/sachi/final/out_keb/ncu/profile_attn_a10.csv: 16 rows
+
+######## attn_a10_d64: attn_d64 4x4096, 9 variants
+  A8_exp2__4x4096__default: 11.3 s
+  A9_exp2_sync__4x4096__default: 11.1 s
+  A10a_async_half__4x4096__default: 11.6 s
+  A10b_ldsm_x4__4x4096__default: 10.6 s
+  A10c_br128__4x4096__default: 11.4 s
+  A10d_br128_x4__4x4096__default: 10.9 s
+  A10e_all__4x4096__default: 10.9 s
+  torch_flash_fp16__4x4096__default: 11.4 s
+  torch_cudnn_fp16__4x4096__default: 8.6 s
+/home/sachi/final/out_keb/ncu/profile_attn_a10_d64.csv: 9 rows
+
+######## decode: decode_gqa 16x16384, 13 variants
+  D0_unfused__16x16384__default: 17.2 s
+  D1_fused_warp__16x16384__default: 9.7 s
+  D2_fused_vec__16x16384__default: 9.7 s
+  D3_split_kv__16x16384__default: 9.9 s
+  D4_gqa__16x16384__default: 12.4 s
+  D5_fp8_kv__16x16384__default: 12.2 s
+  D6_unroll2__16x16384__default: 12.3 s
+  D7_fp8_unroll2__16x16384__default: 11.8 s
+  D4_gqa_sms32__16x16384__default: 11.8 s
+  D5_fp8_kv_sms32__16x16384__default: 12.0 s
+  D6_unroll2_sms32__16x16384__default: 12.2 s
+  D7_fp8_unroll2_sms32__16x16384__default: 12.1 s
+  torch_sdpa_fp16__16x16384__default: 11.4 s
+/home/sachi/final/out_keb/ncu/profile_decode.csv: 13 rows
+
+######## layer_prefill: layer_prefill 4x2048, 3 variants
+  unfused_A9__4x2048__default: 54.8 s
+  fused_A9__4x2048__default: 41.5 s
+  fused_A10d_br128_x4__4x2048__default: 41.0 s
+/home/sachi/final/out_keb/ncu/profile_layer_prefill.csv: 3 rows
+
+######## layer_decode: layer_decode 16x4096, 3 variants
+  D4_gqa__16x4096__default: 41.2 s
+  D6_unroll2__16x4096__default: 41.2 s
+  D7_fp8_unroll2__16x4096__default: 42.9 s
+/home/sachi/final/out_keb/ncu/profile_layer_decode.csv: 3 rows
+
+######## softmax_blk: softmax 16384x4096,2048x32768, 10 variants
+  torch_fp16__16384x4096__default: 7.0 s
+  S3_block_shfl_b256__16384x4096__default: 7.4 s
+  S3_block_shfl_b512__16384x4096__default: 7.5 s
+  S3_block_shfl_b1024__16384x4096__default: 7.8 s
+  S4_block_vec4_b256__16384x4096__default: 7.5 s
+  S4_block_vec4_b512__16384x4096__default: 7.5 s
+  S4_block_vec4_b1024__16384x4096__default: 7.6 s
+  S8_fp16_io_b256__16384x4096__default: 6.9 s
+  S8_fp16_io_b512__16384x4096__default: 7.1 s
+  S8_fp16_io_b1024__16384x4096__default: 7.2 s
+  torch_fp16__2048x32768__default: 7.0 s
+  S3_block_shfl_b256__2048x32768__default: 7.6 s
+  S3_block_shfl_b512__2048x32768__default: 7.5 s
+  S3_block_shfl_b1024__2048x32768__default: 7.5 s
+  S4_block_vec4_b256__2048x32768__default: 7.6 s
+  S4_block_vec4_b512__2048x32768__default: 7.5 s
+  S4_block_vec4_b1024__2048x32768__default: 7.4 s
+  S8_fp16_io_b256__2048x32768__default: 6.9 s
+  S8_fp16_io_b512__2048x32768__default: 6.8 s
+  S8_fp16_io_b1024__2048x32768__default: 6.9 s
+/home/sachi/final/out_keb/ncu/profile_softmax_blk.csv: 20 rows

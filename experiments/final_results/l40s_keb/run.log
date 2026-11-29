@@ -1,0 +1,75 @@
+2026/11/24 15:10:39 building libours.so (~4 min)
+2026/11/24 15:11:59 her repo: /home/sachi/kernel-energy-bench at a1aad90 (0 local changes)
+2026/11/24 15:11:59 --- step check_1: check_attn_d64 attn_d64 --shapes 4x2048 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:12:40 --- step check_2: check_attn_d128_causal attn_d128_causal --shapes 4x2048 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:13:21 --- step check_3: check_decode_gqa decode_gqa --shapes 16x4096 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:13:53 --- step check_4: check_decode_mha decode_mha --shapes 16x4096 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:14:23 --- step check_5: check_layer_prefill layer_prefill --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:14:31 --- step check_6: check_layer_decode layer_decode --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:14:39 --- step check_7: check_coloc coloc --shapes 1x4 --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:15:04 --- step check_8: check_coloc_pair coloc_pair --shapes 1x1 --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:15:16 --- step check_9: check_coloc_stacked coloc_stacked --shapes 1x4 --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+2026/11/24 15:15:38 nsys: /usr/local/bin/nsys (NVIDIA Nsight Systems version 2025.5.2.266-255236693005v0)
+2026/11/24 15:15:38 check done: look for FAIL lines above (out_keb/check.log); 'skip' lines for A0-A2 at big S are expected
+2026/11/24 15:18:31 her repo: /home/sachi/kernel-energy-bench at a1aad90 (0 local changes)
+2026/11/24 15:18:31 start: NVIDIA L40S
+2026/11/24 15:18:31 === attn_d64 (~28 min) temp 28 C
+2026/11/24 15:18:31 --- step attn_d64_1: attn_d64 attn_d64 --shapes 4x4096
+2026/11/24 15:30:53 --- step attn_d64_2: attn_d64 attn_d64 --shapes 4x1024 --variants A9*,A10*,torch*
+2026/11/24 15:36:35 --- step attn_d64_3: attn_d64 attn_d64 --shapes 4x2048 --variants A9*,A10*,torch*
+2026/11/24 15:42:24 --- step attn_d64_4: attn_d64 attn_d64 --shapes 4x8192 --variants A9*,A10*,torch*
+2026/11/24 15:48:12 === attn_d64 done in 29 min
+2026/11/24 15:48:12 === attn_causal (~30 min) temp 64 C
+2026/11/24 15:48:12 --- step attn_causal_1: attn_d64_causal attn_d64_causal --shapes 4x4096 --variants A8*,A9*,A10*,torch*
+2026/11/24 15:54:42 --- step attn_causal_2: attn_d128_causal attn_d128_causal --shapes 4x2048 --variants A8*,A9*,A10*,torch*
+2026/11/24 16:01:17 --- step attn_causal_3: attn_d128_causal attn_d128_causal --shapes 4x4096 --variants A8*,A9*,A10*,torch*
+2026/11/24 16:07:48 --- step attn_causal_4: attn_d128 attn_d128 --shapes 4x4096 --variants A8*,A9*,A10*,torch*
+2026/11/24 16:14:16 === attn_causal done in 26 min
+2026/11/24 16:14:16 === decode (~30 min) temp 65 C
+2026/11/24 16:14:16 --- step decode_1: decode_gqa decode_gqa --shapes 16x16384
+2026/11/24 16:23:08 --- step decode_2: decode_gqa decode_gqa --shapes 16x4096 --variants D4*,D5*,D6*,D7*,torch*
+2026/11/24 16:29:20 --- step decode_3: decode_gqa decode_gqa --shapes 16x32768 --variants D4*,D5*,D6*,D7*,torch*
+2026/11/24 16:35:34 --- step decode_4: decode_mha decode_mha --shapes 16x4096 --variants D4_gqa,D5_fp8_kv,D6_unroll2,D7_fp8_unroll2,torch*
+2026/11/24 16:41:51 === decode done in 27 min
+2026/11/24 16:41:51 === layer (~18 min) temp 69 C
+2026/11/24 16:41:51 --- step layer_1: layer_prefill layer_prefill --no-graph
+2026/11/24 16:44:21 --- step layer_2: layer_prefill_llama layer_prefill_llama --no-graph
+2026/11/24 16:46:58 --- step layer_3: layer_decode layer_decode --no-graph
+2026/11/24 16:50:04 --- step layer_4: layer_decode_llama layer_decode_llama --no-graph
+2026/11/24 16:52:35 === layer done in 10 min
+2026/11/24 16:52:35 === coloc (~40 min) temp 67 C
+2026/11/24 16:52:35 --- step coloc_1: coloc coloc --no-graph --shapes 1x4 --variants *_D6,serial_D4
+2026/11/24 16:57:01 --- step coloc_2: coloc coloc --no-graph --shapes 1x12 --variants *_D6,serial_D4
+2026/11/24 17:01:28 --- step coloc_3: coloc coloc --no-graph --shapes 1x35 --variants *_D6,serial_D4
+2026/11/24 17:05:55 --- step coloc_4: coloc_llama coloc_llama --no-graph --shapes 1x12 --variants *_D6
+2026/11/24 17:09:44 --- step coloc_5: coloc_pair coloc_pair --no-graph --shapes 1x1
+2026/11/24 17:13:32 --- step coloc_6: coloc_pair coloc_pair --no-graph --shapes 1x3
+2026/11/24 17:17:18 --- step coloc_7: coloc_pair coloc_pair --no-graph --shapes 1x8
+2026/11/24 17:20:59 === coloc done in 28 min
+2026/11/24 17:21:00 === coloc_stacked (~18 min) temp 67 C
+2026/11/24 17:21:00 --- step coloc_stacked_1: coloc_stacked coloc_stacked --no-graph --shapes 1x4
+2026/11/24 17:24:47 --- step coloc_stacked_2: coloc_stacked coloc_stacked --no-graph --shapes 1x12
+2026/11/24 17:28:38 --- step coloc_stacked_3: coloc_stacked coloc_stacked --no-graph --shapes 1x35
+2026/11/24 17:32:25 === coloc_stacked done in 11 min
+2026/11/24 17:32:25 === ncu (~70 min) temp 67 C
+2026/11/24 17:49:05 === ncu done in 16 min
+2026/11/24 17:49:05 === timeline (~8 min) temp 40 C
+2026/11/24 17:59:41 === timeline done in 10 min
+2026/11/24 18:02:55 === softmax_blk (~22 min) temp 23 C
+2026/11/24 18:02:55 --- step softmax_blk_1: her softmax 16384x4096
+2026/11/24 18:14:32 --- step softmax_blk_2: her softmax 2048x32768
+2026/11/24 18:26:04 === softmax_blk done in 23 min
+2026/11/24 18:29:18 === decode_clk (~16 min) temp 23 C
+2026/11/24 18:29:18 --- step decode_clk_1: decode_clk decode_gqa --shapes 16x16384 --variants D4_gqa,D5_fp8_kv,D6_unroll2,D7_fp8_unroll2,torch* --sm-clocks default,2100,1800,1500,1200,900 --window 5 --soak 60
+2026/11/24 18:56:54 === decode_clk done in 27 min
+2026/11/24 19:00:10 === layer_clk (~16 min) temp 23 C
+2026/11/24 19:00:10 --- step layer_clk_1: layer_clk layer_decode --no-graph --sm-clocks default,1800,1500,1200 --window 5 --soak 60
+2026/11/24 19:10:37 --- step layer_clk_2: layer_clk layer_prefill --no-graph --variants unfused_A9 --sm-clocks default,1800,1500,1200 --window 5 --soak 60
+2026/11/24 19:18:13 === layer_clk done in 18 min
+2026/11/24 19:21:28 === attn_clk (~12 min) temp 23 C
+2026/11/24 19:21:28 --- step attn_clk_1: attn_clk attn_d128_causal --shapes 4x4096 --variants A9*,A10d*,torch* --sm-clocks default,2100,1800,1500,1200 --window 5 --soak 60
+2026/11/24 19:36:05 === attn_clk done in 14 min
+2026/11/24 19:39:19 === coloc_clk (~9 min) temp 23 C
+2026/11/24 19:39:19 --- step coloc_clk_1: coloc_clk coloc --no-graph --shapes 1x12 --variants serial_D6,split_d3?_D6 --sm-clocks default,1800,1500,1200 --window 5 --soak 60
+2026/11/24 19:48:33 === coloc_clk done in 9 min
+2026/11/24 19:51:47 finished. Send back: /home/sachi/final/keb_results_L40S.tgz

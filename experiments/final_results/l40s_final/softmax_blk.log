@@ -1,0 +1,83 @@
+2026/11/24 09:03:30 $ /home/sachi/final/softmax/build/softmax_bench --device 0 --regime dram --target_mb 128 --Ns 4096,16384,32768 --blocks 256,512,1024 --variants S3_block_shfl,S4_block_vec4,S8_fp16_io --trials 3 --out /home/sachi/final/out/softmax_blk/results.csv
+2026/11/24 09:07:43 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 09:07:43 Energy method: counter
+2026/11/24 09:07:43 Measuring idle power for 3.0 s ...
+2026/11/24 09:07:43 Idle power: 101.84 W
+2026/11/24 09:07:43 
+2026/11/24 09:07:43 === regime=dram dist=normal  M=7813 N=4096  (input 128.01 MB) ===
+2026/11/24 09:07:43   check S3_block_shfl    block=256  max_abs=6.305e-09 mean_abs=2.125e-11 max_rel=7.195e-07 sum_dev=2.469e-07
+2026/11/24 09:07:43   check S3_block_shfl    block=512  max_abs=3.200e-09 mean_abs=2.141e-11 max_rel=6.864e-07 sum_dev=2.263e-07
+2026/11/24 09:07:43   check S3_block_shfl    block=1024 max_abs=4.817e-09 mean_abs=2.149e-11 max_rel=6.961e-07 sum_dev=2.411e-07
+2026/11/24 09:07:43   check S4_block_vec4    block=256  max_abs=4.871e-09 mean_abs=2.131e-11 max_rel=6.961e-07 sum_dev=2.570e-07
+2026/11/24 09:07:43   check S4_block_vec4    block=512  max_abs=4.270e-09 mean_abs=2.132e-11 max_rel=6.961e-07 sum_dev=2.139e-07
+2026/11/24 09:07:43   check S4_block_vec4    block=1024 max_abs=4.270e-09 mean_abs=2.134e-11 max_rel=7.111e-07 sum_dev=2.145e-07
+2026/11/24 09:07:43   check S8_fp16_io       block=256  max_abs=3.733e-05 mean_abs=6.920e-08 max_rel=3.760e-02 sum_dev=2.152e-05
+2026/11/24 09:07:43   check S8_fp16_io       block=512  max_abs=3.733e-05 mean_abs=6.920e-08 max_rel=3.760e-02 sum_dev=2.152e-05
+2026/11/24 09:07:43   check S8_fp16_io       block=1024 max_abs=3.733e-05 mean_abs=6.920e-08 max_rel=3.760e-02 sum_dev=2.152e-05
+2026/11/24 09:07:43   trial 1/3 done
+2026/11/24 09:07:44   trial 2/3 done
+2026/11/24 09:07:44   trial 3/3 done
+2026/11/24 09:07:44 
+2026/11/24 09:07:44   variant          block    time_us    energy_mJ       net_mJ   power_W  BW_GB/s   nJ/byte
+2026/11/24 09:07:44   S3_block_shfl      256     326.74     114.0927      80.8154     347.3    783.5    0.3157
+2026/11/24 09:07:44   S3_block_shfl      512     331.15     115.9556      82.2292     348.6    773.1    0.3212
+2026/11/24 09:07:44   S3_block_shfl     1024     338.90     118.3472      83.8315     346.8    755.4    0.3274
+2026/11/24 09:07:44   S4_block_vec4      256     325.44     112.5803      79.4361     344.4    786.7    0.3103
+2026/11/24 09:07:44   S4_block_vec4      512     330.79     115.9549      82.2660     348.6    774.0    0.3213
+2026/11/24 09:07:44   S4_block_vec4     1024     338.42     121.8025      87.3365     357.3    756.5    0.3411
+2026/11/24 09:07:44   S8_fp16_io         256     154.11      53.7354      38.0398     346.6    830.6    0.2972
+2026/11/24 09:07:44   S8_fp16_io         512     154.03      53.7156      38.0286     346.6    831.1    0.2971
+2026/11/24 09:07:44   S8_fp16_io        1024     177.14      61.3166      43.2754     344.4    722.6    0.3381
+2026/11/24 09:07:44 
+2026/11/24 09:07:44 === regime=dram dist=normal  M=1954 N=16384  (input 128.06 MB) ===
+2026/11/24 09:07:44   check S3_block_shfl    block=256  max_abs=8.601e-10 mean_abs=5.754e-12 max_rel=6.971e-07 sum_dev=2.519e-07
+2026/11/24 09:07:44   check S3_block_shfl    block=512  max_abs=8.601e-10 mean_abs=5.763e-12 max_rel=6.971e-07 sum_dev=2.161e-07
+2026/11/24 09:07:44   check S3_block_shfl    block=1024 max_abs=8.374e-10 mean_abs=5.845e-12 max_rel=6.971e-07 sum_dev=2.051e-07
+2026/11/24 09:07:44   check S4_block_vec4    block=256  max_abs=7.974e-10 mean_abs=5.752e-12 max_rel=6.976e-07 sum_dev=2.267e-07
+2026/11/24 09:07:44   check S4_block_vec4    block=512  max_abs=1.003e-09 mean_abs=5.831e-12 max_rel=7.494e-07 sum_dev=2.185e-07
+2026/11/24 09:07:44   check S4_block_vec4    block=1024 max_abs=8.601e-10 mean_abs=5.862e-12 max_rel=7.490e-07 sum_dev=2.259e-07
+2026/11/24 09:07:44   check S8_fp16_io       block=256  max_abs=1.002e-05 mean_abs=2.389e-08 max_rel=1.346e-01 sum_dev=1.460e-05
+2026/11/24 09:07:44   check S8_fp16_io       block=512  max_abs=1.002e-05 mean_abs=2.389e-08 max_rel=1.346e-01 sum_dev=1.460e-05
+2026/11/24 09:07:44   check S8_fp16_io       block=1024 max_abs=1.002e-05 mean_abs=2.389e-08 max_rel=1.346e-01 sum_dev=1.460e-05
+2026/11/24 09:07:44   trial 1/3 done
+2026/11/24 09:07:44   trial 2/3 done
+2026/11/24 09:07:44   trial 3/3 done
+2026/11/24 09:07:44 
+2026/11/24 09:07:44   variant          block    time_us    energy_mJ       net_mJ   power_W  BW_GB/s   nJ/byte
+2026/11/24 09:07:44   S3_block_shfl      256     410.60     132.6268      90.8097     321.7    623.8    0.3546
+2026/11/24 09:07:44   S3_block_shfl      512     330.59     118.8237      85.1543     357.4    774.7    0.3325
+2026/11/24 09:07:44   S3_block_shfl     1024     329.92     113.7858      80.1855     343.0    776.3    0.3131
+2026/11/24 09:07:44   S4_block_vec4      256     410.19     130.0082      88.2324     315.5    624.4    0.3445
+2026/11/24 09:07:44   S4_block_vec4      512     334.81     118.3071      84.2086     351.1    765.0    0.3288
+2026/11/24 09:07:44   S4_block_vec4     1024     333.87     118.1507      84.1474     352.1    767.1    0.3286
+2026/11/24 09:07:44   S8_fp16_io         256     146.50      51.0359      36.1155     346.6    874.1    0.2820
+2026/11/24 09:07:44   S8_fp16_io         512     151.25      53.5956      38.1918     352.2    846.7    0.2982
+2026/11/24 09:09:49   S8_fp16_io        1024     155.43      54.2108      38.3812     346.4    823.9    0.2997
+2026/11/24 09:09:49 
+2026/11/24 09:09:49 === regime=dram dist=normal  M=977 N=32768  (input 128.06 MB) ===
+2026/11/24 09:09:49   check S3_block_shfl    block=256  max_abs=4.335e-10 mean_abs=2.996e-12 max_rel=7.237e-07 sum_dev=2.189e-07
+2026/11/24 09:09:49   check S3_block_shfl    block=512  max_abs=4.770e-10 mean_abs=2.999e-12 max_rel=7.237e-07 sum_dev=2.323e-07
+2026/11/24 09:09:49   check S3_block_shfl    block=1024 max_abs=6.663e-10 mean_abs=3.046e-12 max_rel=7.363e-07 sum_dev=2.323e-07
+2026/11/24 09:09:49   check S4_block_vec4    block=256  max_abs=7.233e-10 mean_abs=2.984e-12 max_rel=7.320e-07 sum_dev=2.062e-07
+2026/11/24 09:09:49   check S4_block_vec4    block=512  max_abs=7.233e-10 mean_abs=2.993e-12 max_rel=7.851e-07 sum_dev=2.173e-07
+2026/11/24 09:09:49   check S4_block_vec4    block=1024 max_abs=7.233e-10 mean_abs=3.020e-12 max_rel=7.320e-07 sum_dev=2.173e-07
+2026/11/24 09:09:49   check S8_fp16_io       block=256  max_abs=7.396e-06 mean_abs=1.829e-08 max_rel=2.520e-01 sum_dev=1.818e-05
+2026/11/24 09:09:49   check S8_fp16_io       block=512  max_abs=7.396e-06 mean_abs=1.829e-08 max_rel=2.520e-01 sum_dev=1.818e-05
+2026/11/24 09:09:49   check S8_fp16_io       block=1024 max_abs=7.396e-06 mean_abs=1.829e-08 max_rel=2.520e-01 sum_dev=1.818e-05
+2026/11/24 09:09:49   trial 1/3 done
+2026/11/24 09:09:49   trial 2/3 done
+2026/11/24 09:09:49   trial 3/3 done
+2026/11/24 09:09:49 
+2026/11/24 09:09:49   variant          block    time_us    energy_mJ       net_mJ   power_W  BW_GB/s   nJ/byte
+2026/11/24 09:09:49   S3_block_shfl      256     467.61     151.3845     103.7609     322.3    547.7    0.4051
+2026/11/24 09:09:49   S3_block_shfl      512     407.70     134.1055      92.5833     327.3    628.2    0.3615
+2026/11/24 09:09:49   S3_block_shfl     1024     327.34     113.9384      80.6004     346.0    782.4    0.3147
+2026/11/24 09:09:49   S4_block_vec4      256     461.14     146.1661      99.2009     315.2    555.4    0.3873
+2026/11/24 09:09:49   S4_block_vec4      512     405.85     130.9437      89.6101     320.7    631.1    0.3499
+2026/11/24 09:09:49   S4_block_vec4     1024     328.90     118.2200      84.7232     357.0    778.7    0.3308
+2026/11/24 09:09:49   S8_fp16_io         256     145.26      49.6129      34.8186     339.6    881.6    0.2719
+2026/11/24 09:09:49   S8_fp16_io         512     147.32      51.3385      36.3343     346.8    869.2    0.2837
+2026/11/24 09:09:49   S8_fp16_io        1024     155.32      54.0572      38.2391     346.3    824.5    0.2986
+2026/11/24 09:09:49 
+2026/11/24 09:09:49 Done. /home/sachi/final/out/softmax_blk/results.csv
+2026/11/24 09:09:49 exit=0

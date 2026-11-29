@@ -1,0 +1,328 @@
+2026/11/24 07:21:23 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 64 --check_only 1 --Ns 1024,2048 --causal 0 --dist normal --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:25 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:25 
+2026/11/24 07:21:25 === dist=normal full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+2026/11/24 07:21:25   check A8_exp2            block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25   check A9_exp2_sync       block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25   check A10a_async_half    block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25   check A10b_ldsm_x4       block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25   check A10c_br128         block=256  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25   check A10d_br128_x4      block=256  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25   check A10e_all           block=256  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:21:25 
+2026/11/24 07:21:25   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:25   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25 
+2026/11/24 07:21:25 === dist=normal full  B=4 H=32 N=2048 D=64  (Q/K/V/O 33.6 MB each in fp16, 137.44 GFLOP) ===
+2026/11/24 07:21:25   check A8_exp2            block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25   check A9_exp2_sync       block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25   check A10a_async_half    block=128  max_abs=7.868e-05 mean_abs=1.308e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25   check A10b_ldsm_x4       block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25   check A10c_br128         block=256  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25   check A10d_br128_x4      block=256  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25   check A10e_all           block=256  max_abs=7.868e-05 mean_abs=1.308e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:21:25 
+2026/11/24 07:21:25   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:25   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:25 
+2026/11/24 07:21:25 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:25 exit=0
+2026/11/24 07:21:25 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 64 --check_only 1 --Ns 1024,2048 --causal 0 --dist peaked --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:26 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:26 
+2026/11/24 07:21:26 === dist=peaked full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+2026/11/24 07:21:26   check A8_exp2            block=128  max_abs=3.014e-03 mean_abs=2.834e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26   check A9_exp2_sync       block=128  max_abs=3.014e-03 mean_abs=2.834e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26   check A10a_async_half    block=128  max_abs=3.014e-03 mean_abs=2.832e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26   check A10b_ldsm_x4       block=128  max_abs=3.014e-03 mean_abs=2.834e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26   check A10c_br128         block=256  max_abs=3.014e-03 mean_abs=2.834e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26   check A10d_br128_x4      block=256  max_abs=3.014e-03 mean_abs=2.834e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26   check A10e_all           block=256  max_abs=3.014e-03 mean_abs=2.832e-04 max_rel=1.180e-03  PASS
+2026/11/24 07:21:26 
+2026/11/24 07:21:26   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:26   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26 
+2026/11/24 07:21:26 === dist=peaked full  B=4 H=32 N=2048 D=64  (Q/K/V/O 33.6 MB each in fp16, 137.44 GFLOP) ===
+2026/11/24 07:21:26   check A8_exp2            block=128  max_abs=3.039e-03 mean_abs=2.618e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26   check A9_exp2_sync       block=128  max_abs=3.039e-03 mean_abs=2.618e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26   check A10a_async_half    block=128  max_abs=3.039e-03 mean_abs=2.617e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26   check A10b_ldsm_x4       block=128  max_abs=3.039e-03 mean_abs=2.618e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26   check A10c_br128         block=256  max_abs=3.039e-03 mean_abs=2.618e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26   check A10d_br128_x4      block=256  max_abs=3.039e-03 mean_abs=2.618e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26   check A10e_all           block=256  max_abs=3.039e-03 mean_abs=2.617e-04 max_rel=1.220e-03  PASS
+2026/11/24 07:21:26 
+2026/11/24 07:21:26   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:26   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:26 
+2026/11/24 07:21:26 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:26 exit=0
+2026/11/24 07:21:26 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 64 --check_only 1 --Ns 1024,2048 --causal 1 --dist normal --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:28 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:28 
+2026/11/24 07:21:28 === dist=normal causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+2026/11/24 07:21:28   check A8_exp2            block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28   check A9_exp2_sync       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28   check A10a_async_half    block=128  max_abs=4.691e-04 mean_abs=3.313e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28   check A10b_ldsm_x4       block=128  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28   check A10c_br128         block=256  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28   check A10d_br128_x4      block=256  max_abs=4.691e-04 mean_abs=3.343e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28   check A10e_all           block=256  max_abs=4.691e-04 mean_abs=3.313e-05 max_rel=1.717e-04  PASS
+2026/11/24 07:21:28 
+2026/11/24 07:21:28   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:28   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28 
+2026/11/24 07:21:28 === dist=normal causal  B=4 H=32 N=2048 D=64  (Q/K/V/O 33.6 MB each in fp16, 68.75 GFLOP) ===
+2026/11/24 07:21:28   check A8_exp2            block=128  max_abs=7.818e-04 mean_abs=2.510e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28   check A9_exp2_sync       block=128  max_abs=7.818e-04 mean_abs=2.510e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28   check A10a_async_half    block=128  max_abs=7.818e-04 mean_abs=2.507e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28   check A10b_ldsm_x4       block=128  max_abs=7.818e-04 mean_abs=2.510e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28   check A10c_br128         block=256  max_abs=7.818e-04 mean_abs=2.510e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28   check A10d_br128_x4      block=256  max_abs=7.818e-04 mean_abs=2.510e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28   check A10e_all           block=256  max_abs=7.818e-04 mean_abs=2.507e-05 max_rel=2.370e-04  PASS
+2026/11/24 07:21:28 
+2026/11/24 07:21:28   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:28   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:28 
+2026/11/24 07:21:28 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:28 exit=0
+2026/11/24 07:21:28 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 64 --check_only 1 --Ns 1024,2048 --causal 1 --dist peaked --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:30 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:30 
+2026/11/24 07:21:30 === dist=peaked causal  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 17.20 GFLOP) ===
+2026/11/24 07:21:30   check A8_exp2            block=128  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30   check A9_exp2_sync       block=128  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30   check A10a_async_half    block=128  max_abs=3.118e-03 mean_abs=2.982e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30   check A10b_ldsm_x4       block=128  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30   check A10c_br128         block=256  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30   check A10d_br128_x4      block=256  max_abs=3.118e-03 mean_abs=2.985e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30   check A10e_all           block=256  max_abs=3.118e-03 mean_abs=2.982e-04 max_rel=1.141e-03  PASS
+2026/11/24 07:21:30 
+2026/11/24 07:21:30   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:30   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30 
+2026/11/24 07:21:30 === dist=peaked causal  B=4 H=32 N=2048 D=64  (Q/K/V/O 33.6 MB each in fp16, 68.75 GFLOP) ===
+2026/11/24 07:21:30   check A8_exp2            block=128  max_abs=3.084e-03 mean_abs=2.915e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30   check A9_exp2_sync       block=128  max_abs=3.084e-03 mean_abs=2.915e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30   check A10a_async_half    block=128  max_abs=3.084e-03 mean_abs=2.914e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30   check A10b_ldsm_x4       block=128  max_abs=3.084e-03 mean_abs=2.915e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30   check A10c_br128         block=256  max_abs=3.084e-03 mean_abs=2.915e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30   check A10d_br128_x4      block=256  max_abs=3.084e-03 mean_abs=2.915e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30   check A10e_all           block=256  max_abs=3.084e-03 mean_abs=2.914e-04 max_rel=9.350e-04  PASS
+2026/11/24 07:21:30 
+2026/11/24 07:21:30   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:30   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:30 
+2026/11/24 07:21:30 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:30 exit=0
+2026/11/24 07:21:30 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 128 --check_only 1 --Ns 1024,2048 --causal 0 --dist normal --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:33 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:33 
+2026/11/24 07:21:33 === dist=normal full  B=4 H=32 N=1024 D=128  (Q/K/V/O 33.6 MB each in fp16, 68.72 GFLOP) ===
+2026/11/24 07:21:33   check A8_exp2            block=128  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33   check A9_exp2_sync       block=128  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33   check A10a_async_half    block=128  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33   check A10b_ldsm_x4       block=128  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33   check A10c_br128         block=256  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33   check A10d_br128_x4      block=256  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33   check A10e_all           block=256  max_abs=1.499e-04 mean_abs=1.852e-05 max_rel=6.234e-04  PASS
+2026/11/24 07:21:33 
+2026/11/24 07:21:33   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:33   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33 
+2026/11/24 07:21:33 === dist=normal full  B=4 H=32 N=2048 D=128  (Q/K/V/O 67.1 MB each in fp16, 274.88 GFLOP) ===
+2026/11/24 07:21:33   check A8_exp2            block=128  max_abs=1.276e-04 mean_abs=1.332e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33   check A9_exp2_sync       block=128  max_abs=1.276e-04 mean_abs=1.332e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33   check A10a_async_half    block=128  max_abs=1.276e-04 mean_abs=1.334e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33   check A10b_ldsm_x4       block=128  max_abs=1.276e-04 mean_abs=1.332e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33   check A10c_br128         block=256  max_abs=1.276e-04 mean_abs=1.332e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33   check A10d_br128_x4      block=256  max_abs=1.276e-04 mean_abs=1.332e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33   check A10e_all           block=256  max_abs=1.276e-04 mean_abs=1.334e-05 max_rel=6.843e-04  PASS
+2026/11/24 07:21:33 
+2026/11/24 07:21:33   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:33   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:33 
+2026/11/24 07:21:33 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:33 exit=0
+2026/11/24 07:21:33 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 128 --check_only 1 --Ns 1024,2048 --causal 0 --dist peaked --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:37 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:37 
+2026/11/24 07:21:37 === dist=peaked full  B=4 H=32 N=1024 D=128  (Q/K/V/O 33.6 MB each in fp16, 68.72 GFLOP) ===
+2026/11/24 07:21:37   check A8_exp2            block=128  max_abs=3.140e-03 mean_abs=2.699e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37   check A9_exp2_sync       block=128  max_abs=3.140e-03 mean_abs=2.699e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37   check A10a_async_half    block=128  max_abs=3.140e-03 mean_abs=2.698e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37   check A10b_ldsm_x4       block=128  max_abs=3.140e-03 mean_abs=2.699e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37   check A10c_br128         block=256  max_abs=3.140e-03 mean_abs=2.699e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37   check A10d_br128_x4      block=256  max_abs=3.140e-03 mean_abs=2.699e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37   check A10e_all           block=256  max_abs=3.140e-03 mean_abs=2.698e-04 max_rel=9.465e-04  PASS
+2026/11/24 07:21:37 
+2026/11/24 07:21:37   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:37   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37 
+2026/11/24 07:21:37 === dist=peaked full  B=4 H=32 N=2048 D=128  (Q/K/V/O 67.1 MB each in fp16, 274.88 GFLOP) ===
+2026/11/24 07:21:37   check A8_exp2            block=128  max_abs=3.531e-03 mean_abs=2.554e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37   check A9_exp2_sync       block=128  max_abs=3.531e-03 mean_abs=2.554e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37   check A10a_async_half    block=128  max_abs=3.531e-03 mean_abs=2.558e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37   check A10b_ldsm_x4       block=128  max_abs=3.531e-03 mean_abs=2.554e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37   check A10c_br128         block=256  max_abs=3.531e-03 mean_abs=2.554e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37   check A10d_br128_x4      block=256  max_abs=3.531e-03 mean_abs=2.554e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37   check A10e_all           block=256  max_abs=3.531e-03 mean_abs=2.558e-04 max_rel=1.082e-03  PASS
+2026/11/24 07:21:37 
+2026/11/24 07:21:37   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:37   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:37 
+2026/11/24 07:21:37 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:37 exit=0
+2026/11/24 07:21:37 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 128 --check_only 1 --Ns 1024,2048 --causal 1 --dist normal --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:40 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:40 
+2026/11/24 07:21:40 === dist=normal causal  B=4 H=32 N=1024 D=128  (Q/K/V/O 33.6 MB each in fp16, 34.39 GFLOP) ===
+2026/11/24 07:21:40   check A8_exp2            block=128  max_abs=9.198e-04 mean_abs=3.277e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40   check A9_exp2_sync       block=128  max_abs=9.198e-04 mean_abs=3.277e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40   check A10a_async_half    block=128  max_abs=9.198e-04 mean_abs=3.273e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40   check A10b_ldsm_x4       block=128  max_abs=9.198e-04 mean_abs=3.277e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40   check A10c_br128         block=256  max_abs=9.198e-04 mean_abs=3.277e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40   check A10d_br128_x4      block=256  max_abs=9.198e-04 mean_abs=3.277e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40   check A10e_all           block=256  max_abs=9.198e-04 mean_abs=3.273e-05 max_rel=4.011e-04  PASS
+2026/11/24 07:21:40 
+2026/11/24 07:21:40   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:40   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40 
+2026/11/24 07:21:40 === dist=normal causal  B=4 H=32 N=2048 D=128  (Q/K/V/O 67.1 MB each in fp16, 137.51 GFLOP) ===
+2026/11/24 07:21:40   check A8_exp2            block=128  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40   check A9_exp2_sync       block=128  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40   check A10a_async_half    block=128  max_abs=9.682e-04 mean_abs=2.579e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40   check A10b_ldsm_x4       block=128  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40   check A10c_br128         block=256  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40   check A10d_br128_x4      block=256  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40   check A10e_all           block=256  max_abs=9.682e-04 mean_abs=2.579e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:21:40 
+2026/11/24 07:21:40   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:40   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:40 
+2026/11/24 07:21:40 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:40 exit=0
+2026/11/24 07:21:40 $ /home/sachi/final/attention/build/attention_bench --device 0 --B 4 --H 32 --D 128 --check_only 1 --Ns 1024,2048 --causal 1 --dist peaked --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:43 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:21:43 
+2026/11/24 07:21:43 === dist=peaked causal  B=4 H=32 N=1024 D=128  (Q/K/V/O 33.6 MB each in fp16, 34.39 GFLOP) ===
+2026/11/24 07:21:43   check A8_exp2            block=128  max_abs=2.827e-03 mean_abs=2.712e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43   check A9_exp2_sync       block=128  max_abs=2.827e-03 mean_abs=2.712e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43   check A10a_async_half    block=128  max_abs=2.827e-03 mean_abs=2.708e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43   check A10b_ldsm_x4       block=128  max_abs=2.827e-03 mean_abs=2.712e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43   check A10c_br128         block=256  max_abs=2.827e-03 mean_abs=2.712e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43   check A10d_br128_x4      block=256  max_abs=2.827e-03 mean_abs=2.712e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43   check A10e_all           block=256  max_abs=2.827e-03 mean_abs=2.708e-04 max_rel=8.023e-04  PASS
+2026/11/24 07:21:43 
+2026/11/24 07:21:43   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:43   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43 
+2026/11/24 07:21:43 === dist=peaked causal  B=4 H=32 N=2048 D=128  (Q/K/V/O 67.1 MB each in fp16, 137.51 GFLOP) ===
+2026/11/24 07:21:43   check A8_exp2            block=128  max_abs=4.041e-03 mean_abs=2.800e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43   check A9_exp2_sync       block=128  max_abs=4.041e-03 mean_abs=2.800e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43   check A10a_async_half    block=128  max_abs=4.041e-03 mean_abs=2.798e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43   check A10b_ldsm_x4       block=128  max_abs=4.041e-03 mean_abs=2.800e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43   check A10c_br128         block=256  max_abs=4.041e-03 mean_abs=2.800e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43   check A10d_br128_x4      block=256  max_abs=4.041e-03 mean_abs=2.800e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43   check A10e_all           block=256  max_abs=4.041e-03 mean_abs=2.798e-04 max_rel=1.237e-03  PASS
+2026/11/24 07:21:43 
+2026/11/24 07:21:43   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:21:43   A8_exp2              128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A9_exp2_sync         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10a_async_half      128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10b_ldsm_x4         128          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10c_br128           256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10d_br128_x4        256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43   A10e_all             256          nan          nan          nan      nan      nan       nan
+2026/11/24 07:21:43 
+2026/11/24 07:21:43 Done. /home/sachi/final/out/check/attn_check.csv
+2026/11/24 07:21:43 exit=0

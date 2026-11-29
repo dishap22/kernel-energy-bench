@@ -1,0 +1,98 @@
+2026/11/24 16:41:51 $ run.py layer_prefill --no-graph
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 3 repeats -> at most ~3.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/layer_1_layer_prefill.csv
+
+=== layer_prefill M=4 N=2048 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 76 -> 75 C in 31 s (levelled off)
+  rep 0  unfused_A9                  19977.9 us   6961.402 mJ  348.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  fused_A10d_br128_x4         18562.4 us   6485.370 mJ  349.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  fused_A9                    18758.4 us   6557.728 mJ  349.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  fused_A9                    18760.4 us   6554.860 mJ  349.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  fused_A10d_br128_x4         18538.9 us   6487.486 mJ  349.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  unfused_A9                  19971.3 us   6972.088 mJ  349.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  fused_A9                    18854.3 us   6617.973 mJ  351.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  fused_A10d_br128_x4         18561.2 us   6482.027 mJ  349.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  unfused_A9                  19969.4 us   6976.323 mJ  349.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  fused_A10d_br128_x4         18561.2     6485.370      349.4     0.0  SwPowerCap, sm_clock_drift
+     4x2048  fused_A9                    18760.4     6557.728      349.6     0.0  SwPowerCap, sm_clock_drift
+     4x2048  unfused_A9                  19971.3     6972.088      349.1     0.0  SwPowerCap, sm_clock_drift
+
+Saved 9 rows to /home/sachi/final/out_keb/layer_1_layer_prefill.csv
+2026/11/24 16:44:21 $ run.py layer_prefill_llama --no-graph
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 3 repeats -> at most ~3.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/layer_2_layer_prefill_llama.csv
+
+=== layer_prefill_llama M=4 N=2048 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 73 -> 74 C in 33 s (levelled off)
+  rep 0  unfused_A9                  19925.8 us   6905.861 mJ  346.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  fused_A10d_br128_x4         17880.7 us   6282.514 mJ  351.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  fused_A9                    18112.9 us   6327.926 mJ  349.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  fused_A9                    18135.2 us   6334.715 mJ  349.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  fused_A10d_br128_x4         17901.0 us   6282.139 mJ  350.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  unfused_A9                  19847.0 us   6911.356 mJ  348.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  fused_A9                    18116.8 us   6331.924 mJ  349.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  fused_A10d_br128_x4         17832.2 us   6223.491 mJ  349.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  unfused_A9                  19895.5 us   6966.851 mJ  350.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  fused_A10d_br128_x4         17880.7     6282.139      350.9     0.0  SwPowerCap, sm_clock_drift
+     4x2048  fused_A9                    18116.8     6331.924      349.4     0.0  SwPowerCap, sm_clock_drift
+     4x2048  unfused_A9                  19895.5     6911.356      348.2     0.0  SwPowerCap, sm_clock_drift
+
+Saved 9 rows to /home/sachi/final/out_keb/layer_2_layer_prefill_llama.csv
+weights: real Llama-2-7B layer 0 from /home/sachi/final/llama_l0 (fp16), 8192 real token embeddings as input (rms 0.0164)
+2026/11/24 16:46:58 $ run.py layer_decode --no-graph
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 3 repeats -> at most ~3.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/layer_3_layer_decode.csv
+
+=== layer_decode M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 68 -> 73 C in 72 s (levelled off)
+  rep 0  D4_gqa                       1730.0 us    538.981 mJ  311.5 W     0.0 GB/s  
+  rep 0  D7_fp8_unroll2               1098.0 us    361.701 mJ  329.4 W     0.0 GB/s  launch_bound
+  rep 0  D6_unroll2                   1730.8 us    530.080 mJ  306.3 W     0.0 GB/s  
+  rep 1  D6_unroll2                   1730.7 us    531.301 mJ  307.0 W     0.0 GB/s  
+  rep 1  D7_fp8_unroll2               1098.1 us    358.009 mJ  326.0 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1730.1 us    535.420 mJ  309.5 W     0.0 GB/s  
+  rep 2  D6_unroll2                   1730.8 us    536.711 mJ  310.1 W     0.0 GB/s  
+  rep 2  D7_fp8_unroll2               1098.1 us    358.695 mJ  326.7 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1730.0 us    536.024 mJ  309.8 W     0.0 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1098.1      358.695      326.7     0.0  launch_bound
+    16x4096  D4_gqa                       1730.0      536.024      309.8     0.0  
+    16x4096  D6_unroll2                   1730.8      531.301      307.0     0.0  
+
+Saved 9 rows to /home/sachi/final/out_keb/layer_3_layer_decode.csv
+2026/11/24 16:50:04 $ run.py layer_decode_llama --no-graph
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 3 repeats -> at most ~3.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/layer_4_layer_decode_llama.csv
+
+=== layer_decode_llama M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 71 -> 73 C in 34 s (levelled off)
+  rep 0  D4_gqa                       1730.0 us    535.486 mJ  309.5 W     0.0 GB/s  
+  rep 0  D7_fp8_unroll2               1098.2 us    354.455 mJ  322.8 W     0.0 GB/s  launch_bound
+  rep 0  D6_unroll2                   1730.7 us    525.981 mJ  303.9 W     0.0 GB/s  
+  rep 1  D6_unroll2                   1730.6 us    528.411 mJ  305.3 W     0.0 GB/s  
+  rep 1  D7_fp8_unroll2               1098.2 us    355.237 mJ  323.5 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1730.1 us    532.733 mJ  307.9 W     0.0 GB/s  
+  rep 2  D6_unroll2                   1730.6 us    534.170 mJ  308.7 W     0.0 GB/s  
+  rep 2  D7_fp8_unroll2               1098.1 us    355.992 mJ  324.2 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1730.1 us    532.369 mJ  307.7 W     0.0 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1098.2      355.237      323.5     0.0  launch_bound
+    16x4096  D4_gqa                       1730.1      532.733      307.9     0.0  
+    16x4096  D6_unroll2                   1730.6      528.411      305.3     0.0  
+
+Saved 9 rows to /home/sachi/final/out_keb/layer_4_layer_decode_llama.csv
+weights: real Llama-2-7B layer 0 from /home/sachi/final/llama_l0 (fp16), 8192 real token embeddings as input (rms 0.0164)
