@@ -1,0 +1,45 @@
+2026/11/24 07:15:47 start: budget 170 min, sm_89, NVIDIA L40S
+2026/11/24 07:15:47 skip probe (done earlier)
+2026/11/24 07:15:48 === build (~10 min) temp 23 C
+2026/11/24 07:18:37 === build done in 2 min
+2026/11/24 07:21:23 soak 166s: 23 -> 74 C, stable, power 349.77 W, sm 2310 MHz
+2026/11/24 07:21:23 === check (~4 min) temp 66 C
+2026/11/24 07:21:43 attention checks: 0 failing rows (should be 0; failing rungs are left out of the layer stage)
+2026/11/24 07:21:43 === check done in 0 min
+2026/11/24 07:21:43 === attn10 (~15 min) temp 54 C
+2026/11/24 07:23:29 soak 106s: 54 -> 75 C, stable, power 349.51 W, sm 1215 MHz
+2026/11/24 07:43:27 best A10 rung at the layer shape (D=128, S=2048, causal): 13
+2026/11/24 07:43:27 === attn10 done in 21 min
+2026/11/24 07:43:27 === decode8 (~12 min) temp 65 C
+2026/11/24 07:44:42 soak 75s: 65 -> 75 C, stable, power 349.29 W, sm 1215 MHz
+2026/11/24 07:51:35 === decode8 done in 8 min
+2026/11/24 07:51:35 === layer_fused (~10 min) temp 67 C
+2026/11/24 07:52:50 soak 75s: 66 -> 75 C, stable, power 349.11 W, sm 1215 MHz
+2026/11/24 08:00:54 === layer_fused done in 9 min
+2026/11/24 08:00:54 === coloc_new (~15 min) temp 66 C
+2026/11/24 08:02:09 soak 75s: 66 -> 76 C, stable, power 349.83 W, sm 1215 MHz
+2026/11/24 08:07:58 === coloc_new done in 7 min
+2026/11/24 08:07:58 === dyn_split (~12 min) temp 67 C
+2026/11/24 08:09:13 soak 75s: 67 -> 75 C, stable, power 328.29 W, sm 1905 MHz
+2026/11/24 08:16:52 === dyn_split done in 8 min
+2026/11/24 08:16:52 === layer_real (~15 min) temp 68 C
+2026/11/24 08:21:17 soak 135s: 33 -> 64 C, stable, power 196.29 W, sm 2520 MHz
+2026/11/24 08:31:10 === layer_real done in 14 min
+2026/11/24 08:31:10 === pair_coloc (~8 min) temp 66 C
+2026/11/24 08:32:25 soak 75s: 66 -> 76 C, stable, power 349.52 W, sm 1875 MHz
+2026/11/24 08:36:09 === pair_coloc done in 4 min
+2026/11/24 08:36:09 === coloc_tail (~16 min) temp 67 C
+2026/11/24 08:37:24 soak 75s: 66 -> 75 C, stable, power 349.52 W, sm 2205 MHz
+2026/11/24 08:41:45 === coloc_tail done in 5 min
+2026/11/24 08:41:45 === ncu_full (~20 min) temp 68 C
+2026/11/24 08:46:03 === ncu_full done in 4 min
+2026/11/24 08:46:30 === clk_switch (~3 min) temp 31 C
+2026/11/24 08:46:41 === clk_switch done in 0 min
+2026/11/24 08:47:08 === layer_clk (~12 min) temp 30 C
+2026/11/24 08:55:13 === layer_clk done in 8 min
+2026/11/24 08:55:39 === decode_clk (~12 min) temp 45 C
+2026/11/24 09:01:02 === decode_clk done in 5 min
+2026/11/24 09:01:29 === softmax_blk (~8 min) temp 38 C
+2026/11/24 09:03:30 soak 121s: 38 -> 74 C, time cap, power 349.79 W, sm 1230 MHz
+2026/11/24 09:09:49 === softmax_blk done in 8 min
+2026/11/24 09:10:16 finished. Send back: /home/sachi/final/final_results_L40S.tgz

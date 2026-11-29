@@ -1,0 +1,166 @@
+2026/11/24 19:00:10 $ run.py layer_decode --no-graph --sm-clocks default,1800,1500,1200 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 3 repeats x 4 GPU settings -> at most ~8.2 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/layer_clk_1_layer_clk.csv
+
+##### SM clock unlocked, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 33 -> 50 C in 61 s (time limit reached)
+  rep 0  D4_gqa                       1731.1 us    471.449 mJ  272.3 W     0.0 GB/s  
+  rep 0  D7_fp8_unroll2               1101.5 us    315.467 mJ  286.4 W     0.0 GB/s  launch_bound
+  rep 0  D6_unroll2                   1730.1 us    471.445 mJ  272.5 W     0.0 GB/s  
+  rep 1  D6_unroll2                   1730.1 us    473.816 mJ  273.9 W     0.0 GB/s  
+  rep 1  D7_fp8_unroll2               1101.6 us    321.011 mJ  291.4 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1731.2 us    485.482 mJ  280.4 W     0.0 GB/s  
+  rep 2  D6_unroll2                   1730.1 us    481.508 mJ  278.3 W     0.0 GB/s  
+  rep 2  D7_fp8_unroll2               1101.6 us    328.134 mJ  297.9 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1731.1 us    501.006 mJ  289.4 W     0.0 GB/s  
+
+##### SM clock locked at 1800 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 58 -> 58 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1752.4 us    391.426 mJ  223.4 W     0.0 GB/s  
+  rep 0  D7_fp8_unroll2               1126.4 us    267.544 mJ  237.5 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       1754.4 us    397.831 mJ  226.8 W     0.0 GB/s  
+  rep 1  D4_gqa                       1754.4 us    398.158 mJ  226.9 W     0.0 GB/s  
+  rep 1  D6_unroll2                   1752.5 us    392.167 mJ  223.8 W     0.0 GB/s  
+  rep 1  D7_fp8_unroll2               1126.4 us    262.918 mJ  233.4 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1754.4 us    398.681 mJ  227.2 W     0.0 GB/s  
+  rep 2  D7_fp8_unroll2               1126.5 us    263.219 mJ  233.7 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   1752.4 us    393.277 mJ  224.4 W     0.0 GB/s  
+
+##### SM clock locked at 1500 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 58 -> 58 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1772.0 us    387.088 mJ  218.4 W     0.0 GB/s  launch_bound
+  rep 0  D7_fp8_unroll2               1145.8 us    259.812 mJ  226.8 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       1773.5 us    393.006 mJ  221.6 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1773.6 us    393.388 mJ  221.8 W     0.0 GB/s  launch_bound
+  rep 1  D7_fp8_unroll2               1145.8 us    259.880 mJ  226.8 W     0.0 GB/s  launch_bound
+  rep 1  D6_unroll2                   1772.0 us    387.824 mJ  218.9 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   1772.1 us    395.196 mJ  223.0 W     0.0 GB/s  launch_bound
+  rep 2  D7_fp8_unroll2               1145.9 us    260.175 mJ  227.1 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1773.6 us    393.583 mJ  221.9 W     0.0 GB/s  launch_bound
+
+##### SM clock locked at 1200 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 58 -> 58 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1802.8 us    383.571 mJ  212.8 W     0.0 GB/s  launch_bound
+  rep 0  D7_fp8_unroll2               1177.6 us    258.274 mJ  219.3 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       1805.0 us    389.323 mJ  215.7 W     0.0 GB/s  launch_bound
+  rep 1  D6_unroll2                   1803.0 us    383.448 mJ  212.7 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1804.9 us    389.314 mJ  215.7 W     0.0 GB/s  launch_bound
+  rep 1  D7_fp8_unroll2               1177.5 us    258.259 mJ  219.3 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1804.9 us    389.444 mJ  215.8 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   1802.9 us    390.989 mJ  216.9 W     0.0 GB/s  launch_bound
+  rep 2  D7_fp8_unroll2               1177.5 us    258.484 mJ  219.5 W     0.0 GB/s  launch_bound
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1101.6      321.011      291.4     0.0  launch_bound
+    16x4096  D6_unroll2                   1730.1      473.816      273.9     0.0  
+    16x4096  D4_gqa                       1731.1      485.482      280.4     0.0  
+
+
+##### SM clock locked at 1200 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1177.5      258.274      219.3     0.0  launch_bound
+    16x4096  D6_unroll2                   1802.9      383.571      212.8     0.0  launch_bound
+    16x4096  D4_gqa                       1804.9      389.323      215.7     0.0  launch_bound
+
+
+##### SM clock locked at 1500 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1145.8      259.880      226.8     0.0  launch_bound
+    16x4096  D6_unroll2                   1772.0      387.824      218.9     0.0  launch_bound
+    16x4096  D4_gqa                       1773.6      393.388      221.8     0.0  launch_bound
+
+
+##### SM clock locked at 1800 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1126.4      263.219      233.7     0.0  launch_bound
+    16x4096  D6_unroll2                   1752.4      392.167      223.8     0.0  
+    16x4096  D4_gqa                       1754.4      398.158      226.9     0.0  
+
+Saved 36 rows to /home/sachi/final/out_keb/layer_clk_1_layer_clk.csv
+2026/11/24 19:10:37 $ run.py layer_prefill --no-graph --variants unfused_A9 --sm-clocks default,1800,1500,1200 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+1 variants x 1 shapes x 3 repeats x 4 GPU settings -> at most ~5.4 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/layer_clk_2_layer_clk.csv
+
+##### SM clock unlocked, default power limit
+
+=== layer_prefill M=4 N=2048 ===
+  1 variants passed the correctness check; calibrating
+  heat soak: 42 -> 66 C in 60 s (time limit reached)
+  rep 0  unfused_A9                  19537.0 us   6819.869 mJ  349.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  unfused_A9                  19883.7 us   6931.781 mJ  348.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  unfused_A9                  19881.0 us   7035.519 mJ  353.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+##### SM clock locked at 1800 MHz, default power limit
+
+=== layer_prefill M=4 N=2048 ===
+  1 variants passed the correctness check; calibrating
+  heat soak: 71 -> 74 C in 38 s (levelled off)
+  rep 0  unfused_A9                  19952.1 us   6888.208 mJ  345.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  unfused_A9                  19938.1 us   6897.914 mJ  346.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  unfused_A9                  19939.9 us   7020.762 mJ  352.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1500 MHz, default power limit
+
+=== layer_prefill M=4 N=2048 ===
+  1 variants passed the correctness check; calibrating
+  heat soak: 73 -> 74 C in 32 s (levelled off)
+  rep 0  unfused_A9                  19948.2 us   6997.554 mJ  350.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  unfused_A9                  19936.3 us   6995.365 mJ  350.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  unfused_A9                  19941.9 us   6992.023 mJ  350.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1200 MHz, default power limit
+
+=== layer_prefill M=4 N=2048 ===
+  1 variants passed the correctness check; calibrating
+  heat soak: 74 -> 74 C in 31 s (levelled off)
+  rep 0  unfused_A9                  20023.9 us   7111.153 mJ  355.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  unfused_A9                  20023.5 us   6969.400 mJ  348.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  unfused_A9                  20034.1 us   6971.867 mJ  348.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  unfused_A9                  19881.0     6931.781      349.1     0.0  SwPowerCap, sm_clock_drift
+
+
+##### SM clock locked at 1200 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  unfused_A9                  20023.9     6971.867      348.1     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+
+##### SM clock locked at 1500 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  unfused_A9                  19941.9     6995.365      350.8     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+
+##### SM clock locked at 1800 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  unfused_A9                  19939.9     6897.914      346.0     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+Saved 12 rows to /home/sachi/final/out_keb/layer_clk_2_layer_clk.csv

@@ -1,0 +1,93 @@
+2026/11/24 07:15:48 $ make -C /home/sachi/final/attention ARCHS=89 NVCC=nvcc
+2026/11/24 07:15:48 make: Entering directory '/home/sachi/final/attention'
+2026/11/24 07:15:48 nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include -o build/attention_bench src/main.cu src/kernels.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+2026/11/24 07:15:49 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+2026/11/24 07:15:49 src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:15:49   122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+2026/11/24 07:15:49       |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+2026/11/24 07:15:49 /usr/local/cuda-13.1/include/nvml.h:5873:40: note: declared here
+2026/11/24 07:15:49  5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+2026/11/24 07:15:49       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:15:49 src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+2026/11/24 07:15:49 src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:15:49   127 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+2026/11/24 07:15:49       |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:15:49 /usr/local/cuda-13.1/include/nvml.h:5705:40: note: declared here
+2026/11/24 07:15:49  5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+2026/11/24 07:15:49       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:01 make: Leaving directory '/home/sachi/final/attention'
+2026/11/24 07:17:01 exit=0
+2026/11/24 07:17:01 $ make -C /home/sachi/final/smthrottle ARCHS=89 NVCC=nvcc
+2026/11/24 07:17:01 make: Entering directory '/home/sachi/final/smthrottle'
+2026/11/24 07:17:01 nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include -o build/smthrottle src/main.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+2026/11/24 07:17:02 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+2026/11/24 07:17:02 src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:17:02   122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+2026/11/24 07:17:02       |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+2026/11/24 07:17:02 /usr/local/cuda-13.1/include/nvml.h:5873:40: note: declared here
+2026/11/24 07:17:02  5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+2026/11/24 07:17:02       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:02 src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+2026/11/24 07:17:02 src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:17:02   127 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+2026/11/24 07:17:02       |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:02 /usr/local/cuda-13.1/include/nvml.h:5705:40: note: declared here
+2026/11/24 07:17:02  5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+2026/11/24 07:17:02       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:03 nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include -o build/decode_bench src/decode_main.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+2026/11/24 07:17:11 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+2026/11/24 07:17:11 src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:17:11   122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+2026/11/24 07:17:11       |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+2026/11/24 07:17:11 /usr/local/cuda-13.1/include/nvml.h:5873:40: note: declared here
+2026/11/24 07:17:11  5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+2026/11/24 07:17:11       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:11 src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+2026/11/24 07:17:11 src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:17:11   127 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+2026/11/24 07:17:11       |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:11 /usr/local/cuda-13.1/include/nvml.h:5705:40: note: declared here
+2026/11/24 07:17:11  5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+2026/11/24 07:17:11       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:13 make: Leaving directory '/home/sachi/final/smthrottle'
+2026/11/24 07:17:13 exit=0
+2026/11/24 07:17:13 $ make -C /home/sachi/final/block ARCHS=89 NVCC=nvcc
+2026/11/24 07:17:13 make: Entering directory '/home/sachi/final/block'
+2026/11/24 07:17:13 nvcc -O3 -std=c++17 -lineinfo -Xcompiler -pthread -I/usr/local/cuda-13.1/include -gencode arch=compute_89,code=sm_89 -o build/block_bench src/main.cu src/attn/kernels.cu -L/usr/local/cuda-13.1/lib64 -L/usr/local/cuda-13.1/lib -lcublas -lcublasLt -Xlinker -rpath=/usr/local/cuda-13.1/lib64 -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+2026/11/24 07:17:21 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+2026/11/24 07:17:21 src/energy.cuh:125:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:17:21   125 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+2026/11/24 07:17:21       |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+2026/11/24 07:17:21 /usr/local/cuda-13.1/include/nvml.h:5873:40: note: declared here
+2026/11/24 07:17:21  5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+2026/11/24 07:17:21       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:21 src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+2026/11/24 07:17:21 src/energy.cuh:130:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:17:21   130 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+2026/11/24 07:17:21       |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:17:21 /usr/local/cuda-13.1/include/nvml.h:5705:40: note: declared here
+2026/11/24 07:17:21  5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+2026/11/24 07:17:21       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:18:32 make: Leaving directory '/home/sachi/final/block'
+2026/11/24 07:18:32 exit=0
+2026/11/24 07:18:32 $ make -C /home/sachi/final/softmax ARCHS=89 NVCC=nvcc
+2026/11/24 07:18:32 make: Entering directory '/home/sachi/final/softmax'
+2026/11/24 07:18:32 nvcc -O3 -std=c++14 -lineinfo -Xcompiler -pthread -gencode arch=compute_89,code=sm_89 -I/usr/local/cuda-13.1/include -o build/softmax_bench src/main.cu src/kernels.cu -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+2026/11/24 07:18:33 src/energy.cuh: In member function ‘long long unsigned int EnergyMeter::throttle_mask()’:
+2026/11/24 07:18:33 src/energy.cuh:122:52: warning: ‘nvmlReturn_t nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t, long long unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:18:33   122 |         if (ok) nvmlDeviceGetCurrentClocksThrottleReasons(dev, &r);
+2026/11/24 07:18:33       |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+2026/11/24 07:18:33 /usr/local/cuda-13.1/include/nvml.h:5873:40: note: declared here
+2026/11/24 07:18:33  5873 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetCurrentClocksThrottleReasons(nvmlDevice_t device, unsigned long long *clocksThrottleReasons);
+2026/11/24 07:18:33       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:18:33 src/energy.cuh: In member function ‘unsigned int EnergyMeter::temp_c()’:
+2026/11/24 07:18:33 src/energy.cuh:127:35: warning: ‘nvmlReturn_t nvmlDeviceGetTemperature(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned int*)’ is deprecated [-Wdeprecated-declarations]
+2026/11/24 07:18:33   127 |         if (ok) nvmlDeviceGetTemperature(dev, NVML_TEMPERATURE_GPU, &t);
+2026/11/24 07:18:33       |           ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:18:33 /usr/local/cuda-13.1/include/nvml.h:5705:40: note: declared here
+2026/11/24 07:18:33  5705 | DEPRECATED(13.0) nvmlReturn_t DECLDIR nvmlDeviceGetTemperature(nvmlDevice_t device, nvmlTemperatureSensors_t sensorType, unsigned int *temp);
+2026/11/24 07:18:33       |                                        ^~~~~~~~~~~~~~~~~~~~~~~~
+2026/11/24 07:18:36 make: Leaving directory '/home/sachi/final/softmax'
+2026/11/24 07:18:36 exit=0
+2026/11/24 07:18:36 $ nvcc -O2 -std=c++17 -arch=sm_89 -o /home/sachi/final/build/clk_switch /home/sachi/final/tools/clk_switch.cu -I/usr/local/cuda-13.1/include -L/usr/local/cuda-13.1/lib64/stubs -lnvidia-ml
+2026/11/24 07:18:37 exit=0

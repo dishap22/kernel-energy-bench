@@ -1,0 +1,212 @@
+2026/11/24 15:18:31 $ run.py attn_d64 --shapes 4x4096
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+17 variants x 1 shapes x 3 repeats -> at most ~12.2 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/attn_d64_1_attn_d64.csv
+
+=== attn_d64 M=4 N=4096 ===
+  17 variants passed the correctness check; calibrating
+  heat soak: 53 -> 59 C in 35 s (levelled off)
+  rep 0  A2_unfused_best             41749.6 us  14174.979 mJ  339.5 W     6.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10e_all                     3724.5 us   1304.298 mJ  350.2 W    72.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A3_fused_row                45152.7 us  15795.569 mJ  349.8 W     5.9 GB/s  SwPowerCap
+  rep 0  torch_cudnn_fp16             2982.3 us   1044.731 mJ  350.3 W    90.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10a_async_half              4458.2 us   1565.227 mJ  351.1 W    60.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A1_tiled_gemm              113111.1 us  38117.209 mJ  337.0 W     2.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A9_exp2_sync                 4356.3 us   1517.284 mJ  348.3 W    61.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A5_wmma                      8161.0 us   2837.030 mJ  347.6 W    32.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10b_ldsm_x4                 4208.4 us   1475.014 mJ  350.5 W    63.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_flash_fp16             3503.0 us   1228.163 mJ  350.6 W    76.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A6_mma_regs                  4894.3 us   1713.646 mJ  350.1 W    54.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A7_cp_async                  5257.7 us   1833.516 mJ  348.7 W    51.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A8_exp2                      4705.9 us   1651.277 mJ  350.9 W    57.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A4_fused_tiled              18763.6 us   6338.498 mJ  337.8 W    14.3 GB/s  SwPowerCap
+  rep 0  A0_naive_unfused           357263.9 us 101951.964 mJ  285.4 W     0.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10d_br128_x4                3714.0 us   1308.688 mJ  352.4 W    72.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10c_br128                   3898.0 us   1368.707 mJ  351.1 W    68.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A5_wmma                      8147.6 us   2836.513 mJ  348.1 W    32.9 GB/s  SwPowerCap
+  rep 1  A2_unfused_best             42078.3 us  14393.719 mJ  342.1 W     6.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A8_exp2                      4743.2 us   1666.102 mJ  351.3 W    56.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10c_br128                   3903.1 us   1368.442 mJ  350.6 W    68.8 GB/s  SwPowerCap
+  rep 1  A6_mma_regs                  4875.4 us   1698.711 mJ  348.4 W    55.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A1_tiled_gemm              112971.1 us  38141.198 mJ  337.6 W     2.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A9_exp2_sync                 4353.8 us   1530.371 mJ  351.5 W    61.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A4_fused_tiled              18761.2 us   6351.000 mJ  338.5 W    14.3 GB/s  SwPowerCap
+  rep 1  A10e_all                     3796.7 us   1325.870 mJ  349.2 W    70.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10a_async_half              4473.7 us   1565.082 mJ  349.8 W    60.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A3_fused_row                45291.3 us  15793.791 mJ  348.7 W     5.9 GB/s  SwPowerCap
+  rep 1  torch_flash_fp16             3502.1 us   1228.445 mJ  350.8 W    76.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A7_cp_async                  5227.9 us   1833.037 mJ  350.6 W    51.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10d_br128_x4                3717.7 us   1307.469 mJ  351.7 W    72.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A0_naive_unfused           357261.3 us 102196.107 mJ  286.0 W     0.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10b_ldsm_x4                 4228.7 us   1474.920 mJ  348.8 W    63.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_cudnn_fp16             3004.7 us   1054.168 mJ  350.8 W    89.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_cudnn_fp16             2984.0 us   1044.879 mJ  350.2 W    90.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A2_unfused_best             42086.5 us  14585.570 mJ  346.6 W     6.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A8_exp2                      4740.4 us   1665.411 mJ  351.3 W    56.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A0_naive_unfused           357542.1 us 103809.571 mJ  290.3 W     0.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A9_exp2_sync                 4341.4 us   1516.656 mJ  349.3 W    61.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A7_cp_async                  5260.4 us   1832.960 mJ  348.4 W    51.0 GB/s  SwPowerCap
+  rep 2  A5_wmma                      8157.6 us   2837.227 mJ  347.8 W    32.9 GB/s  SwPowerCap
+  rep 2  A6_mma_regs                  4878.5 us   1699.250 mJ  348.3 W    55.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10b_ldsm_x4                 4201.8 us   1475.130 mJ  351.1 W    63.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A4_fused_tiled              18757.4 us   6330.883 mJ  337.5 W    14.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10e_all                     3797.7 us   1337.374 mJ  352.1 W    70.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10c_br128                   3896.3 us   1368.591 mJ  351.2 W    68.9 GB/s  SwPowerCap
+  rep 2  A3_fused_row                45277.8 us  15796.773 mJ  348.9 W     5.9 GB/s  SwPowerCap
+  rep 2  A10a_async_half              4465.3 us   1551.797 mJ  347.5 W    60.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A1_tiled_gemm              113011.8 us  37810.154 mJ  334.6 W     2.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10d_br128_x4                3721.7 us   1295.926 mJ  348.2 W    72.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_flash_fp16             3512.3 us   1228.525 mJ  349.8 W    76.4 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x4096  torch_cudnn_fp16             2984.0     1044.879      350.3    90.0  SwPowerCap, sm_clock_drift
+     4x4096  torch_flash_fp16             3503.0     1228.445      350.6    76.6  SwPowerCap, sm_clock_drift
+     4x4096  A10d_br128_x4                3717.7     1307.469      351.7    72.2  SwPowerCap, sm_clock_drift
+     4x4096  A10e_all                     3796.7     1325.870      350.2    70.7  SwPowerCap, sm_clock_drift
+     4x4096  A10c_br128                   3898.0     1368.591      351.1    68.9  SwPowerCap, sm_clock_drift
+     4x4096  A10b_ldsm_x4                 4208.4     1475.014      350.5    63.8  SwPowerCap, sm_clock_drift
+     4x4096  A9_exp2_sync                 4353.8     1517.284      349.3    61.7  SwPowerCap, sm_clock_drift
+     4x4096  A10a_async_half              4465.3     1565.082      349.8    60.1  SwPowerCap, sm_clock_drift
+     4x4096  A8_exp2                      4740.4     1665.411      351.3    56.6  SwPowerCap, sm_clock_drift
+     4x4096  A6_mma_regs                  4878.5     1699.250      348.4    55.0  SwPowerCap, sm_clock_drift
+     4x4096  A7_cp_async                  5257.7     1833.037      348.7    51.1  SwPowerCap, sm_clock_drift
+     4x4096  A5_wmma                      8157.6     2837.030      347.8    32.9  SwPowerCap, sm_clock_drift
+     4x4096  A4_fused_tiled              18761.2     6338.498      337.8    14.3  SwPowerCap, sm_clock_drift
+     4x4096  A2_unfused_best             42078.3    14393.719      342.1     6.4  SwPowerCap, sm_clock_drift
+     4x4096  A3_fused_row                45277.8    15795.569      348.9     5.9  SwPowerCap
+     4x4096  A1_tiled_gemm              113011.8    38117.209      337.0     2.4  SwPowerCap, sm_clock_drift
+     4x4096  A0_naive_unfused           357263.9   102196.107      286.0     0.8  SwPowerCap, sm_clock_drift
+
+Saved 51 rows to /home/sachi/final/out_keb/attn_d64_1_attn_d64.csv
+2026/11/24 15:30:53 $ run.py attn_d64 --shapes 4x1024 --variants A9*,A10*,torch*
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+8 variants x 1 shapes x 3 repeats -> at most ~6.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/attn_d64_2_attn_d64.csv
+
+=== attn_d64 M=4 N=1024 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 74 -> 75 C in 31 s (levelled off)
+  rep 0  A10d_br128_x4                 244.6 us     85.843 mJ  351.0 W   274.4 GB/s  SwPowerCap
+  rep 0  A10a_async_half               270.4 us     94.102 mJ  348.1 W   248.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10e_all                      229.8 us     79.544 mJ  346.1 W   292.0 GB/s  SwPowerCap
+  rep 0  A10b_ldsm_x4                  251.9 us     88.184 mJ  350.0 W   266.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A9_exp2_sync                  259.0 us     90.542 mJ  349.5 W   259.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10c_br128                    256.0 us     89.545 mJ  349.8 W   262.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_cudnn_fp16              180.0 us     62.886 mJ  349.3 W   372.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_flash_fp16              207.5 us     71.345 mJ  343.8 W   323.4 GB/s  SwPowerCap
+  rep 1  A10a_async_half               270.3 us     94.069 mJ  348.1 W   248.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10d_br128_x4                 244.4 us     84.993 mJ  347.7 W   274.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A9_exp2_sync                  259.3 us     90.557 mJ  349.3 W   258.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10c_br128                    254.7 us     88.423 mJ  347.2 W   263.5 GB/s  SwPowerCap
+  rep 1  A10b_ldsm_x4                  252.1 us     88.191 mJ  349.9 W   266.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10e_all                      231.4 us     80.774 mJ  349.1 W   290.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_flash_fp16              207.7 us     71.424 mJ  343.9 W   323.1 GB/s  SwPowerCap
+  rep 1  torch_cudnn_fp16              180.9 us     62.935 mJ  347.8 W   370.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10e_all                      230.8 us     79.974 mJ  346.5 W   290.8 GB/s  SwPowerCap
+  rep 2  A10b_ldsm_x4                  252.2 us     88.197 mJ  349.7 W   266.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10c_br128                    256.2 us     89.651 mJ  349.9 W   261.9 GB/s  SwPowerCap
+  rep 2  torch_flash_fp16              208.8 us     73.459 mJ  351.8 W   321.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10a_async_half               270.2 us     94.116 mJ  348.4 W   248.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10d_br128_x4                 244.3 us     85.814 mJ  351.3 W   274.7 GB/s  SwPowerCap
+  rep 2  torch_cudnn_fp16              180.7 us     62.938 mJ  348.4 W   371.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A9_exp2_sync                  258.5 us     90.537 mJ  350.3 W   259.6 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x1024  torch_cudnn_fp16              180.7       62.935      348.4   371.5  SwPowerCap, sm_clock_drift
+     4x1024  torch_flash_fp16              207.7       71.424      343.9   323.1  SwPowerCap, sm_clock_drift
+     4x1024  A10e_all                      230.8       79.974      346.5   290.8  SwPowerCap, sm_clock_drift
+     4x1024  A10d_br128_x4                 244.4       85.814      351.0   274.5  SwPowerCap, sm_clock_drift
+     4x1024  A10b_ldsm_x4                  252.1       88.191      349.9   266.2  SwPowerCap, sm_clock_drift
+     4x1024  A10c_br128                    256.0       89.545      349.8   262.1  SwPowerCap, sm_clock_drift
+     4x1024  A9_exp2_sync                  259.0       90.542      349.5   259.1  SwPowerCap, sm_clock_drift
+     4x1024  A10a_async_half               270.3       94.102      348.1   248.3  SwPowerCap, sm_clock_drift
+
+Saved 24 rows to /home/sachi/final/out_keb/attn_d64_2_attn_d64.csv
+2026/11/24 15:36:35 $ run.py attn_d64 --shapes 4x2048 --variants A9*,A10*,torch*
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+8 variants x 1 shapes x 3 repeats -> at most ~6.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/attn_d64_3_attn_d64.csv
+
+=== attn_d64 M=4 N=2048 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 73 -> 74 C in 31 s (levelled off)
+  rep 0  A10d_br128_x4                1034.4 us    361.382 mJ  349.4 W   129.8 GB/s  SwPowerCap
+  rep 0  A10a_async_half              1183.1 us    410.914 mJ  347.3 W   113.4 GB/s  SwPowerCap
+  rep 0  A10e_all                     1013.3 us    355.329 mJ  350.7 W   132.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10b_ldsm_x4                 1111.0 us    389.092 mJ  350.2 W   120.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A9_exp2_sync                 1143.3 us    398.001 mJ  348.1 W   117.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10c_br128                   1077.7 us    375.944 mJ  348.8 W   124.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_cudnn_fp16              802.3 us    279.623 mJ  348.5 W   167.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_flash_fp16              934.4 us    324.561 mJ  347.3 W   143.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10a_async_half              1185.7 us    414.926 mJ  349.9 W   113.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10d_br128_x4                1033.7 us    361.224 mJ  349.4 W   129.8 GB/s  SwPowerCap
+  rep 1  A9_exp2_sync                 1141.5 us    398.123 mJ  348.8 W   117.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10c_br128                   1077.0 us    375.942 mJ  349.1 W   124.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10b_ldsm_x4                 1111.7 us    389.051 mJ  350.0 W   120.7 GB/s  SwPowerCap
+  rep 1  A10e_all                     1013.5 us    355.323 mJ  350.6 W   132.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_flash_fp16              934.0 us    324.688 mJ  347.6 W   143.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_cudnn_fp16              805.0 us    282.111 mJ  350.4 W   166.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10e_all                     1011.5 us    355.198 mJ  351.2 W   132.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10b_ldsm_x4                 1111.8 us    389.185 mJ  350.0 W   120.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10c_br128                   1076.0 us    376.045 mJ  349.5 W   124.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_flash_fp16              934.0 us    327.631 mJ  350.8 W   143.7 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10a_async_half              1185.0 us    414.860 mJ  350.1 W   113.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10d_br128_x4                1033.6 us    361.296 mJ  349.6 W   129.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_cudnn_fp16              804.8 us    282.466 mJ  351.0 W   166.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A9_exp2_sync                 1140.5 us    401.346 mJ  351.9 W   117.7 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  torch_cudnn_fp16              804.8      282.111      350.4   166.8  SwPowerCap, sm_clock_drift
+     4x2048  torch_flash_fp16              934.0      324.688      347.6   143.7  SwPowerCap, sm_clock_drift
+     4x2048  A10e_all                     1013.3      355.323      350.7   132.5  SwPowerCap, sm_clock_drift
+     4x2048  A10d_br128_x4                1033.7      361.296      349.4   129.8  SwPowerCap, sm_clock_drift
+     4x2048  A10c_br128                   1077.0      375.944      349.1   124.6  SwPowerCap, sm_clock_drift
+     4x2048  A10b_ldsm_x4                 1111.7      389.092      350.0   120.7  SwPowerCap, sm_clock_drift
+     4x2048  A9_exp2_sync                 1141.5      398.123      348.8   117.6  SwPowerCap, sm_clock_drift
+     4x2048  A10a_async_half              1185.0      414.860      349.9   113.3  SwPowerCap, sm_clock_drift
+
+Saved 24 rows to /home/sachi/final/out_keb/attn_d64_3_attn_d64.csv
+2026/11/24 15:42:24 $ run.py attn_d64 --shapes 4x8192 --variants A9*,A10*,torch*
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+8 variants x 1 shapes x 3 repeats -> at most ~6.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/attn_d64_4_attn_d64.csv
+
+=== attn_d64 M=4 N=8192 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 76 -> 75 C in 33 s (levelled off)
+  rep 0  A10d_br128_x4               14084.2 us   4934.314 mJ  350.3 W    38.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10a_async_half             17237.3 us   5989.124 mJ  347.4 W    31.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10e_all                    14568.5 us   5085.059 mJ  349.0 W    36.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10b_ldsm_x4                16276.4 us   5715.181 mJ  351.1 W    33.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A9_exp2_sync                16684.4 us   5824.836 mJ  349.1 W    32.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10c_br128                  14773.5 us   5187.950 mJ  351.2 W    36.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_cudnn_fp16            11462.2 us   4026.332 mJ  351.3 W    46.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  torch_flash_fp16            13436.5 us   4704.127 mJ  350.1 W    40.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10a_async_half             17237.9 us   6042.013 mJ  350.5 W    31.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10d_br128_x4               14061.3 us   4933.428 mJ  350.8 W    38.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A9_exp2_sync                16654.9 us   5828.577 mJ  350.0 W    32.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10c_br128                  14776.0 us   5186.464 mJ  351.0 W    36.3 GB/s  SwPowerCap
+  rep 1  A10b_ldsm_x4                16292.1 us   5716.096 mJ  350.8 W    33.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  A10e_all                    14575.6 us   5084.007 mJ  348.8 W    36.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_flash_fp16            13459.8 us   4746.525 mJ  352.6 W    39.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  torch_cudnn_fp16            11467.1 us   4027.391 mJ  351.2 W    46.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10e_all                    14531.6 us   5078.730 mJ  349.5 W    36.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10b_ldsm_x4                16243.3 us   5664.235 mJ  348.7 W    33.1 GB/s  SwPowerCap
+  rep 2  A10c_br128                  14776.1 us   5135.441 mJ  347.5 W    36.3 GB/s  SwPowerCap
+  rep 2  torch_flash_fp16            13480.4 us   4702.808 mJ  348.9 W    39.8 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10a_async_half             17228.8 us   5985.755 mJ  347.4 W    31.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A10d_br128_x4               14064.0 us   4932.508 mJ  350.7 W    38.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch_cudnn_fp16            11443.9 us   3987.959 mJ  348.5 W    46.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  A9_exp2_sync                16617.6 us   5822.917 mJ  350.4 W    32.3 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x8192  torch_cudnn_fp16            11462.2     4026.332      351.2    46.8  SwPowerCap, sm_clock_drift
+     4x8192  torch_flash_fp16            13459.8     4704.127      350.1    39.9  SwPowerCap, sm_clock_drift
+     4x8192  A10d_br128_x4               14064.0     4933.428      350.7    38.2  SwPowerCap, sm_clock_drift
+     4x8192  A10e_all                    14568.5     5084.007      349.0    36.9  SwPowerCap, sm_clock_drift
+     4x8192  A10c_br128                  14776.0     5186.464      351.0    36.3  SwPowerCap, sm_clock_drift
+     4x8192  A10b_ldsm_x4                16276.4     5715.181      350.8    33.0  SwPowerCap, sm_clock_drift
+     4x8192  A9_exp2_sync                16654.9     5824.836      350.0    32.2  SwPowerCap, sm_clock_drift
+     4x8192  A10a_async_half             17237.3     5989.124      347.4    31.1  SwPowerCap, sm_clock_drift
+
+Saved 24 rows to /home/sachi/final/out_keb/attn_d64_4_attn_d64.csv

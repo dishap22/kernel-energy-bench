@@ -43,6 +43,34 @@ __device__ __forceinline__ void ldsm_x2_trans(uint32_t& r0, uint32_t& r1, const 
 #endif
 }
 
+// Four 8x8 b16 tiles; lanes 8m..8m+7 give the row addresses of matrix m.
+__device__ __forceinline__ void ldsm_x4(uint32_t& r0, uint32_t& r1, uint32_t& r2, uint32_t& r3, const __half* p) {
+#ifdef EMU
+    emu_ldmatrix_x4(r0, r1, r2, r3, p, false);
+#elif HAVE_SM80
+    const unsigned a = (unsigned)__cvta_generic_to_shared(p);
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];\n"
+                 : "=r"(r0), "=r"(r1), "=r"(r2), "=r"(r3) : "r"(a));
+#endif
+}
+__device__ __forceinline__ void ldsm_x4_trans(uint32_t& r0, uint32_t& r1, uint32_t& r2, uint32_t& r3, const __half* p) {
+#ifdef EMU
+    emu_ldmatrix_x4(r0, r1, r2, r3, p, true);
+#elif HAVE_SM80
+    const unsigned a = (unsigned)__cvta_generic_to_shared(p);
+    asm volatile("ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16 {%0,%1,%2,%3}, [%4];\n"
+                 : "=r"(r0), "=r"(r1), "=r"(r2), "=r"(r3) : "r"(a));
+#endif
+}
+// cp.async that also allocates in L1 (.ca). A7/A8 use .cg (L2 only).
+__device__ __forceinline__ void cp_async16_ca(void* smem, const void* gmem) {
+#ifdef EMU
+    memcpy(smem, gmem, 16);
+#elif HAVE_SM80
+    const unsigned a = (unsigned)__cvta_generic_to_shared(smem);
+    asm volatile("cp.async.ca.shared.global [%0], [%1], 16;\n" ::"r"(a), "l"(gmem));
+#endif
+}
 __device__ __forceinline__ void cp_async16(void* smem, const void* gmem) {
 #ifdef EMU
     memcpy(smem, gmem, 16);
@@ -674,6 +702,202 @@ __global__ void __launch_bounds__(128) k_mma(const __half* __restrict__ Q, const
 #endif
 }
 
+// ---- A10a-e: A9 (register dataflow + exp2, sync loads) with one or more of three changes that the
+// Nsight data pointed at (each can be switched on alone, so the gain can be attributed):
+//   ASYNC  (A10a) double-buffered cp.async.ca with HALF-size K/V tiles (BC = 32): the same 18-36 KB of
+//          smem as A9, so 4 blocks/SM still fit, where A7/A8 (2 x 64-key stages, .cg) dropped to 2.
+//   X4     (A10b) ldmatrix.x4 for both K (non-trans) and V (trans): 4x fewer shared-load instructions
+//          for K than A9's 32-bit loads, 2x fewer for V.
+//   NW = 8 (A10c) 128 query rows per block (8 warps x 16 rows, 256 threads): every K/V tile in smem is
+//          used by twice as many rows, so L2->smem traffic halves; registers per thread do not change.
+// Layouts are strided so the fused transformer layer can read Q/K/V straight out of the QKV GEMM
+// output and write O already merged: element (bh, row, d) is at base + (bh/H)*sb + (bh%H)*sh + row*sr + d.
+template <int D, int NW, int BC, bool ASYNC, bool X4>
+struct Mma2Cfg {
+    static constexpr int BR = NW * 16, LDK = D + 8, STAGES = ASYNC ? 2 : 1, THREADS = NW * 32;
+    static constexpr size_t SMEM = (size_t)STAGES * 2 * BC * LDK * 2;
+    static_assert(BR % BC == 0, "query tile must be a multiple of the key tile");
+};
+
+template <int D, int NW, int BC, bool ASYNC, bool X4>
+__global__ void __launch_bounds__(NW * 32, (D == 64 ? 16 : 8) / NW) k_mma2(const __half* __restrict__ Q, const __half* __restrict__ K,
+                                                  const __half* __restrict__ V, __half* __restrict__ O, int N,
+                                                  float scale, int causal, AttnLayout Li, AttnLayout Lo) {
+#if HAVE_SM80
+    typedef Mma2Cfg<D, NW, BC, ASYNC, X4> C;
+    constexpr int LDK = C::LDK, TH = C::THREADS;
+    DYN_SMEM(__half, smem);  // [STAGES][K tile, V tile][BC][LDK]
+    const int tid = threadIdx.x, warp = tid >> 5, lane = tid & 31, g = lane >> 2, t = lane & 3;
+    const int bh = blockIdx.y;
+    const long long bi = (long long)(bh / Li.H) * Li.sb + (long long)(bh % Li.H) * Li.sh;
+    const long long bo = (long long)(bh / Lo.H) * Lo.sb + (long long)(bh % Lo.H) * Lo.sh;
+    const int blk0 = blockIdx.x * C::BR;
+    const int q0 = blk0 + warp * 16;
+    const __half* Kb = K + bi;
+    const __half* Vb = V + bi;
+
+    uint32_t qa[D / 16][4];
+    const __half* Qw = Q + bi + (size_t)q0 * Li.sr;  // row offsets below fit in 32 bits
+#pragma unroll
+    for (int kk = 0; kk < D / 16; kk++) {
+        qa[kk][0] = ld32(Qw + g * Li.sr + kk * 16 + 2 * t);
+        qa[kk][1] = ld32(Qw + (g + 8) * Li.sr + kk * 16 + 2 * t);
+        qa[kk][2] = ld32(Qw + g * Li.sr + kk * 16 + 2 * t + 8);
+        qa[kk][3] = ld32(Qw + (g + 8) * Li.sr + kk * 16 + 2 * t + 8);
+    }
+    float oacc[D / 8][4];
+#pragma unroll
+    for (int dn = 0; dn < D / 8; dn++) oacc[dn][0] = oacc[dn][1] = oacc[dn][2] = oacc[dn][3] = 0.f;
+    float m0 = -INFINITY, m1 = -INFINITY, l0 = 0.f, l1 = 0.f;
+    const float sl = scale * 1.4426950408889634f;
+
+    auto load_tile = [&](int st, int j0) {
+        __half* Ks = smem + st * 2 * BC * LDK;
+        __half* Vs = Ks + BC * LDK;
+        for (int x = tid; x < BC * D / 8; x += TH) {
+            const int row = x / (D / 8), c8 = x % (D / 8);
+            const int gofs = (j0 + row) * Li.sr + c8 * 8;
+            if (ASYNC) {
+                cp_async16_ca(&Ks[row * LDK + c8 * 8], Kb + gofs);
+                cp_async16_ca(&Vs[row * LDK + c8 * 8], Vb + gofs);
+            } else {
+                *reinterpret_cast<uint4*>(&Ks[row * LDK + c8 * 8]) = *reinterpret_cast<const uint4*>(Kb + gofs);
+                *reinterpret_cast<uint4*>(&Vs[row * LDK + c8 * 8]) = *reinterpret_cast<const uint4*>(Vb + gofs);
+            }
+        }
+    };
+
+    const int T = causal ? (blk0 + C::BR) / BC : N / BC;  // causal: keys up to the block's last row
+    if (ASYNC) { load_tile(0, 0); cp_async_commit(); }
+    for (int it = 0; it < T; it++) {
+        const int st = ASYNC ? (it & 1) : 0;
+        if (ASYNC) {
+            if (it + 1 < T) {
+                load_tile((it + 1) & 1, (it + 1) * BC);
+                cp_async_commit();
+                cp_async_wait<1>();
+            } else {
+                cp_async_wait<0>();
+            }
+            __syncthreads();
+        } else {
+            __syncthreads();
+            load_tile(0, it * BC);
+            __syncthreads();
+        }
+        const __half* Ks = smem + st * 2 * BC * LDK;
+        const __half* Vs = Ks + BC * LDK;
+        const int j0 = it * BC;
+        // causal: this warp's 16 rows see none of this tile -> skip (warp-uniform), else mask if needed
+        const bool active = !causal || j0 <= q0 + 15;
+        if (active) {
+            float s[BC / 8][4];
+#pragma unroll
+            for (int nt = 0; nt < BC / 8; nt++) {
+                s[nt][0] = s[nt][1] = s[nt][2] = s[nt][3] = 0.f;
+                if (X4) {
+#pragma unroll
+                    for (int kk = 0; kk < D / 16; kk += 2) {
+                        uint32_t b0, b1, b2, b3;
+                        ldsm_x4(b0, b1, b2, b3,
+                                Ks + (nt * 8 + (lane & 7)) * LDK + (kk + (lane >> 4)) * 16 + ((lane >> 3) & 1) * 8);
+                        mma_16816(s[nt], qa[kk], b0, b1);
+                        mma_16816(s[nt], qa[kk + 1], b2, b3);
+                    }
+                } else {
+#pragma unroll
+                    for (int kk = 0; kk < D / 16; kk++) {
+                        const __half* kp = Ks + (nt * 8 + g) * LDK + kk * 16 + 2 * t;
+                        mma_16816(s[nt], qa[kk], ld32(kp), ld32(kp + 8));
+                    }
+                }
+            }
+            if (causal && j0 + BC - 1 > q0) {
+#pragma unroll
+                for (int nt = 0; nt < BC / 8; nt++)
+#pragma unroll
+                    for (int e = 0; e < 4; e++) {
+                        const int key = j0 + nt * 8 + 2 * t + (e & 1);
+                        const int row = q0 + g + (e >= 2 ? 8 : 0);
+                        if (key > row) s[nt][e] = -INFINITY;
+                    }
+            }
+            float mx0 = -INFINITY, mx1 = -INFINITY;
+#pragma unroll
+            for (int nt = 0; nt < BC / 8; nt++) {
+                mx0 = fmaxf(mx0, fmaxf(s[nt][0], s[nt][1]));
+                mx1 = fmaxf(mx1, fmaxf(s[nt][2], s[nt][3]));
+            }
+#pragma unroll
+            for (int o = 1; o <= 2; o <<= 1) {
+                mx0 = fmaxf(mx0, __shfl_xor_sync(0xffffffffu, mx0, o));
+                mx1 = fmaxf(mx1, __shfl_xor_sync(0xffffffffu, mx1, o));
+            }
+            const float mn0 = fmaxf(m0, mx0 * sl), mn1 = fmaxf(m1, mx1 * sl);
+            // a row whose keys so far are all masked keeps m = -inf; use 0 so exp2(-inf - 0) = 0, not NaN
+            const float ms0 = mn0 == -INFINITY ? 0.f : mn0, ms1 = mn1 == -INFINITY ? 0.f : mn1;
+            const float a0 = ex2_approx(m0 - ms0), a1 = ex2_approx(m1 - ms1);
+            m0 = mn0; m1 = mn1;
+            float rs0 = 0.f, rs1 = 0.f;
+#pragma unroll
+            for (int nt = 0; nt < BC / 8; nt++) {
+#pragma unroll
+                for (int e = 0; e < 4; e++) s[nt][e] = ex2_approx(fmaf(s[nt][e], sl, -((e < 2) ? ms0 : ms1)));
+                rs0 += s[nt][0] + s[nt][1];
+                rs1 += s[nt][2] + s[nt][3];
+            }
+            l0 = l0 * a0 + rs0;
+            l1 = l1 * a1 + rs1;
+#pragma unroll
+            for (int dn = 0; dn < D / 8; dn++) {
+                oacc[dn][0] *= a0; oacc[dn][1] *= a0;
+                oacc[dn][2] *= a1; oacc[dn][3] *= a1;
+            }
+#pragma unroll
+            for (int k2 = 0; k2 < BC / 16; k2++) {
+                uint32_t pa[4];
+                pa[0] = pack_half2(s[2 * k2][0], s[2 * k2][1]);
+                pa[1] = pack_half2(s[2 * k2][2], s[2 * k2][3]);
+                pa[2] = pack_half2(s[2 * k2 + 1][0], s[2 * k2 + 1][1]);
+                pa[3] = pack_half2(s[2 * k2 + 1][2], s[2 * k2 + 1][3]);
+                if (X4) {
+                    const __half* vrow = Vs + (k2 * 16 + (lane & 15)) * LDK + (lane >> 4) * 8;
+#pragma unroll
+                    for (int dn = 0; dn < D / 8; dn += 2) {
+                        uint32_t b0, b1, b2, b3;
+                        ldsm_x4_trans(b0, b1, b2, b3, vrow + dn * 8);
+                        mma_16816(oacc[dn], pa, b0, b1);
+                        mma_16816(oacc[dn + 1], pa, b2, b3);
+                    }
+                } else {
+                    const __half* vrow = Vs + (k2 * 16 + (lane & 15)) * LDK;
+#pragma unroll
+                    for (int dn = 0; dn < D / 8; dn++) {
+                        uint32_t b0, b1;
+                        ldsm_x2_trans(b0, b1, vrow + dn * 8);
+                        mma_16816(oacc[dn], pa, b0, b1);
+                    }
+                }
+            }
+        }
+        if (ASYNC) __syncthreads();
+    }
+#pragma unroll
+    for (int o = 1; o <= 2; o <<= 1) {
+        l0 += __shfl_xor_sync(0xffffffffu, l0, o);
+        l1 += __shfl_xor_sync(0xffffffffu, l1, o);
+    }
+    const float inv0 = 1.f / l0, inv1 = 1.f / l1;
+    __half* o0 = O + bo + (size_t)(q0 + g) * Lo.sr + 2 * t;
+    __half* o1 = o0 + 8 * Lo.sr;
+#pragma unroll
+    for (int dn = 0; dn < D / 8; dn++) {
+        *reinterpret_cast<__half2*>(o0 + dn * 8) = __floats2half2_rn(oacc[dn][0] * inv0, oacc[dn][1] * inv0);
+        *reinterpret_cast<__half2*>(o1 + dn * 8) = __floats2half2_rn(oacc[dn][2] * inv1, oacc[dn][3] * inv1);
+    }
+#endif
+}
+
 // =======================================================================================
 // host side
 // =======================================================================================
@@ -703,17 +927,21 @@ const char* variant_name(int v) {
     static const char* names[V_COUNT] = {"A0_naive_unfused", "A1_tiled_gemm", "A2_unfused_best",
                                          "A3_fused_row",     "A4_fused_tiled", "A5_wmma",
                                          "A6_mma_regs",      "A7_cp_async",   "A8_exp2",
-                                         "A9_exp2_sync"};
+                                         "A9_exp2_sync",     "A10a_async_half", "A10b_ldsm_x4",
+                                         "A10c_br128",       "A10d_br128_x4",   "A10e_all"};
     return (v >= 0 && v < V_COUNT) ? names[v] : "invalid";
 }
 const char* variant_plan_step(int v) {
-    static const char* steps[V_COUNT] = {"K1", "", "", "K2", "K3", "K4", "", "", "", ""};
+    static const char* steps[V_COUNT] = {"K1", "", "", "K2", "K3", "K4", "", "", "", "", "", "", "", "", ""};
     return (v >= 0 && v < V_COUNT) ? steps[v] : "";
 }
 
 int variant_kernels(int v) { return v <= V_A2_UNFUSED_BEST ? 3 : 1; }
 bool variant_block_tunable(int v) { return v == V_A3_FUSED_ROW || v == V_A4_FUSED_TILED; }
-int variant_fixed_block(int v) { return v >= V_A5_WMMA ? 128 : 256; }
+int variant_fixed_block(int v) {
+    if (v == V_A10C_BR128 || v == V_A10D_BR128_X4 || v == V_A10E_ALL) return 256;
+    return v >= V_A5_WMMA ? 128 : 256;
+}
 
 size_t variant_workspace_bytes(int v, int BH, int N, int) {
     return v <= V_A2_UNFUSED_BEST ? (size_t)BH * N * N * sizeof(__half) : 0;
@@ -723,6 +951,10 @@ static size_t variant_smem(int v, int D) {
     if (v == V_A5_WMMA) return D == 64 ? WmmaCfg<64>::SMEM : WmmaCfg<128>::SMEM;
     if (v == V_A6_MMA || v == V_A9_EXP2_SYNC) return D == 64 ? MmaCfg<64, false>::SMEM : MmaCfg<128, false>::SMEM;
     if (v == V_A7_CPASYNC || v == V_A8_EXP2) return D == 64 ? MmaCfg<64, true>::SMEM : MmaCfg<128, true>::SMEM;
+    if (v >= V_A10A_ASYNC_HALF) {  // A10a/e: 2 x 32-key stages; A10b/c/d: 1 x 64-key stage
+        const bool half = (v == V_A10A_ASYNC_HALF || v == V_A10E_ALL);
+        return (size_t)(half ? 2 : 1) * 2 * (half ? 32 : 64) * (D + 8) * 2;
+    }
     return 0;
 }
 
@@ -730,6 +962,7 @@ bool variant_supported(int v, int BH, int N, int D, int block) {
     if (v < 0 || v >= V_COUNT || BH <= 0 || BH > 65535 || N <= 0) return false;
     if (D != 64 && D != 128) return false;
     if (N % 64) return false;
+    if ((v == V_A10C_BR128 || v == V_A10D_BR128_X4 || v == V_A10E_ALL) && N % 128) return false;
     switch (v) {
         case V_A3_FUSED_ROW: if (block != 64 && block != 128 && block != 256) return false; break;
         case V_A4_FUSED_TILED: if ((block != 64 && block != 128) || N % block) return false; break;
@@ -744,6 +977,30 @@ bool variant_supported(int v, int BH, int N, int D, int block) {
 // raise the dynamic-smem limit once per kernel instantiation when it needs more than 48 KB
 template <class F> static void smem_optin(F kfn, size_t bytes) {
     if (bytes > 48 * 1024) cudaFuncSetAttribute(kfn, cudaFuncAttributeMaxDynamicSharedMemorySize, (int)bytes);
+}
+
+template <int D, int NW, int BC, bool AS, bool X4>
+static void launch_mma2_t(const __half* q, const __half* k, const __half* v, __half* o, int BH, int N, int causal,
+                          AttnLayout Li, AttnLayout Lo, cudaStream_t s) {
+    typedef Mma2Cfg<D, NW, BC, AS, X4> C;
+    auto k1 = k_mma2<D, NW, BC, AS, X4>;
+    static bool once = (smem_optin(k1, C::SMEM), true);
+    (void)once;
+    const float scale = 1.f / sqrtf((float)D);
+    KLAUNCH(k1, dim3(N / C::BR, BH), dim3(C::THREADS), C::SMEM, s, q, k, v, o, N, scale, causal, Li, Lo);
+}
+template <int D>
+static bool launch_mma2(int v, const __half* q, const __half* k, const __half* vv, __half* o, int BH, int N,
+                        int causal, AttnLayout Li, AttnLayout Lo, cudaStream_t s) {
+    switch (v) {
+        case V_A9_EXP2_SYNC:    launch_mma2_t<D, 4, 64, false, false>(q, k, vv, o, BH, N, causal, Li, Lo, s); return true;
+        case V_A10A_ASYNC_HALF: launch_mma2_t<D, 4, 32, true, false>(q, k, vv, o, BH, N, causal, Li, Lo, s); return true;
+        case V_A10B_LDSM_X4:    launch_mma2_t<D, 4, 64, false, true>(q, k, vv, o, BH, N, causal, Li, Lo, s); return true;
+        case V_A10C_BR128:      launch_mma2_t<D, 8, 64, false, false>(q, k, vv, o, BH, N, causal, Li, Lo, s); return true;
+        case V_A10D_BR128_X4:   launch_mma2_t<D, 8, 64, false, true>(q, k, vv, o, BH, N, causal, Li, Lo, s); return true;
+        case V_A10E_ALL:        launch_mma2_t<D, 8, 32, true, true>(q, k, vv, o, BH, N, causal, Li, Lo, s); return true;
+    }
+    return false;
 }
 
 template <int D>
@@ -822,6 +1079,14 @@ static bool launch_d(int v, const void* q_, const void* k_, const void* v_, void
             KLAUNCH(k1, dim3(N / 64, BH), dim3(128), sm, s, qh, kh, vh, oh, N, scale, causal);
             return true;
         }
+        case V_A10A_ASYNC_HALF:
+        case V_A10B_LDSM_X4:
+        case V_A10C_BR128:
+        case V_A10D_BR128_X4:
+        case V_A10E_ALL: {
+            const AttnLayout L{(long long)N * D, 0, D, 1};
+            return launch_mma2<D>(v, qh, kh, vh, oh, BH, N, causal, L, L, s);
+        }
         case V_A7_CPASYNC:
         case V_A8_EXP2: {
             const size_t sm = MmaCfg<D, true>::SMEM;
@@ -848,4 +1113,16 @@ bool launch_attention(int v, const void* q, const void* k, const void* vv, void*
     if (!variant_block_tunable(v)) block = variant_fixed_block(v);
     return D == 64 ? launch_d<64>(v, q, k, vv, o, ws, BH, N, block, causal, s)
                    : launch_d<128>(v, q, k, vv, o, ws, BH, N, block, causal, s);
+}
+
+bool launch_attention_strided(int v, const void* q, const void* k, const void* vv, void* o, int BH, int N, int D,
+                              int causal, AttnLayout in, AttnLayout out, cudaStream_t s) {
+    if (v != V_A9_EXP2_SYNC && v < V_A10A_ASYNC_HALF) return false;
+    if (!variant_supported(v, BH, N, D, 128)) return false;
+    const __half* qh = static_cast<const __half*>(q);
+    const __half* kh = static_cast<const __half*>(k);
+    const __half* vh = static_cast<const __half*>(vv);
+    __half* oh = static_cast<__half*>(o);
+    return D == 64 ? launch_mma2<64>(v, qh, kh, vh, oh, BH, N, causal, in, out, s)
+                   : launch_mma2<128>(v, qh, kh, vh, oh, BH, N, causal, in, out, s);
 }

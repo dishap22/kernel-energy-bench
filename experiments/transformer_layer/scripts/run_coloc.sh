@@ -14,7 +14,7 @@ EXTRA=${EXTRA:-}
 if [[ "${SMOKE:-0}" == "1" ]]; then
   CLOCKS=default; TRIALS=1; SPLITS=32,64; OUT=smoke_coloc.csv; EXTRA="--cwindow 1 --idle 1"
 fi
-make ARCHS=89 || exit 1
+make ARCHS=${ARCHS:-120} || exit 1
 trap 'sudo -n nvidia-smi -i "$DEV" -rgc >/dev/null 2>&1 || true' EXIT INT TERM
 for c in $CLOCKS; do
   if [[ "$c" == "default" ]]; then

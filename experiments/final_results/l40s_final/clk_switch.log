@@ -1,0 +1,28 @@
+2026/11/24 08:46:30 $ /home/sachi/final/build/clk_switch --device 0 --hi 2100 --lo 1200 --n 6 --out /home/sachi/final/out/clk_switch/clk_switch.csv --trace /home/sachi/final/out/clk_switch/clk_trace.csv
+2026/11/24 08:46:36 GPU: NVIDIA L40S, 61440 samples over 6.17 s, clock set via nvidia-smi command
+2026/11/24 08:46:36   event  from -> to    NVML call   until clock reached   before  after
+2026/11/24 08:46:36       1  2100 -> 1200     77621 us         59154 us          2100   1200
+2026/11/24 08:46:36       2  1200 -> 2100     74010 us         60654 us          1200   2100
+2026/11/24 08:46:36       3  2100 -> 1200     76117 us         61839 us          2100   1200
+2026/11/24 08:46:36       4  1200 -> 2100     82741 us         64492 us          1200   2100
+2026/11/24 08:46:36       5  2100 -> 1200     82450 us         63290 us          2100   1200
+2026/11/24 08:46:36       6  1200 -> 2100     53588 us         39649 us          1200   2100
+2026/11/24 08:46:36       7  2100 -> 1200     78706 us         64905 us          2100   1200
+2026/11/24 08:46:36       8  1200 -> 2100     61491 us         45232 us          1200   2099
+2026/11/24 08:46:36       9  2100 -> 1200     59395 us         45402 us          2100   1200
+2026/11/24 08:46:36      10  1200 -> 2100     64743 us         46576 us          1200   2100
+2026/11/24 08:46:36      11  2100 -> 1200     76217 us         61631 us          2100   1200
+2026/11/24 08:46:36      12  1200 -> 2100     79357 us         64655 us          1200   2100
+2026/11/24 08:46:36 exit=0
+2026/11/24 08:46:36 $ /home/sachi/final/build/clk_switch --device 0 --hi 1500 --lo 900 --n 4 --out /home/sachi/final/out/clk_switch/clk_switch_small.csv --trace /home/sachi/final/out/clk_switch/clk_trace_small.csv
+2026/11/24 08:46:41 GPU: NVIDIA L40S, 62976 samples over 4.24 s, clock set via nvidia-smi command
+2026/11/24 08:46:41   event  from -> to    NVML call   until clock reached   before  after
+2026/11/24 08:46:41       1  1500 ->  900     85289 us         71740 us          1500    900
+2026/11/24 08:46:41       2   900 -> 1500     78321 us         58435 us           900   1500
+2026/11/24 08:46:41       3  1500 ->  900     55208 us         44762 us          1500    900
+2026/11/24 08:46:41       4   900 -> 1500     70886 us         52737 us           900   1500
+2026/11/24 08:46:41       5  1500 ->  900     49824 us         40113 us          1500    900
+2026/11/24 08:46:41       6   900 -> 1500     69058 us         50171 us           900   1500
+2026/11/24 08:46:41       7  1500 ->  900     70041 us         59394 us          1500    900
+2026/11/24 08:46:41       8   900 -> 1500     65181 us         50074 us           900   1501
+2026/11/24 08:46:41 exit=0

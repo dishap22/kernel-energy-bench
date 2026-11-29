@@ -1,0 +1,4 @@
+dtype F16
+repo NousResearch/Llama-2-7b-hf
+emb_first 1000
+emb_rows 8192

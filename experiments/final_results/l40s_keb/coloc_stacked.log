@@ -1,0 +1,105 @@
+2026/11/24 17:21:00 $ run.py coloc_stacked --no-graph --shapes 1x4
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+5 variants x 1 shapes x 3 repeats -> at most ~5.0 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/coloc_stacked_1_coloc_stacked.csv
+
+=== coloc_stacked M=1 N=4 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 75 -> 75 C in 32 s (levelled off)
+  rep 0  split_d24_D7                20974.7 us   7393.845 mJ  352.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  both_shared_D7              21183.9 us   7437.845 mJ  351.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  serial_D7                   20003.7 us   7003.314 mJ  350.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d48_D7                21364.6 us   7452.410 mJ  348.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d32_D7                20939.0 us   7305.258 mJ  348.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d24_D7                20961.4 us   7328.149 mJ  349.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  serial_D7                   20003.4 us   6934.394 mJ  346.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  both_shared_D7              21144.0 us   7367.586 mJ  348.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d48_D7                21319.1 us   7454.418 mJ  349.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d32_D7                20917.3 us   7304.365 mJ  349.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  serial_D7                   20090.9 us   7064.386 mJ  351.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d24_D7                20788.8 us   7258.048 mJ  349.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d32_D7                20683.2 us   7231.412 mJ  349.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  both_shared_D7              21126.4 us   7371.626 mJ  348.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d48_D7                21372.8 us   7520.990 mJ  351.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x4     serial_D7                   20003.7     7003.314      350.1     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d32_D7                20917.3     7304.365      349.2     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d24_D7                20961.4     7328.149      349.6     0.0  SwPowerCap, sm_clock_drift
+     1x4     both_shared_D7              21144.0     7371.626      348.9     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d48_D7                21364.6     7454.418      349.7     0.0  SwPowerCap, sm_clock_drift
+
+Saved 15 rows to /home/sachi/final/out_keb/coloc_stacked_1_coloc_stacked.csv
+  split: decode side 24 SMs (probe used 24), other side 118 SMs (probe used 118), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0
+2026/11/24 17:24:47 $ run.py coloc_stacked --no-graph --shapes 1x12
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+5 variants x 1 shapes x 3 repeats -> at most ~5.0 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/coloc_stacked_2_coloc_stacked.csv
+
+=== coloc_stacked M=1 N=12 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 73 -> 73 C in 34 s (levelled off)
+  rep 0  split_d24_D7                26953.2 us   9451.293 mJ  350.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  both_shared_D7              27862.4 us   9434.234 mJ  338.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  serial_D7                   28099.7 us   9591.714 mJ  341.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d48_D7                26502.8 us   9234.471 mJ  348.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d32_D7                26525.2 us   9297.667 mJ  350.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d24_D7                27038.4 us   9354.540 mJ  346.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  serial_D7                   28356.4 us   9554.824 mJ  337.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  both_shared_D7              27868.0 us   9431.700 mJ  338.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d48_D7                26751.6 us   9411.741 mJ  351.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d32_D7                26633.0 us   9294.502 mJ  349.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  serial_D7                   28218.7 us   9542.118 mJ  338.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d24_D7                26949.6 us   9349.085 mJ  346.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d32_D7                26497.6 us   9300.231 mJ  351.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  both_shared_D7              27777.7 us   9514.868 mJ  342.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d48_D7                26549.4 us   9237.678 mJ  347.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x12    split_d32_D7                26525.2     9297.667      350.5     0.0  SwPowerCap, sm_clock_drift
+     1x12    split_d48_D7                26549.4     9237.678      348.4     0.0  SwPowerCap, sm_clock_drift
+     1x12    split_d24_D7                26953.2     9354.540      346.9     0.0  SwPowerCap, sm_clock_drift
+     1x12    both_shared_D7              27862.4     9434.234      338.6     0.0  SwPowerCap, sm_clock_drift
+     1x12    serial_D7                   28218.7     9554.824      338.1     0.0  SwPowerCap, sm_clock_drift
+
+Saved 15 rows to /home/sachi/final/out_keb/coloc_stacked_2_coloc_stacked.csv
+  split: decode side 24 SMs (probe used 24), other side 118 SMs (probe used 118), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0
+2026/11/24 17:28:38 $ run.py coloc_stacked --no-graph --shapes 1x35
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+5 variants x 1 shapes x 3 repeats -> at most ~5.0 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/coloc_stacked_3_coloc_stacked.csv
+
+=== coloc_stacked M=1 N=35 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 72 -> 72 C in 32 s (levelled off)
+  rep 0  split_d24_D7                56128.3 us  16739.783 mJ  298.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 0  both_shared_D7              52357.0 us  16659.382 mJ  318.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 0  serial_D7                   52985.4 us  16573.772 mJ  312.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 0  split_d48_D7                48666.3 us  16157.626 mJ  332.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 0  split_d32_D7                48383.8 us  15606.000 mJ  322.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 1  split_d24_D7                56439.2 us  16962.328 mJ  300.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 1  serial_D7                   52967.5 us  16542.905 mJ  312.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 1  both_shared_D7              52421.9 us  16514.110 mJ  315.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 1  split_d48_D7                48799.1 us  16448.184 mJ  337.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 1  split_d32_D7                48959.4 us  15691.481 mJ  320.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 2  serial_D7                   52963.8 us  16739.471 mJ  316.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 2  split_d24_D7                56237.5 us  16807.306 mJ  298.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 2  split_d32_D7                48611.8 us  15645.049 mJ  321.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 2  both_shared_D7              52390.6 us  16509.518 mJ  315.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+  rep 2  split_d48_D7                48664.1 us  16483.743 mJ  338.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift, launch_bound
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x35    split_d32_D7                48611.8    15645.049      321.8     0.0  SwPowerCap, launch_bound, sm_clock_drift
+     1x35    split_d48_D7                48666.3    16448.184      337.1     0.0  SwPowerCap, launch_bound, sm_clock_drift
+     1x35    both_shared_D7              52390.6    16514.110      315.1     0.0  SwPowerCap, launch_bound, sm_clock_drift
+     1x35    serial_D7                   52967.5    16573.772      312.8     0.0  SwPowerCap, launch_bound, sm_clock_drift
+     1x35    split_d24_D7                56237.5    16807.306      298.9     0.0  SwPowerCap, launch_bound, sm_clock_drift
+
+Saved 15 rows to /home/sachi/final/out_keb/coloc_stacked_3_coloc_stacked.csv
+  split: decode side 24 SMs (probe used 24), other side 118 SMs (probe used 118), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0

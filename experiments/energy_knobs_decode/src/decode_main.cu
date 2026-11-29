@@ -1,4 +1,4 @@
-// Decode-attention energy ladder (D0-D4) with optional SM-count limiting.
+// Decode-attention energy ladder (D0-D7) with optional SM-count limiting. D5/D7 read an fp8 copy of the cache.
 //   build/decode_bench                                         # ladder at B=16 Hq=32 Hkv=8 D=128, L=1k..32k
 //   build/decode_bench --variants 4 --Ls 8192 --sms 0,8,16,32,64,all   # SM sweep on the best rung (0 = native)
 // Energy protocol as in the other harnesses: idle first, warmup, ~1.5 s windows, shuffled trials.
@@ -55,7 +55,7 @@ static Args parse(int argc, char** argv) {
 
 struct Cfg {
     int v, L, sms;
-    double t_single_ms = 0, max_err = NAN;
+    double t_single_ms = 0, max_err = NAN, qerr = NAN;  // qerr: vs the fp16 cache (fp8 rungs: quantisation error)
     bool pass = true;
     unsigned long long throttle = 0;
     std::vector<double> t_us, e_mJ, p_W, mhz, temp;
@@ -115,6 +115,20 @@ int main(int argc, char** argv) {
     CUDA_CHECK(cudaMemcpy(dq, hq.data(), nq * 2, cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMemcpy(dk, hk.data(), nkv * 2, cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMemcpy(dv, hv.data(), nkv * 2, cudaMemcpyHostToDevice));
+    // fp8 copy of the cache (only if an fp8 rung is asked for), plus a host copy for the reference
+    bool want8 = false;
+    for (auto& c : cfgs) want8 |= dec_fp8(c.v);
+    unsigned char *dk8 = nullptr, *dv8 = nullptr;
+    std::vector<unsigned char> hk8, hv8;
+    if (want8) {
+        CUDA_CHECK(cudaMalloc(&dk8, nkv)); CUDA_CHECK(cudaMalloc(&dv8, nkv));
+        k_to_f8<<<1024, 256>>>(dk, dk8, nkv);
+        k_to_f8<<<1024, 256>>>(dv, dv8, nkv);
+        CUDA_CHECK(cudaGetLastError());
+        hk8.resize(nkv); hv8.resize(nkv);
+        CUDA_CHECK(cudaMemcpy(hk8.data(), dk8, nkv, cudaMemcpyDeviceToHost));
+        CUDA_CHECK(cudaMemcpy(hv8.data(), dv8, nkv, cudaMemcpyDeviceToHost));
+    }
     size_t wsb = 16;
     for (auto& c : cfgs) wsb = std::max(wsb, dec_workspace_bytes(c.v, DecShape{a.B, a.Hq, a.Hkv, c.L, a.D}, nSM));
     void* ws;
@@ -127,7 +141,7 @@ int main(int argc, char** argv) {
     // K/V for length L are read as [B][Hkv][L][D] from the start of the buffer (a different but valid cache)
     auto run = [&](const Cfg& c) {
         DecShape s{a.B, a.Hq, a.Hkv, c.L, a.D};
-        return dec_launch(c.v, dq, dk, dv, dout, ws, s, nSM, c.sms, pad, st);
+        return dec_launch(c.v, dq, dk, dv, dout, ws, s, nSM, c.sms, pad, st, dk8, dv8);
     };
 
     std::vector<__half> ho(nq);
@@ -138,31 +152,42 @@ int main(int argc, char** argv) {
         CUDA_CHECK(cudaGetLastError());
         CUDA_CHECK(cudaStreamSynchronize(st));
         CUDA_CHECK(cudaMemcpy(ho.data(), dout, nq * 2, cudaMemcpyDeviceToHost));
-        double maxe = 0;
+        double maxe = 0, qerr = 0;
+        const bool f8 = dec_fp8(c.v);
         if (a.check) {
             const int heads[][2] = {{0, 0}, {0, a.Hq - 1}, {a.B - 1, a.Hq / 2}, {a.B / 2, 1 % a.Hq}};
             for (auto& bh : heads) {
                 const int b = bh[0], h = bh[1], hkv = h / s.g();
                 std::vector<double> sc(c.L);
                 double mx = -1e300, sum = 0;
+                // pass 0: reference from what the rung reads (fp8 values for D5/D7); pass 1: from the fp16 cache
+                for (int pass = 0; pass < (f8 ? 2 : 1); pass++) {
+                const bool use8 = f8 && pass == 0;
+                auto kval = [&](size_t i) { return use8 ? (double)f8_decode(hk8[i]) : (double)__half2float(hk[i]); };
+                auto vval = [&](size_t i) { return use8 ? (double)f8_decode(hv8[i]) : (double)__half2float(hv[i]); };
+                mx = -1e300; sum = 0;
                 for (int l = 0; l < c.L; l++) {
                     double acc = 0;
                     for (int d = 0; d < a.D; d++)
                         acc += (double)__half2float(hq[((size_t)b * a.Hq + h) * a.D + d]) *
-                               __half2float(hk[(((size_t)b * a.Hkv + hkv) * c.L + l) * a.D + d]);
+                               kval((((size_t)b * a.Hkv + hkv) * c.L + l) * a.D + d);
                     sc[l] = acc / std::sqrt((double)a.D);
                     mx = std::max(mx, sc[l]);
                 }
                 for (auto& x : sc) { x = std::exp(x - mx); sum += x; }
                 for (int d = 0; d < a.D; d++) {
                     double acc = 0;
-                    for (int l = 0; l < c.L; l++) acc += sc[l] * __half2float(hv[(((size_t)b * a.Hkv + hkv) * c.L + l) * a.D + d]);
+                    for (int l = 0; l < c.L; l++) acc += sc[l] * vval((((size_t)b * a.Hkv + hkv) * c.L + l) * a.D + d);
                     const double got = __half2float(ho[((size_t)b * a.Hq + h) * a.D + d]);
-                    maxe = std::isfinite(got) ? std::max(maxe, std::fabs(got - acc / sum)) : 1e30;
+                    const double err = std::isfinite(got) ? std::fabs(got - acc / sum) : 1e30;
+                    if (pass == 0) maxe = std::max(maxe, err);
+                    else qerr = std::max(qerr, err);
+                }
                 }
             }
         }
         c.max_err = maxe;
+        c.qerr = f8 ? qerr : maxe;
         c.pass = !a.check || maxe < 1e-2;
         std::vector<double> ts;
         for (int i = 0; i < 5; i++) {
@@ -172,9 +197,9 @@ int main(int argc, char** argv) {
         }
         std::sort(ts.begin(), ts.end());
         c.t_single_ms = ts[2];
-        printf("  check L=%-6d %-14s %-7s nsplit=%-3d max_abs=%.2e %s  (%.1f us)\n", c.L, dec_name(c.v),
+        printf("  check L=%-6d %-14s %-7s nsplit=%-3d max_abs=%.2e (vs fp16 cache %.2e) %s  (%.1f us)\n", c.L, dec_name(c.v),
                c.sms ? ("sms=" + std::to_string(c.sms)).c_str() : "native",
-               c.v ? dec_plan(c.v, s, nSM).nsplit : 1, maxe, c.pass ? "PASS" : "FAIL", c.t_single_ms * 1e3);
+               c.v ? dec_plan(c.v, s, nSM).nsplit : 1, maxe, c.qerr, c.pass ? "PASS" : "FAIL", c.t_single_ms * 1e3);
     }
 
     EnergyMeter em;
@@ -228,22 +253,22 @@ int main(int argc, char** argv) {
     if (!exists)
         fputs("gpu,sms_total,variant_id,variant,mode,sms,nsplit,B,Hq,Hkv,L,D,flops,bytes_min,trials,time_us,time_us_std,"
               "energy_mJ,energy_mJ_std,energy_net_mJ,power_W,idle_W,sm_mhz,temp_c,throttle_mask,GBps,pJ_per_byte_net,"
-              "lock_mhz,max_abs_err,pass\n", csv);
+              "lock_mhz,max_abs_err,pass,kv_bytes_per_elem,err_vs_fp16_cache\n", csv);
     printf("\n  %-7s %-14s %-7s %10s %10s %9s %7s %8s %8s\n", "L", "variant", "mode", "time_us", "net_mJ", "power_W",
            "MHz", "GB/s", "pJ/B");
     for (auto& c : cfgs) {
         DecShape s{a.B, a.Hq, a.Hkv, c.L, a.D};
-        const double bytes = 2.0 * a.B * a.Hkv * (double)c.L * a.D * 2 + 2.0 * nq * 2;
+        const double bytes = 2.0 * a.B * a.Hkv * (double)c.L * a.D * dec_kv_bytes(c.v) + 2.0 * nq * 2;
         const double flops = 4.0 * a.B * a.Hq * (double)c.L * a.D;
         const double tu = mean(c.t_us), e = mean(c.e_mJ), net = e - idle_W * tu * 1e-3;
         printf("  %-7d %-14s %-7s %10.1f %10.3f %9.1f %7.0f %8.0f %8.1f\n", c.L, dec_name(c.v),
                c.sms ? ("sms=" + std::to_string(c.sms)).c_str() : "native", tu, net, mean(c.p_W), mean(c.mhz),
                bytes / (tu * 1e3), net * 1e9 / bytes);
-        fprintf(csv, "\"%s\",%d,%d,%s,%s,%d,%d,%d,%d,%d,%d,%d,%.0f,%.0f,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.0f,%.0f,%llu,%.6g,%.6g,%d,%.3g,%d\n",
+        fprintf(csv, "\"%s\",%d,%d,%s,%s,%d,%d,%d,%d,%d,%d,%d,%.0f,%.0f,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.0f,%.0f,%llu,%.6g,%.6g,%d,%.3g,%d,%d,%.3g\n",
                 prop.name, nSM, c.v, dec_name(c.v), c.sms ? "sms" : "native", c.sms ? c.sms : nSM,
                 c.v ? dec_plan(c.v, s, nSM).nsplit : 1, a.B, a.Hq, a.Hkv, c.L, a.D, flops, bytes, a.trials, tu,
                 stdev(c.t_us), e, stdev(c.e_mJ), net, mean(c.p_W), idle_W, mean(c.mhz), mean(c.temp), c.throttle,
-                bytes / (tu * 1e3), net * 1e9 / bytes, a.lock, c.max_err, (int)c.pass);
+                bytes / (tu * 1e3), net * 1e9 / bytes, a.lock, c.max_err, (int)c.pass, dec_kv_bytes(c.v), c.qerr);
     }
     fclose(csv);
     printf("\nDone -> %s\n", a.out.c_str());

@@ -1,0 +1,111 @@
+2026/11/24 07:44:42 $ /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 4096,16384,32768 --variants 4,5,6,7 --trials 5 --lock 0 --out /home/sachi/final/out/decode8/results_decode.csv
+2026/11/24 07:47:18 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 07:47:18   check L=4096   D4_gqa         native  nsplit=3   max_abs=5.98e-05 (vs fp16 cache 5.98e-05) PASS  (331.5 us)
+2026/11/24 07:47:18   check L=4096   D5_fp8_kv      native  nsplit=3   max_abs=9.08e-05 (vs fp16 cache 2.23e-02) PASS  (176.8 us)
+2026/11/24 07:47:18   check L=4096   D6_unroll2     native  nsplit=3   max_abs=5.98e-05 (vs fp16 cache 5.98e-05) PASS  (332.2 us)
+2026/11/24 07:47:18   check L=4096   D7_fp8_unroll2 native  nsplit=3   max_abs=9.08e-05 (vs fp16 cache 2.23e-02) PASS  (173.9 us)
+2026/11/24 07:47:18   check L=16384  D4_gqa         native  nsplit=3   max_abs=3.04e-05 (vs fp16 cache 3.04e-05) PASS  (1285.4 us)
+2026/11/24 07:47:18   check L=16384  D5_fp8_kv      native  nsplit=3   max_abs=4.29e-05 (vs fp16 cache 1.16e-02) PASS  (665.7 us)
+2026/11/24 07:47:18   check L=16384  D6_unroll2     native  nsplit=3   max_abs=3.04e-05 (vs fp16 cache 3.04e-05) PASS  (1287.0 us)
+2026/11/24 07:47:18   check L=16384  D7_fp8_unroll2 native  nsplit=3   max_abs=4.29e-05 (vs fp16 cache 1.16e-02) PASS  (655.0 us)
+2026/11/24 07:47:18   check L=32768  D4_gqa         native  nsplit=3   max_abs=2.90e-05 (vs fp16 cache 2.90e-05) PASS  (2589.8 us)
+2026/11/24 07:47:18   check L=32768  D5_fp8_kv      native  nsplit=3   max_abs=2.97e-05 (vs fp16 cache 8.91e-03) PASS  (1355.1 us)
+2026/11/24 07:47:18   check L=32768  D6_unroll2     native  nsplit=3   max_abs=2.90e-05 (vs fp16 cache 2.90e-05) PASS  (2567.8 us)
+2026/11/24 07:47:18   check L=32768  D7_fp8_unroll2 native  nsplit=3   max_abs=2.97e-05 (vs fp16 cache 8.91e-03) PASS  (1305.2 us)
+2026/11/24 07:47:18 Energy method: counter, idle power: 92.50 W
+2026/11/24 07:47:18   trial 1/5 done
+2026/11/24 07:47:18   trial 2/5 done
+2026/11/24 07:47:18   trial 3/5 done
+2026/11/24 07:47:18   trial 4/5 done
+2026/11/24 07:47:18   trial 5/5 done
+2026/11/24 07:47:18 
+2026/11/24 07:47:18   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 07:47:18   4096    D4_gqa         native       329.9     93.602     376.2    2520      815    348.4
+2026/11/24 07:47:18   4096    D5_fp8_kv      native       177.5     54.679     400.5    2520      757    406.6
+2026/11/24 07:47:18   4096    D6_unroll2     native       330.4     95.274     380.8    2520      813    354.6
+2026/11/24 07:47:18   4096    D7_fp8_unroll2 native       173.5     53.695     402.0    2520      775    399.3
+2026/11/24 07:47:18   16384   D4_gqa         native      1283.8    327.041     347.2    2517      837    304.5
+2026/11/24 07:47:18   16384   D5_fp8_kv      native       673.3    195.555     383.0    2511      798    364.1
+2026/11/24 07:47:18   16384   D6_unroll2     native      1284.8    332.534     351.3    2514      836    309.6
+2026/11/24 07:47:18   16384   D7_fp8_unroll2 native       655.1    189.505     381.8    2505      820    352.8
+2026/11/24 07:47:18   32768   D4_gqa         native      2590.4    616.537     330.5    2520      829    287.1
+2026/11/24 07:47:18   32768   D5_fp8_kv      native      1372.3    361.693     356.1    2343      783    336.8
+2026/11/24 07:47:18   32768   D6_unroll2     native      2565.9    627.137     336.9    2499      837    292.0
+2026/11/24 07:47:18   32768   D7_fp8_unroll2 native      1312.3    352.037     360.8    2337      818    327.8
+2026/11/24 07:47:18 
+2026/11/24 07:47:18 Done -> /home/sachi/final/out/decode8/results_decode.csv
+2026/11/24 07:47:18 exit=0
+2026/11/24 07:47:18 $ /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 32 --D 128 --Ls 4096 --variants 4,5,6,7 --trials 5 --lock 0 --out /home/sachi/final/out/decode8/results_decode_mha.csv
+2026/11/24 07:48:13 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 07:48:13   check L=4096   D4_gqa         native  nsplit=1   max_abs=1.22e-04 (vs fp16 cache 1.22e-04) PASS  (1276.2 us)
+2026/11/24 07:48:13   check L=4096   D5_fp8_kv      native  nsplit=1   max_abs=7.81e-05 (vs fp16 cache 2.00e-02) PASS  (649.9 us)
+2026/11/24 07:48:13   check L=4096   D6_unroll2     native  nsplit=1   max_abs=1.22e-04 (vs fp16 cache 1.22e-04) PASS  (1276.5 us)
+2026/11/24 07:48:13   check L=4096   D7_fp8_unroll2 native  nsplit=1   max_abs=7.81e-05 (vs fp16 cache 2.00e-02) PASS  (643.6 us)
+2026/11/24 07:48:13 Energy method: counter, idle power: 99.84 W
+2026/11/24 07:48:13   trial 1/5 done
+2026/11/24 07:48:13   trial 2/5 done
+2026/11/24 07:48:13   trial 3/5 done
+2026/11/24 07:48:13   trial 4/5 done
+2026/11/24 07:48:13   trial 5/5 done
+2026/11/24 07:48:13 
+2026/11/24 07:48:13   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 07:48:13   4096    D4_gqa         native      1275.1    241.205     289.0    2520      842    224.6
+2026/11/24 07:48:13   4096    D5_fp8_kv      native       648.9    148.848     329.2    2520      828    277.1
+2026/11/24 07:48:13   4096    D6_unroll2     native      1275.4    240.693     288.6    2520      842    224.1
+2026/11/24 07:48:13   4096    D7_fp8_unroll2 native       643.0    148.203     330.3    2520      835    275.9
+2026/11/24 07:48:13 
+2026/11/24 07:48:13 Done -> /home/sachi/final/out/decode8/results_decode_mha.csv
+2026/11/24 07:48:14 exit=0
+2026/11/24 07:48:14 $ /home/sachi/final/smthrottle/build/decode_bench --device 0 --B 16 --Hq 32 --Hkv 8 --D 128 --Ls 16384 --variants 4,5,6,7 --sms 16,24,32,48,all --trials 5 --lock 0 --out /home/sachi/final/out/decode8/results_decode_sms.csv
+2026/11/24 07:51:35 GPU: NVIDIA L40S (sm_89), SMs = 142, pad = 52 KB (one 512-thread block per SM in sms=k mode)
+2026/11/24 07:51:35   check L=16384  D4_gqa         sms=16  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (3401.0 us)
+2026/11/24 07:51:35   check L=16384  D4_gqa         sms=24  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (2290.8 us)
+2026/11/24 07:51:35   check L=16384  D4_gqa         sms=32  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1744.5 us)
+2026/11/24 07:51:35   check L=16384  D4_gqa         sms=48  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1344.2 us)
+2026/11/24 07:51:35   check L=16384  D4_gqa         sms=142 nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1296.5 us)
+2026/11/24 07:51:35   check L=16384  D5_fp8_kv      sms=16  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (3409.1 us)
+2026/11/24 07:51:35   check L=16384  D5_fp8_kv      sms=24  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (2275.1 us)
+2026/11/24 07:51:35   check L=16384  D5_fp8_kv      sms=32  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (1715.0 us)
+2026/11/24 07:51:35   check L=16384  D5_fp8_kv      sms=48  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (1155.6 us)
+2026/11/24 07:51:35   check L=16384  D5_fp8_kv      sms=142 nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (670.7 us)
+2026/11/24 07:51:35   check L=16384  D6_unroll2     sms=16  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (2790.1 us)
+2026/11/24 07:51:35   check L=16384  D6_unroll2     sms=24  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1883.7 us)
+2026/11/24 07:51:35   check L=16384  D6_unroll2     sms=32  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1471.6 us)
+2026/11/24 07:51:35   check L=16384  D6_unroll2     sms=48  nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1331.8 us)
+2026/11/24 07:51:35   check L=16384  D6_unroll2     sms=142 nsplit=3   max_abs=3.64e-05 (vs fp16 cache 3.64e-05) PASS  (1294.7 us)
+2026/11/24 07:51:35   check L=16384  D7_fp8_unroll2 sms=16  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (2814.1 us)
+2026/11/24 07:51:35   check L=16384  D7_fp8_unroll2 sms=24  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (1882.0 us)
+2026/11/24 07:51:35   check L=16384  D7_fp8_unroll2 sms=32  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (1418.6 us)
+2026/11/24 07:51:35   check L=16384  D7_fp8_unroll2 sms=48  nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (957.5 us)
+2026/11/24 07:51:35   check L=16384  D7_fp8_unroll2 sms=142 nsplit=3   max_abs=3.85e-05 (vs fp16 cache 1.01e-02) PASS  (668.2 us)
+2026/11/24 07:51:35 Energy method: counter, idle power: 97.70 W
+2026/11/24 07:51:35   trial 1/5 done
+2026/11/24 07:51:35   trial 2/5 done
+2026/11/24 07:51:35   trial 3/5 done
+2026/11/24 07:51:35   trial 4/5 done
+2026/11/24 07:51:35   trial 5/5 done
+2026/11/24 07:51:35 
+2026/11/24 07:51:35   L       variant        mode       time_us     net_mJ   power_W     MHz     GB/s     pJ/B
+2026/11/24 07:51:35   16384   D4_gqa         sms=16      3400.2    452.477     230.8    2520      316    421.3
+2026/11/24 07:51:35   16384   D4_gqa         sms=24      2287.0    379.937     263.8    2520      470    353.8
+2026/11/24 07:51:35   16384   D4_gqa         sms=32      1744.6    334.474     289.4    2520      616    311.4
+2026/11/24 07:51:35   16384   D4_gqa         sms=48      1341.8    319.578     335.9    2520      800    297.6
+2026/11/24 07:51:35   16384   D4_gqa         sms=142     1295.2    322.038     346.3    2520      829    299.8
+2026/11/24 07:51:35   16384   D5_fp8_kv      sms=16      3404.1    364.483     204.8    2520      158    678.6
+2026/11/24 07:51:35   16384   D5_fp8_kv      sms=24      2275.6    303.805     231.2    2520      236    565.6
+2026/11/24 07:51:35   16384   D5_fp8_kv      sms=32      1713.1    272.719     256.9    2520      314    507.7
+2026/11/24 07:51:35   16384   D5_fp8_kv      sms=48      1154.6    258.872     321.9    2520      465    482.0
+2026/11/24 07:51:35   16384   D5_fp8_kv      sms=142      673.4    191.831     382.6    2514      798    357.1
+2026/11/24 07:51:35   16384   D6_unroll2     sms=16      2787.9    415.307     246.7    2520      385    386.7
+2026/11/24 07:51:35   16384   D6_unroll2     sms=24      1883.3    349.215     283.1    2520      570    325.2
+2026/11/24 07:51:35   16384   D6_unroll2     sms=32      1468.5    311.017     309.5    2520      731    289.6
+2026/11/24 07:51:35   16384   D6_unroll2     sms=48      1330.1    315.415     334.8    2520      807    293.7
+2026/11/24 07:51:35   16384   D6_unroll2     sms=142     1292.9    326.697     350.4    2517      831    304.2
+2026/11/24 07:51:35   16384   D7_fp8_unroll2 sms=16      2812.6    328.579     214.5    2520      191    611.7
+2026/11/24 07:51:35   16384   D7_fp8_unroll2 sms=24      1881.1    290.851     252.3    2520      286    541.5
+2026/11/24 07:51:35   16384   D7_fp8_unroll2 sms=32      1416.1    264.218     284.3    2520      379    491.9
+2026/11/24 07:51:35   16384   D7_fp8_unroll2 sms=48       957.0    244.895     353.6    2520      561    455.9
+2026/11/24 07:51:35   16384   D7_fp8_unroll2 sms=142      669.8    190.691     382.4    2511      802    355.0
+2026/11/24 07:51:35 
+2026/11/24 07:51:35 Done -> /home/sachi/final/out/decode8/results_decode_sms.csv
+2026/11/24 07:51:35 exit=0

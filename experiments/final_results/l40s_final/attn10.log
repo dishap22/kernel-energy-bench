@@ -1,0 +1,356 @@
+2026/11/24 07:23:29 $ /home/sachi/final/attention/build/attention_bench --device 0 --H 32 --blocks 128 --trials 3 --B 4 --D 64 --Ns 1024,2048,4096,8192 --causal 0 --variants 6,8,9,10,11,12,13,14 --out /home/sachi/final/out/attn10/results.csv
+2026/11/24 07:27:18 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:27:18 Energy method: counter
+2026/11/24 07:27:18 Measuring idle power for 3.0 s ...
+2026/11/24 07:27:18 Idle power: 103.08 W
+2026/11/24 07:27:18 
+2026/11/24 07:27:18 === dist=normal full  B=4 H=32 N=1024 D=64  (Q/K/V/O 16.8 MB each in fp16, 34.36 GFLOP) ===
+2026/11/24 07:27:18   check A6_mma_regs        block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A8_exp2            block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A9_exp2_sync       block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A10a_async_half    block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A10b_ldsm_x4       block=128  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A10c_br128         block=256  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A10d_br128_x4      block=256  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   check A10e_all           block=256  max_abs=1.018e-04 mean_abs=1.808e-05 max_rel=4.697e-04  PASS
+2026/11/24 07:27:18   trial 1/3 done
+2026/11/24 07:27:18   trial 2/3 done
+2026/11/24 07:27:18   trial 3/3 done
+2026/11/24 07:27:18 
+2026/11/24 07:27:18   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:27:18   A6_mma_regs          128        295.0     102.9654      72.5609    347.2   116.49     2.112
+2026/11/24 07:27:18   A8_exp2              128        282.2      99.7714      70.6848    351.9   121.77     2.057
+2026/11/24 07:27:18   A9_exp2_sync         128        259.1      91.2885      64.5787    350.6   132.60     1.879
+2026/11/24 07:27:18   A10a_async_half      128        268.6      93.8720      66.1849    347.5   127.92     1.926
+2026/11/24 07:27:18   A10b_ldsm_x4         128        263.4      92.8822      65.7299    351.1   130.44     1.913
+2026/11/24 07:27:18   A10c_br128           256        225.3      78.5738      55.3517    347.0   152.52     1.611
+2026/11/24 07:27:18   A10d_br128_x4        256        223.4      79.1429      56.1153    352.1   153.81     1.633
+2026/11/24 07:27:18   A10e_all             256        230.2      79.1656      55.4414    342.1   149.29     1.614
+2026/11/24 07:27:18 
+2026/11/24 07:27:18 === dist=normal full  B=4 H=32 N=2048 D=64  (Q/K/V/O 33.6 MB each in fp16, 137.44 GFLOP) ===
+2026/11/24 07:27:18   check A6_mma_regs        block=128  max_abs=7.868e-05 mean_abs=1.310e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A8_exp2            block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A9_exp2_sync       block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A10a_async_half    block=128  max_abs=7.868e-05 mean_abs=1.308e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A10b_ldsm_x4       block=128  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A10c_br128         block=256  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A10d_br128_x4      block=256  max_abs=7.868e-05 mean_abs=1.311e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   check A10e_all           block=256  max_abs=7.868e-05 mean_abs=1.308e-05 max_rel=5.727e-04  PASS
+2026/11/24 07:27:18   trial 1/3 done
+2026/11/24 07:27:18   trial 2/3 done
+2026/11/24 07:27:18   trial 3/3 done
+2026/11/24 07:27:18 
+2026/11/24 07:27:18   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:27:18   A6_mma_regs          128       1293.3     455.4998     322.1861    350.6   106.27     2.344
+2026/11/24 07:27:18   A8_exp2              128       1244.5     431.7306     303.4495    344.7   110.44     2.208
+2026/11/24 07:27:18   A9_exp2_sync         128       1150.5     394.9993     276.4102    341.4   119.46     2.011
+2026/11/24 07:27:18   A10a_async_half      128       1177.7     405.3510     283.9509    342.3   116.70     2.066
+2026/11/24 07:27:18   A10b_ldsm_x4         128       1176.9     405.1866     283.8708    342.7   116.78     2.065
+2026/11/24 07:27:18   A10c_br128           256        978.9     339.5045     238.5976    344.7   140.40     1.736
+2026/11/24 07:27:18   A10d_br128_x4        256        995.5     351.8476     249.2293    351.5   138.06     1.813
+2026/11/24 07:27:18   A10e_all             256       1014.8     364.8956     260.2863    358.0   135.43     1.894
+2026/11/24 07:27:18 
+2026/11/24 07:27:18 === dist=normal full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/24 07:27:18   check A6_mma_regs        block=128  max_abs=6.927e-05 mean_abs=9.578e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:27:18   check A8_exp2            block=128  max_abs=6.927e-05 mean_abs=9.580e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:27:18   check A9_exp2_sync       block=128  max_abs=6.927e-05 mean_abs=9.580e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:31:06   check A10a_async_half    block=128  max_abs=6.927e-05 mean_abs=9.592e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:31:06   check A10b_ldsm_x4       block=128  max_abs=6.927e-05 mean_abs=9.580e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:31:06   check A10c_br128         block=256  max_abs=6.927e-05 mean_abs=9.580e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:31:06   check A10d_br128_x4      block=256  max_abs=6.927e-05 mean_abs=9.580e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:31:06   check A10e_all           block=256  max_abs=6.927e-05 mean_abs=9.592e-06 max_rel=7.028e-04  PASS
+2026/11/24 07:31:06   trial 1/3 done
+2026/11/24 07:31:06   trial 2/3 done
+2026/11/24 07:31:06   trial 3/3 done
+2026/11/24 07:31:06 
+2026/11/24 07:31:06   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:31:06   A6_mma_regs          128       4898.8    1699.3269    1194.3625    345.4   112.22     2.173
+2026/11/24 07:31:06   A8_exp2              128       4723.8    1652.5841    1165.6612    347.2   116.38     2.120
+2026/11/24 07:31:06   A9_exp2_sync         128       4314.8    1546.6475    1101.8804    356.7   127.41     2.004
+2026/11/24 07:31:06   A10a_async_half      128       4461.5    1553.4325    1093.5483    346.6   123.22     1.989
+2026/11/24 07:31:06   A10b_ldsm_x4         128       4444.3    1541.1909    1083.0787    344.6   123.70     1.970
+2026/11/24 07:31:06   A10c_br128           256       3662.4    1249.0796     871.5637    338.3   150.11     1.585
+2026/11/24 07:31:06   A10d_br128_x4        256       3699.1    1307.8952     926.5968    351.9   148.62     1.685
+2026/11/24 07:31:06   A10e_all             256       3780.5    1313.0806     923.3887    345.9   145.42     1.680
+2026/11/24 07:31:06 
+2026/11/24 07:31:06 === dist=normal full  B=4 H=32 N=8192 D=64  (Q/K/V/O 134.2 MB each in fp16, 2199.02 GFLOP) ===
+2026/11/24 07:31:06   check A6_mma_regs        block=128  max_abs=4.606e-05 mean_abs=6.881e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A8_exp2            block=128  max_abs=4.606e-05 mean_abs=6.894e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A9_exp2_sync       block=128  max_abs=4.606e-05 mean_abs=6.894e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A10a_async_half    block=128  max_abs=4.606e-05 mean_abs=6.911e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A10b_ldsm_x4       block=128  max_abs=4.606e-05 mean_abs=6.894e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A10c_br128         block=256  max_abs=4.606e-05 mean_abs=6.894e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A10d_br128_x4      block=256  max_abs=4.606e-05 mean_abs=6.894e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   check A10e_all           block=256  max_abs=4.606e-05 mean_abs=6.911e-06 max_rel=5.443e-04  PASS
+2026/11/24 07:31:06   trial 1/3 done
+2026/11/24 07:31:06   trial 2/3 done
+2026/11/24 07:31:06   trial 3/3 done
+2026/11/24 07:31:06 
+2026/11/24 07:31:06   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:31:06   A6_mma_regs          128      19012.3    6637.1587    4677.3876    347.3   115.66     2.127
+2026/11/24 07:31:06   A8_exp2              128      18087.1    6269.6522    4405.2412    344.5   121.58     2.003
+2026/11/24 07:31:06   A9_exp2_sync         128      16676.4    5816.0370    4097.0468    347.2   131.86     1.863
+2026/11/24 07:31:06   A10a_async_half      128      17215.6    6054.3030    4279.7350    349.8   127.73     1.946
+2026/11/24 07:31:06   A10b_ldsm_x4         128      17138.2    6053.0799    4286.4819    351.4   128.31     1.949
+2026/11/24 07:31:06   A10c_br128           256      14171.7    4972.9241    3512.1098    348.6   155.17     1.597
+2026/11/24 07:31:06   A10d_br128_x4        256      14254.1    5027.0743    3557.7725    351.0   154.27     1.618
+2026/11/24 07:31:06   A10e_all             256      14602.1    5131.0138    3625.8346    349.7   150.60     1.649
+2026/11/24 07:31:06 
+2026/11/24 07:31:06 Done. /home/sachi/final/out/attn10/results.csv
+2026/11/24 07:31:06 exit=0
+2026/11/24 07:31:06 $ /home/sachi/final/attention/build/attention_bench --device 0 --H 32 --blocks 128 --trials 3 --B 4 --D 64 --Ns 4096 --causal 1 --variants 8,9,10,11,12,13,14 --out /home/sachi/final/out/attn10/results.csv
+2026/11/24 07:32:50 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:32:50 Energy method: counter
+2026/11/24 07:32:50 Measuring idle power for 3.0 s ...
+2026/11/24 07:32:50 Idle power: 101.82 W
+2026/11/24 07:32:50 
+2026/11/24 07:32:50 === dist=normal causal  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 274.95 GFLOP) ===
+2026/11/24 07:32:50   check A8_exp2            block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   check A9_exp2_sync       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   check A10a_async_half    block=128  max_abs=8.562e-04 mean_abs=1.817e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   check A10b_ldsm_x4       block=128  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   check A10c_br128         block=256  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   check A10d_br128_x4      block=256  max_abs=8.562e-04 mean_abs=1.826e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   check A10e_all           block=256  max_abs=8.562e-04 mean_abs=1.817e-05 max_rel=2.734e-04  PASS
+2026/11/24 07:32:50   trial 1/3 done
+2026/11/24 07:32:50   trial 2/3 done
+2026/11/24 07:32:50   trial 3/3 done
+2026/11/24 07:32:50 
+2026/11/24 07:32:50   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:32:50   A8_exp2              128       2575.2     890.9830     628.7826    344.2   106.77     2.287
+2026/11/24 07:32:50   A9_exp2_sync         128       2341.3     831.0605     592.6705    353.1   117.43     2.156
+2026/11/24 07:32:50   A10a_async_half      128       2413.4     838.8368     593.1135    345.8   113.93     2.157
+2026/11/24 07:32:50   A10b_ldsm_x4         128       2401.7     837.4302     592.8909    347.0   114.48     2.156
+2026/11/24 07:32:50   A10c_br128           256       2036.9     709.1924     501.7965    346.5   134.98     1.825
+2026/11/24 07:32:50   A10d_br128_x4        256       2042.2     708.8730     500.9387    345.5   134.63     1.822
+2026/11/24 07:32:50   A10e_all             256       2071.0     733.4565     522.5883    351.9   132.76     1.901
+2026/11/24 07:32:50 
+2026/11/24 07:32:50 Done. /home/sachi/final/out/attn10/results.csv
+2026/11/24 07:32:50 exit=0
+2026/11/24 07:32:50 $ /home/sachi/final/attention/build/attention_bench --device 0 --H 32 --blocks 128 --trials 3 --B 4 --D 128 --Ns 2048,4096 --causal 1 --variants 9,10,11,12,13,14 --out /home/sachi/final/out/attn10/results_d128.csv
+2026/11/24 07:35:49 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:35:49 Energy method: counter
+2026/11/24 07:35:49 Measuring idle power for 3.0 s ...
+2026/11/24 07:35:49 Idle power: 103.72 W
+2026/11/24 07:35:49 
+2026/11/24 07:35:49 === dist=normal causal  B=4 H=32 N=2048 D=128  (Q/K/V/O 67.1 MB each in fp16, 137.51 GFLOP) ===
+2026/11/24 07:35:49   check A9_exp2_sync       block=128  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:35:49   check A10a_async_half    block=128  max_abs=9.682e-04 mean_abs=2.579e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:35:49   check A10b_ldsm_x4       block=128  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:35:49   check A10c_br128         block=256  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:35:49   check A10d_br128_x4      block=256  max_abs=9.682e-04 mean_abs=2.586e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:35:49   check A10e_all           block=256  max_abs=9.682e-04 mean_abs=2.579e-05 max_rel=3.339e-04  PASS
+2026/11/24 07:35:49   trial 1/3 done
+2026/11/24 07:35:49   trial 2/3 done
+2026/11/24 07:35:49   trial 3/3 done
+2026/11/24 07:35:49 
+2026/11/24 07:35:49   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:35:49   A9_exp2_sync         128       1264.0     435.5871     304.4866    343.0   108.78     2.214
+2026/11/24 07:35:49   A10a_async_half      128       1288.4     447.4984     313.8672    345.8   106.72     2.283
+2026/11/24 07:35:49   A10b_ldsm_x4         128       1230.0     427.8565     300.2826    345.7   111.79     2.184
+2026/11/24 07:35:49   A10c_br128           256       1090.1     385.7204     272.6569    351.8   126.14     1.983
+2026/11/24 07:35:49   A10d_br128_x4        256       1069.1     377.1526     266.2635    350.6   128.61     1.936
+2026/11/24 07:35:49   A10e_all             256       1076.2     381.3827     269.7620    352.5   127.77     1.962
+2026/11/24 07:35:49 
+2026/11/24 07:35:49 === dist=normal causal  B=4 H=32 N=4096 D=128  (Q/K/V/O 134.2 MB each in fp16, 549.89 GFLOP) ===
+2026/11/24 07:35:49   check A9_exp2_sync       block=128  max_abs=8.829e-04 mean_abs=1.908e-05 max_rel=2.984e-04  PASS
+2026/11/24 07:35:49   check A10a_async_half    block=128  max_abs=8.829e-04 mean_abs=1.893e-05 max_rel=2.984e-04  PASS
+2026/11/24 07:35:49   check A10b_ldsm_x4       block=128  max_abs=8.829e-04 mean_abs=1.908e-05 max_rel=2.984e-04  PASS
+2026/11/24 07:35:49   check A10c_br128         block=256  max_abs=8.829e-04 mean_abs=1.908e-05 max_rel=2.984e-04  PASS
+2026/11/24 07:35:49   check A10d_br128_x4      block=256  max_abs=8.829e-04 mean_abs=1.908e-05 max_rel=2.984e-04  PASS
+2026/11/24 07:35:49   check A10e_all           block=256  max_abs=8.829e-04 mean_abs=1.893e-05 max_rel=2.984e-04  PASS
+2026/11/24 07:35:49   trial 1/3 done
+2026/11/24 07:35:49   trial 2/3 done
+2026/11/24 07:35:49   trial 3/3 done
+2026/11/24 07:35:49 
+2026/11/24 07:35:49   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:35:49   A9_exp2_sync         128       4544.9    1572.9850    1101.6011    344.6   120.99     2.003
+2026/11/24 07:35:49   A10a_async_half      128       4621.0    1614.2614    1134.9785    347.2   119.00     2.064
+2026/11/24 07:35:49   A10b_ldsm_x4         128       4447.3    1549.4097    1088.1496    346.2   123.65     1.979
+2026/11/24 07:35:49   A10c_br128           256       3871.1    1373.3140     971.8116    352.6   142.05     1.767
+2026/11/24 07:35:49   A10d_br128_x4        256       3769.4    1296.7676     905.8138    342.2   145.88     1.647
+2026/11/24 07:35:49   A10e_all             256       3894.6    1368.1425     964.2083    349.2   141.19     1.753
+2026/11/24 07:35:49 
+2026/11/24 07:35:49 Done. /home/sachi/final/out/attn10/results_d128.csv
+2026/11/24 07:35:49 exit=0
+2026/11/24 07:35:49 $ /home/sachi/final/attention/build/attention_bench --device 0 --H 32 --blocks 128 --trials 3 --B 4 --D 128 --Ns 4096 --causal 0 --variants 9,10,11,12,13,14 --out /home/sachi/final/out/attn10/results_d128.csv
+2026/11/24 07:37:22 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:37:22 Energy method: counter
+2026/11/24 07:37:22 Measuring idle power for 3.0 s ...
+2026/11/24 07:37:22 Idle power: 103.34 W
+2026/11/24 07:37:22 
+2026/11/24 07:37:22 === dist=normal full  B=4 H=32 N=4096 D=128  (Q/K/V/O 134.2 MB each in fp16, 1099.51 GFLOP) ===
+2026/11/24 07:37:22   check A9_exp2_sync       block=128  max_abs=5.969e-05 mean_abs=9.395e-06 max_rel=5.197e-04  PASS
+2026/11/24 07:37:22   check A10a_async_half    block=128  max_abs=5.969e-05 mean_abs=9.437e-06 max_rel=5.197e-04  PASS
+2026/11/24 07:37:22   check A10b_ldsm_x4       block=128  max_abs=5.969e-05 mean_abs=9.395e-06 max_rel=5.197e-04  PASS
+2026/11/24 07:37:22   check A10c_br128         block=256  max_abs=5.969e-05 mean_abs=9.395e-06 max_rel=5.197e-04  PASS
+2026/11/24 07:37:22   check A10d_br128_x4      block=256  max_abs=5.969e-05 mean_abs=9.395e-06 max_rel=5.197e-04  PASS
+2026/11/24 07:37:22   check A10e_all           block=256  max_abs=5.969e-05 mean_abs=9.437e-06 max_rel=5.197e-04  PASS
+2026/11/24 07:37:22   trial 1/3 done
+2026/11/24 07:37:22   trial 2/3 done
+2026/11/24 07:37:22   trial 3/3 done
+2026/11/24 07:37:22 
+2026/11/24 07:37:22   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:37:22   A9_exp2_sync         128       8128.7    2875.9208    2035.8580    352.1   135.26     1.852
+2026/11/24 07:37:22   A10a_async_half      128       8442.4    2949.1218    2076.6464    347.7   130.24     1.889
+2026/11/24 07:37:22   A10b_ldsm_x4         128       8043.8    2774.6452    1943.3652    343.3   136.69     1.767
+2026/11/24 07:37:22   A10c_br128           256       6861.2    2372.6821    1663.6147    343.6   160.25     1.513
+2026/11/24 07:37:22   A10d_br128_x4        256       6696.8    2340.8019    1648.7206    347.9   164.18     1.500
+2026/11/24 07:37:22   A10e_all             256       6908.6    2395.9343    1681.9633    345.1   159.15     1.530
+2026/11/24 07:37:22 
+2026/11/24 07:37:22 Done. /home/sachi/final/out/attn10/results_d128.csv
+2026/11/24 07:37:22 exit=0
+2026/11/24 07:37:22 $ /home/sachi/final/attention/build/attention_bench --device 0 --H 32 --blocks 128 --trials 3 --B 4 --D 64 --Ns 4096 --causal 0 --dist peaked --variants 9,10,11,12,13,14 --out /home/sachi/final/out/attn10/results_peaked.csv
+2026/11/24 07:38:52 GPU: NVIDIA L40S (sm_89), L2 = 98304 KB, SMs = 142
+2026/11/24 07:38:52 Energy method: counter
+2026/11/24 07:38:52 Measuring idle power for 3.0 s ...
+2026/11/24 07:38:52 Idle power: 102.42 W
+2026/11/24 07:38:52 
+2026/11/24 07:38:52 === dist=peaked full  B=4 H=32 N=4096 D=64  (Q/K/V/O 67.1 MB each in fp16, 549.76 GFLOP) ===
+2026/11/24 07:38:52   check A9_exp2_sync       block=128  max_abs=3.103e-03 mean_abs=2.530e-04 max_rel=1.034e-03  PASS
+2026/11/24 07:38:52   check A10a_async_half    block=128  max_abs=3.103e-03 mean_abs=2.531e-04 max_rel=1.034e-03  PASS
+2026/11/24 07:38:52   check A10b_ldsm_x4       block=128  max_abs=3.103e-03 mean_abs=2.530e-04 max_rel=1.034e-03  PASS
+2026/11/24 07:38:52   check A10c_br128         block=256  max_abs=3.103e-03 mean_abs=2.530e-04 max_rel=1.034e-03  PASS
+2026/11/24 07:38:52   check A10d_br128_x4      block=256  max_abs=3.103e-03 mean_abs=2.530e-04 max_rel=1.034e-03  PASS
+2026/11/24 07:38:52   check A10e_all           block=256  max_abs=3.103e-03 mean_abs=2.531e-04 max_rel=1.034e-03  PASS
+2026/11/24 07:38:52   trial 1/3 done
+2026/11/24 07:38:52   trial 2/3 done
+2026/11/24 07:38:52   trial 3/3 done
+2026/11/24 07:38:52 
+2026/11/24 07:38:52   variant            block      time_us    energy_mJ       net_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:38:52   A9_exp2_sync         128       4228.0    1462.6370    1029.6099    344.4   130.03     1.873
+2026/11/24 07:38:52   A10a_async_half      128       4354.7    1536.4986    1090.4877    350.9   126.24     1.984
+2026/11/24 07:38:52   A10b_ldsm_x4         128       4348.8    1513.4752    1068.0748    346.1   126.42     1.943
+2026/11/24 07:38:52   A10c_br128           256       3565.3    1257.0366     891.8812    350.8   154.20     1.622
+2026/11/24 07:38:52   A10d_br128_x4        256       3592.0    1243.7466     875.8599    344.6   153.05     1.593
+2026/11/24 07:38:52   A10e_all             256       3671.1    1265.8322     889.8385    342.8   149.75     1.619
+2026/11/24 07:38:52 
+2026/11/24 07:38:52 Done. /home/sachi/final/out/attn10/results_peaked.csv
+2026/11/24 07:38:52 exit=0
+2026/11/24 07:38:52 $ env CUDA_VISIBLE_DEVICES=0 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --H 32 --B 4 --trials 3 --D 64 --Ns 1024,2048,4096,8192 --causal 0 --baselines torch_flash_fp16,torch_cudnn_fp16 --out /home/sachi/final/out/attn10/results_torch.csv
+2026/11/24 07:40:53 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 07:40:53 Idle power: 79.99 W
+2026/11/24 07:40:53 
+2026/11/24 07:40:53 === dist=normal full B=4 H=32 N=1024 D=64 (34.36 GFLOP) ===
+2026/11/24 07:40:53   check torch_flash_fp16     max_abs=1.356e-04 PASS
+2026/11/24 07:40:53   check torch_cudnn_fp16     max_abs=1.380e-04 PASS
+2026/11/24 07:40:53   trial 1/3 done
+2026/11/24 07:40:53   trial 2/3 done
+2026/11/24 07:40:53   trial 3/3 done
+2026/11/24 07:40:53 
+2026/11/24 07:40:53   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:40:53   torch_cudnn_fp16            186.0      64.5558    345.2   184.71     1.446
+2026/11/24 07:40:53   torch_flash_fp16            225.6      78.1940    345.3   152.31     1.751
+2026/11/24 07:40:53 
+2026/11/24 07:40:53 === dist=normal full B=4 H=32 N=2048 D=64 (137.44 GFLOP) ===
+2026/11/24 07:40:53   check torch_flash_fp16     max_abs=8.508e-05 PASS
+2026/11/24 07:40:53   check torch_cudnn_fp16     max_abs=9.111e-05 PASS
+2026/11/24 07:40:53   trial 1/3 done
+2026/11/24 07:40:53   trial 2/3 done
+2026/11/24 07:40:53   trial 3/3 done
+2026/11/24 07:40:53 
+2026/11/24 07:40:53   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:40:53   torch_cudnn_fp16            803.8     281.8044    349.0   170.99     1.583
+2026/11/24 07:40:53   torch_flash_fp16            930.8     325.7341    348.0   147.66     1.828
+2026/11/24 07:40:53 
+2026/11/24 07:40:53 === dist=normal full B=4 H=32 N=4096 D=64 (549.76 GFLOP) ===
+2026/11/24 07:40:53   check torch_flash_fp16     max_abs=5.620e-05 PASS
+2026/11/24 07:40:53   check torch_cudnn_fp16     max_abs=5.738e-05 PASS
+2026/11/24 07:40:53   trial 1/3 done
+2026/11/24 07:40:53   trial 2/3 done
+2026/11/24 07:40:53   trial 3/3 done
+2026/11/24 07:40:53 
+2026/11/24 07:40:53   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:40:53   torch_cudnn_fp16           2986.9    1042.8427    347.1   184.06     1.462
+2026/11/24 07:40:53   torch_flash_fp16           3503.2    1221.2569    347.0   156.93     1.712
+2026/11/24 07:40:53 
+2026/11/24 07:40:53 === dist=normal full B=4 H=32 N=8192 D=64 (2199.02 GFLOP) ===
+2026/11/24 07:40:53   check torch_flash_fp16     max_abs=5.571e-05 PASS
+2026/11/24 07:40:53   check torch_cudnn_fp16     max_abs=5.571e-05 PASS
+2026/11/24 07:40:53   trial 1/3 done
+2026/11/24 07:40:53   trial 2/3 done
+2026/11/24 07:40:53   trial 3/3 done
+2026/11/24 07:40:53 
+2026/11/24 07:40:53   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:40:53   torch_cudnn_fp16          11512.0    3958.6064    342.0   191.02     1.381
+2026/11/24 07:40:53   torch_flash_fp16          13491.0    4661.5104    344.0   163.00     1.629
+2026/11/24 07:40:53 
+2026/11/24 07:40:53 Done. /home/sachi/final/out/attn10/results_torch.csv
+2026/11/24 07:40:54 exit=0
+2026/11/24 07:40:54 $ env CUDA_VISIBLE_DEVICES=0 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --H 32 --B 4 --trials 3 --D 64 --Ns 4096 --causal 1 --baselines torch_flash_fp16,torch_cudnn_fp16 --out /home/sachi/final/out/attn10/results_torch.csv
+2026/11/24 07:41:27 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 07:41:27 Idle power: 81.23 W
+2026/11/24 07:41:27 
+2026/11/24 07:41:27 === dist=normal causal B=4 H=32 N=4096 D=64 (274.95 GFLOP) ===
+2026/11/24 07:41:27   check torch_flash_fp16     max_abs=8.755e-04 PASS
+2026/11/24 07:41:27   check torch_cudnn_fp16     max_abs=8.755e-04 PASS
+2026/11/24 07:41:27   trial 1/3 done
+2026/11/24 07:41:27   trial 2/3 done
+2026/11/24 07:41:27   trial 3/3 done
+2026/11/24 07:41:27 
+2026/11/24 07:41:27   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:41:27   torch_cudnn_fp16           1821.3     624.1346    341.2   150.96     1.732
+2026/11/24 07:41:27   torch_flash_fp16           1846.6     652.3494    351.6   148.89     1.827
+2026/11/24 07:41:27 
+2026/11/24 07:41:27 Done. /home/sachi/final/out/attn10/results_torch.csv
+2026/11/24 07:41:28 exit=0
+2026/11/24 07:41:28 $ env CUDA_VISIBLE_DEVICES=0 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --H 32 --B 4 --trials 3 --D 128 --Ns 2048,4096 --causal 1 --baselines torch_flash_fp16,torch_cudnn_fp16 --out /home/sachi/final/out/attn10/results_torch_d128.csv
+2026/11/24 07:42:32 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 07:42:32 Idle power: 85.03 W
+2026/11/24 07:42:32 
+2026/11/24 07:42:32 === dist=normal causal B=4 H=32 N=2048 D=128 (137.51 GFLOP) ===
+2026/11/24 07:42:32   check torch_flash_fp16     max_abs=8.426e-04 PASS
+2026/11/24 07:42:32   check torch_cudnn_fp16     max_abs=8.426e-04 PASS
+2026/11/24 07:42:32   trial 1/3 done
+2026/11/24 07:42:32   trial 2/3 done
+2026/11/24 07:42:32   trial 3/3 done
+2026/11/24 07:42:32 
+2026/11/24 07:42:32   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:42:32   torch_cudnn_fp16           1018.2     354.2123    346.1   135.05     1.946
+2026/11/24 07:42:32   torch_flash_fp16           1109.5     389.8353    349.4   123.94     2.149
+2026/11/24 07:42:32 
+2026/11/24 07:42:32 === dist=normal causal B=4 H=32 N=4096 D=128 (549.89 GFLOP) ===
+2026/11/24 07:42:32   check torch_flash_fp16     max_abs=9.234e-04 PASS
+2026/11/24 07:42:32   check torch_cudnn_fp16     max_abs=9.234e-04 PASS
+2026/11/24 07:42:32   trial 1/3 done
+2026/11/24 07:42:32   trial 2/3 done
+2026/11/24 07:42:32   trial 3/3 done
+2026/11/24 07:42:32 
+2026/11/24 07:42:32   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:42:32   torch_cudnn_fp16           3625.3    1253.7198    344.6   151.68     1.719
+2026/11/24 07:42:32   torch_flash_fp16           4041.4    1441.0805    354.3   136.06     1.996
+2026/11/24 07:42:32 
+2026/11/24 07:42:32 Done. /home/sachi/final/out/attn10/results_torch_d128.csv
+2026/11/24 07:42:32 exit=0
+2026/11/24 07:42:32 $ env CUDA_VISIBLE_DEVICES=0 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --H 32 --B 4 --trials 3 --D 128 --Ns 4096 --causal 0 --baselines torch_flash_fp16,torch_cudnn_fp16 --out /home/sachi/final/out/attn10/results_torch_d128.csv
+2026/11/24 07:43:07 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 07:43:07 Idle power: 78.96 W
+2026/11/24 07:43:07 
+2026/11/24 07:43:07 === dist=normal full B=4 H=32 N=4096 D=128 (1099.51 GFLOP) ===
+2026/11/24 07:43:07   check torch_flash_fp16     max_abs=6.120e-05 PASS
+2026/11/24 07:43:07   check torch_cudnn_fp16     max_abs=5.511e-05 PASS
+2026/11/24 07:43:07   trial 1/3 done
+2026/11/24 07:43:07   trial 2/3 done
+2026/11/24 07:43:07   trial 3/3 done
+2026/11/24 07:43:07 
+2026/11/24 07:43:07   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:43:07   torch_cudnn_fp16           6285.3    2202.4596    348.8   174.93     1.552
+2026/11/24 07:43:07   torch_flash_fp16           6389.0    2232.1002    347.8   172.09     1.571
+2026/11/24 07:43:07 
+2026/11/24 07:43:07 Done. /home/sachi/final/out/attn10/results_torch_d128.csv
+2026/11/24 07:43:07 exit=0
+2026/11/24 07:43:07 $ env CUDA_VISIBLE_DEVICES=0 /home/sachi/kernel-energy-bench/.venv/bin/python scripts/bench_torch.py --H 32 --B 4 --trials 3 --D 64 --Ns 4096 --causal 0 --dist peaked --baselines torch_flash_fp16 --out /home/sachi/final/out/attn10/results_torch_peaked.csv
+2026/11/24 07:43:26 GPU: NVIDIA L40S  energy counter: yes  torch 2.13.0+cu130
+2026/11/24 07:43:26 Idle power: 78.80 W
+2026/11/24 07:43:26 
+2026/11/24 07:43:26 === dist=peaked full B=4 H=32 N=4096 D=64 (549.76 GFLOP) ===
+2026/11/24 07:43:26   check torch_flash_fp16     max_abs=2.462e-03 PASS
+2026/11/24 07:43:26   trial 1/3 done
+2026/11/24 07:43:26   trial 2/3 done
+2026/11/24 07:43:26   trial 3/3 done
+2026/11/24 07:43:26 
+2026/11/24 07:43:26   variant                   time_us    energy_mJ  power_W  TFLOP/s   pJ/flop
+2026/11/24 07:43:26   torch_flash_fp16           3379.8    1173.2924    345.3   162.66     1.650
+2026/11/24 07:43:26 
+2026/11/24 07:43:26 Done. /home/sachi/final/out/attn10/results_torch_peaked.csv
+2026/11/24 07:43:27 exit=0

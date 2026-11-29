@@ -15,6 +15,23 @@
 //   best_tolX         per kernel, the setting with the lowest energy whose time is <= X * native
 //                     (picked from part 1, at the current clock)
 // Run it once per SM clock (scripts/run_block.sh locks the clocks); the analysis combines clocks.
+// Eval 3 additions:
+//   --phases prefill_fused   the prefill layer with 4 memory-only kernels removed: attention reads Q/K/V
+//                            straight from the QKV GEMM output and writes O merged (no split/merge heads),
+//                            GELU is a cuBLASLt epilogue of the up GEMM, the residual add is beta = 1 in the
+//                            down GEMM. --fattn picks the attention rung (9 = A9, 10-14 = A10a-e).
+//   --dvar V                 decode attention rung in the decode layer (4 = D4, 6 = D6 more loads in flight)
+//   --tail_mhz F             (--coloc 2, root) extra "split_dK_tail" settings: when prefill finishes first,
+//                            lock the SM clock to F MHz for the decode-only tail, then restore.
+//   --weights DIR            real Llama-2-7B layer-0 weights + real token embeddings as the layer input
+//                            (files from tools/get_llama_layer.py). Layer structure stays ours: LayerNorm
+//                            (not RMSNorm, biases 0) and a GELU MLP (the gate projection is not used).
+//   --coloc 3 --trace F,F..  after the fixed-mix calibration (as --coloc 2), run a whole trace of mixes back
+//                            to back in one energy window per policy: serial, each static split, and
+//                            "dynamic" = per segment the setting that was cheapest for that mix.
+//   --pair 1                 co-locate a different pair: causal attention alone (--fattn rung, B x H x S x D
+//                            of the layer) as the "prefill" side and softmax rows (--pm x --pn) as the
+//                            "decode" side (compute-bound + memory-bound). Output names use attn / softmax.
 #include "common.cuh"
 #include "energy.cuh"
 #include "rowops.cuh"
@@ -22,6 +39,7 @@
 #include "decode.cuh"
 #include "gctx.cuh"
 #include "attn/kernels.cuh"
+#include <cublasLt.h>
 #include <cuda_profiler_api.h>
 #include <algorithm>
 #include <atomic>
@@ -32,6 +50,7 @@
 #include <memory>
 #include <random>
 #include <sstream>
+#include <cstring>
 #include <string>
 #include <thread>
 #include <vector>
@@ -41,7 +60,8 @@ struct Args {
     std::string out = "results_block_kernels.csv", bout = "results_block.csv", cout = "results_coloc.csv";
     std::string splits = "16,24,32,48,64,96", mixes = "0.1,0.25,0.5,0.75,0.9", mout = "results_mix.csv";
     double mwork = 3.0, tp_ref = 0, td_ref = 0;  // per-layer times that set the work (0: this clock's alone rows)
-    int coloc = 0, dbatch = 8;
+    int coloc = 0, dbatch = 8, fattn = 9, dvar = 4, tail_mhz = 0, pair = 0, pm = 16384, pn = 4096;
+    std::string weights, trace = "0.75,0.25,0.5,0.1,0.9", tout = "results_trace.csv";
     double cwindow = 3.0;
     int B = 4, S = 2048, dB = 16, L = 4096, d = 4096, H = 32, F = 11008;
     int trials = 3, device = 0, lock = 0, check = 1, block_sweep = 1;
@@ -95,6 +115,15 @@ static Args parse(int argc, char** argv) {
         else if (k == "--mwork") a.mwork = atof(v.c_str());
         else if (k == "--tp_ref") a.tp_ref = atof(v.c_str());
         else if (k == "--td_ref") a.td_ref = atof(v.c_str());
+        else if (k == "--fattn") a.fattn = atoi(v.c_str());
+        else if (k == "--dvar") a.dvar = atoi(v.c_str());
+        else if (k == "--tail_mhz") a.tail_mhz = atoi(v.c_str());
+        else if (k == "--weights") a.weights = v;
+        else if (k == "--trace") a.trace = v;
+        else if (k == "--tout") a.tout = v;
+        else if (k == "--pair") a.pair = atoi(v.c_str());
+        else if (k == "--pm") a.pm = atoi(v.c_str());
+        else if (k == "--pn") a.pn = atoi(v.c_str());
         else if (k == "--profile") a.profile = atoi(v.c_str());
         else if (k == "--manifest") a.manifest = v;
         else { fprintf(stderr, "unknown arg %s\n", k.c_str()); exit(1); }
@@ -129,6 +158,37 @@ static std::vector<__half> d2h(const __half* p, size_t n) {
     return h;
 }
 static inline double hf(__half x) { return __half2float(x); }
+
+// ------------------------------------------------------------------ real weights (--weights)
+static std::vector<__half> g_x;  // real token embeddings [rows][d]; empty = random layer input
+static bool read_f16(const std::string& path, size_t n, std::vector<__half>& h) {
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) { fprintf(stderr, "cannot open %s\n", path.c_str()); return false; }
+    fseek(f, 0, SEEK_END);
+    const long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (n == 0) n = (size_t)sz / 2;
+    if ((size_t)sz != n * 2) { fprintf(stderr, "%s: %ld bytes, expected %zu\n", path.c_str(), sz, n * 2); fclose(f); return false; }
+    h.resize(n);
+    const size_t r = fread(h.data(), 2, n, f);
+    fclose(f);
+    return r == n;
+}
+static inline __half to_h(__half raw, bool bf16) {  // checkpoint value -> fp16
+    if (!bf16) return raw;
+    unsigned short u;
+    memcpy(&u, &raw, 2);
+    const unsigned int f = (unsigned int)u << 16;
+    float x;
+    memcpy(&x, &f, 4);
+    return __float2half(x);
+}
+static void load_x(__half* x, size_t rows, int d) {  // layer input = real embeddings (repeated if fewer rows)
+    if (g_x.empty()) return;
+    const size_t have = g_x.size() / d;
+    for (size_t r = 0; r < rows; r += have)
+        CUDA_CHECK(cudaMemcpy(x + r * d, g_x.data(), std::min(have, rows - r) * d * 2, cudaMemcpyHostToDevice));
+}
 static inline double relerr(double got, double want, double floor_ = 1e-2) {
     return std::isfinite(got) ? std::fabs(got - want) / (floor_ + std::fabs(want)) : 1e30;
 }
@@ -215,6 +275,13 @@ static double rowop_check(int op, const __half* x, const __half* res, const __ha
         mean /= N;
         for (double t : v) var += (t - mean) * (t - mean);
         var /= N;
+        if (op == OP_SOFTMAX) {
+            double mx = -1e300, sum = 0;
+            for (double t : v) mx = std::max(mx, t);
+            for (double t : v) sum += std::exp(t - mx);
+            for (int i = 0; i < N; i++) e = std::max(e, relerr(hf(Y[i]) * N, std::exp(v[i] - mx) / sum * N));
+            continue;
+        }
         for (int i = 0; i < N; i++) {
             double want;
             if (op == OP_ADD || op == OP_COPY) want = v[i];
@@ -282,6 +349,40 @@ static double attn_row_check(const __half* q, const __half* K, const __half* V, 
     return e;
 }
 
+// same, for a decode rung that reads the fp8 cache: the reference uses the dequantized fp8 values it reads
+static double attn_row_check_f8(const __half* q, const unsigned char* K8, const unsigned char* V8, const __half* o, int nk, int D) {
+    auto Q = d2h(q, D), O = d2h(o, D);
+    std::vector<unsigned char> Kb((size_t)nk * D), Vb((size_t)nk * D);
+    CUDA_CHECK(cudaMemcpy(Kb.data(), K8, Kb.size(), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(Vb.data(), V8, Vb.size(), cudaMemcpyDeviceToHost));
+    std::vector<double> s(nk);
+    double m = -1e300;
+    for (int j = 0; j < nk; j++) {
+        double t = 0;
+        for (int d = 0; d < D; d++) t += hf(Q[d]) * f8_decode(Kb[(size_t)j * D + d]);
+        s[j] = t / std::sqrt((double)D);
+        m = std::max(m, s[j]);
+    }
+    double z = 0;
+    for (auto& t : s) { t = std::exp(t - m); z += t; }
+    double e = 0;
+    for (int d = 0; d < D; d++) {
+        double want = 0;
+        for (int j = 0; j < nk; j++) want += s[j] * f8_decode(Vb[(size_t)j * D + d]);
+        e = std::max(e, relerr(hf(O[d]), want / z, 2e-2));
+    }
+    return e;
+}
+// fp8 copy of the cache row the kv_append step just wrote (position pos of every [b][h])
+__global__ void k_append_f8(const __half* __restrict__ K, const __half* __restrict__ V, unsigned char* __restrict__ K8,
+                            unsigned char* __restrict__ V8, int BH, int L, int D, int pos) {
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < BH * D; i += gridDim.x * blockDim.x) {
+        const size_t at = ((size_t)(i / D) * L + pos) * D + i % D;
+        K8[at] = f8_encode(__half2float(K[at]));
+        V8[at] = f8_encode(__half2float(V[at]));
+    }
+}
+
 static double mean(const std::vector<double>& v) { double s = 0; for (double x : v) s += x; return v.empty() ? NAN : s / v.size(); }
 static double stdev(const std::vector<double>& v) {
     if (v.size() < 2) return 0;
@@ -301,6 +402,7 @@ static std::vector<Step> build_prefill(const Args& a, const Weights& W, std::vec
     const int B = a.B, S = a.S, T = B * S, d = a.d, H = a.H, D = d / H, F = a.F;
     const size_t Td = (size_t)T * d;
     __half* x = dalloc(Td, std::sqrt(3.f));
+    load_x(x, T, d);
     __half* xn = dalloc(Td);
     __half* qkv = dalloc(3 * Td);
     __half *Q = dalloc(Td), *K = dalloc(Td), *V = dalloc(Td), *O = dalloc(Td);
@@ -383,12 +485,197 @@ static std::vector<Step> build_prefill(const Args& a, const Weights& W, std::vec
     return st;
 }
 
+// ------------------------------------------------------------------ fused prefill (Eval 3)
+// row-major C[M][N] = epilogue(A[M][K] W[K][N]) (+ R[M][N] if R): column-major D^T = W^T A^T (+ R^T)
+struct LtGemm {
+    int M, N, K;
+    const __half* A;
+    std::vector<__half*> W;
+    const __half* R;  // residual (beta = 1) or nullptr
+    __half* C;
+    bool gelu;
+    size_t rot = 0;
+    cublasLtHandle_t lt = nullptr;
+    cublasLtMatmulDesc_t op = nullptr;
+    cublasLtMatrixLayout_t la = nullptr, lb = nullptr, lc = nullptr;
+    cublasLtMatmulAlgo_t algo;
+    void* ws = nullptr;
+    size_t wsb = 32u << 20;
+    static void ck(cublasStatus_t st, const char* what) {
+        if (st != CUBLAS_STATUS_SUCCESS) { fprintf(stderr, "cuBLASLt %s failed (%d)\n", what, (int)st); exit(1); }
+    }
+    void init() {
+        ck(cublasLtCreate(&lt), "create");
+        ck(cublasLtMatmulDescCreate(&op, CUBLAS_COMPUTE_32F, CUDA_R_32F), "desc");
+        cublasLtEpilogue_t epi = gelu ? CUBLASLT_EPILOGUE_GELU : CUBLASLT_EPILOGUE_DEFAULT;
+        ck(cublasLtMatmulDescSetAttribute(op, CUBLASLT_MATMUL_DESC_EPILOGUE, &epi, sizeof(epi)), "epilogue");
+        ck(cublasLtMatrixLayoutCreate(&la, CUDA_R_16F, N, K, N), "layout W");
+        ck(cublasLtMatrixLayoutCreate(&lb, CUDA_R_16F, K, M, K), "layout A");
+        ck(cublasLtMatrixLayoutCreate(&lc, CUDA_R_16F, N, M, N), "layout C");
+        CUDA_CHECK(cudaMalloc(&ws, wsb));
+        cublasLtMatmulPreference_t pref;
+        ck(cublasLtMatmulPreferenceCreate(&pref), "pref");
+        ck(cublasLtMatmulPreferenceSetAttribute(pref, CUBLASLT_MATMUL_PREF_MAX_WORKSPACE_BYTES, &wsb, sizeof(wsb)), "pref ws");
+        cublasLtMatmulHeuristicResult_t h;
+        int n = 0;
+        ck(cublasLtMatmulAlgoGetHeuristic(lt, op, la, lb, lc, lc, pref, 1, &h, &n), "heuristic");
+        if (n < 1) { fprintf(stderr, "cuBLASLt: no algorithm for %dx%dx%d%s\n", M, N, K, gelu ? " +GELU" : ""); exit(1); }
+        algo = h.algo;
+        cublasLtMatmulPreferenceDestroy(pref);
+    }
+    void run(cudaStream_t s) {
+        const float al = 1.f, be = R ? 1.f : 0.f;
+        const __half* w = W[rot++ % W.size()];
+        ck(cublasLtMatmul(lt, op, &al, w, la, A, lb, &be, R ? R : C, lc, C, lc, &algo, ws, wsb, s), "matmul");
+    }
+    double check() const {
+        double e = 0;
+        std::mt19937 r(5);
+        std::vector<__half> a(K), w(K);
+        for (int s_ = 0; s_ < 24; s_++) {
+            const int i = (s_ == 0) ? 0 : (s_ == 1 ? M - 1 : (int)(r() % M)), j = (s_ == 0) ? 0 : (s_ == 1 ? N - 1 : (int)(r() % N));
+            CUDA_CHECK(cudaMemcpy(a.data(), A + (size_t)i * K, K * 2, cudaMemcpyDeviceToHost));
+            CUDA_CHECK(cudaMemcpy2D(w.data(), 2, W[0] + j, (size_t)N * 2, 2, K, cudaMemcpyDeviceToHost));
+            double want = 0;
+            for (int k = 0; k < K; k++) want += hf(a[k]) * hf(w[k]);
+            if (gelu) want = 0.5 * want * (1 + std::tanh(0.7978845608 * (want + 0.044715 * want * want * want)));
+            if (R) { __half rv; CUDA_CHECK(cudaMemcpy(&rv, R + (size_t)i * N + j, 2, cudaMemcpyDeviceToHost)); want += hf(rv); }
+            __half got;
+            CUDA_CHECK(cudaMemcpy(&got, C + (size_t)i * N + j, 2, cudaMemcpyDeviceToHost));
+            e = std::max(e, relerr(hf(got), want));
+        }
+        return e;
+    }
+};
+
+// one query row of attention for (b, h) with Q/K/V rows 'sr' halves apart (the QKV GEMM output), O merged
+static double attn_row_check_strided(const __half* q, const __half* K, const __half* V, const __half* o, int nk, int D,
+                                     int sr) {
+    std::vector<__half> Q(D), Kh((size_t)nk * D), Vh((size_t)nk * D), O(D);
+    CUDA_CHECK(cudaMemcpy(Q.data(), q, D * 2, cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy2D(Kh.data(), D * 2, K, (size_t)sr * 2, D * 2, nk, cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy2D(Vh.data(), D * 2, V, (size_t)sr * 2, D * 2, nk, cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(O.data(), o, D * 2, cudaMemcpyDeviceToHost));
+    std::vector<double> s(nk);
+    double m = -1e300;
+    for (int j = 0; j < nk; j++) {
+        double t = 0;
+        for (int d = 0; d < D; d++) t += hf(Q[d]) * hf(Kh[(size_t)j * D + d]);
+        s[j] = t / std::sqrt((double)D);
+        m = std::max(m, s[j]);
+    }
+    double z = 0;
+    for (auto& t : s) { t = std::exp(t - m); z += t; }
+    double e = 0;
+    for (int d = 0; d < D; d++) {
+        double want = 0;
+        for (int j = 0; j < nk; j++) want += s[j] * hf(Vh[(size_t)j * D + d]);
+        e = std::max(e, relerr(hf(O[d]), want / z, 2e-2));
+    }
+    return e;
+}
+
+static std::vector<std::unique_ptr<LtGemm>> g_lt;  // kept alive for the whole run
+static std::vector<Step> build_prefill_fused(const Args& a, const Weights& W, std::vector<std::unique_ptr<Gemm>>& gemms,
+                                             size_t pad, const __half** final_out, size_t* final_n) {
+    const int B = a.B, S = a.S, T = B * S, d = a.d, H = a.H, D = d / H, F = a.F;
+    const size_t Td = (size_t)T * d;
+    __half* x = dalloc(Td, std::sqrt(3.f));
+    load_x(x, T, d);
+    __half* xn = dalloc(Td);
+    __half* qkv = dalloc(3 * Td);
+    __half *ao = dalloc(Td), *y = dalloc(Td), *h = dalloc(Td), *xn2 = dalloc(Td);
+    __half *ug = dalloc((size_t)T * F), *out = dalloc(Td);
+    const int fv = a.fattn;
+    if (!variant_supported(fv, B * H, S, D, 128) || (fv != V_A9_EXP2_SYNC && fv < V_A10A_ASYNC_HALF)) {
+        fprintf(stderr, "--fattn %d not usable for this shape\n", fv); exit(1);
+    }
+    auto G = [&](int M, int N, int Kd, const __half* A, const std::vector<__half*>& w, __half* C) {
+        gemms.emplace_back(new Gemm{M, N, Kd, A, w, C});
+        return gemms.back().get();
+    };
+    auto L = [&](int M, int N, int Kd, const __half* A, const std::vector<__half*>& w, const __half* R, __half* C, bool gelu) {
+        g_lt.emplace_back(new LtGemm{M, N, Kd, A, w, R, C, gelu});
+        g_lt.back()->init();
+        return g_lt.back().get();
+    };
+    Gemm* gq = G(T, 3 * d, d, xn, W.qkv, qkv);
+    Gemm* go = G(T, d, d, ao, W.o, y);
+    LtGemm* gu = L(T, F, d, xn2, W.up, nullptr, ug, true);
+    LtGemm* gd = L(T, d, F, ug, W.down, h, out, false);
+    std::vector<Step> st;
+    auto rowop = [&](const char* name, int op, const __half* in, const __half* res, __half* outp, __half* hout,
+                     const __half* g, const __half* b, int N) {
+        Step s;
+        s.name = name; s.kind = "rowop"; s.padable = true;
+        s.bytes = op_bytes_per_elem(op) * T * N;
+        s.run = [=](cudaStream_t q, cublasHandle_t, int k) { launch_op(op, in, outp, g, b, T, N, k, pad, q, res, hout); };
+        s.check = [=]() { return rowop_check(op, in, res, g, b, outp, hout, T, N); };
+        s.out = outp; s.out_n = (size_t)T * N;
+        return s;
+    };
+    auto gemm = [&](const char* name, Gemm* g) {
+        Step s;
+        s.name = name; s.kind = "gemm";
+        s.flops = 2.0 * g->M * g->N * g->K;
+        s.bytes = 2.0 * ((double)g->M * g->K + (double)g->K * g->N + (double)g->M * g->N);
+        s.run = [=](cudaStream_t, cublasHandle_t hb, int) { g->run(hb); };
+        s.check = [=]() { return g->check(); };
+        s.out = g->C; s.out_n = (size_t)g->M * g->N;
+        return s;
+    };
+    auto ltgemm = [&](const char* name, LtGemm* g) {
+        Step s;
+        s.name = name; s.kind = "gemm";
+        s.flops = 2.0 * g->M * g->N * g->K;
+        s.bytes = 2.0 * ((double)g->M * g->K + (double)g->K * g->N + (double)g->M * g->N * (g->R ? 2 : 1));
+        s.run = [=](cudaStream_t q, cublasHandle_t, int) { g->run(q); };
+        s.check = [=]() { return g->check(); };
+        s.out = g->C; s.out_n = (size_t)g->M * g->N;
+        return s;
+    };
+    st.push_back(rowop("ln1", OP_LAYERNORM, x, nullptr, xn, nullptr, W.g1, W.b1, d));
+    st.push_back(gemm("qkv_gemm", gq));
+    {
+        Step s;
+        s.name = std::string("attention_strided_") + variant_name(fv); s.kind = "attention";
+        s.flops = 4.0 * B * H * (double)S * S * D / 2;
+        s.bytes = 4.0 * Td * 2;
+        const AttnLayout Li{(long long)S * 3 * d, D, 3 * d, H}, Lo{(long long)S * d, D, d, H};
+        s.run = [=](cudaStream_t q, cublasHandle_t, int) {
+            if (!launch_attention_strided(fv, qkv, qkv + d, qkv + 2 * d, ao, B * H, S, D, 1, Li, Lo, q)) {
+                fprintf(stderr, "strided attention launch failed\n"); exit(1);
+            }
+        };
+        s.check = [=]() {
+            double e = 0;
+            for (auto bi : {std::pair<int, int>{0, 0}, {B * H - 1, S - 1}, {B * H / 2, S / 3}}) {
+                const int b = bi.first / H, hh = bi.first % H, row = bi.second;
+                const __half* base = qkv + (size_t)b * S * 3 * d + (size_t)hh * D;
+                e = std::max(e, attn_row_check_strided(base + (size_t)row * 3 * d, base + d, base + 2 * d,
+                                                       ao + ((size_t)b * S + row) * d + (size_t)hh * D, row + 1, D, 3 * d));
+            }
+            return e;
+        };
+        s.out = ao; s.out_n = Td;
+        st.push_back(s);
+    }
+    st.push_back(gemm("o_gemm", go));
+    st.push_back(rowop("add_ln2", OP_ADD_LN, x, y, xn2, h, W.g2, W.b2, d));
+    st.push_back(ltgemm("up_gemm_gelu", gu));
+    st.push_back(ltgemm("down_gemm_residual", gd));
+    *final_out = out;
+    *final_n = Td;
+    return st;
+}
+
 static std::vector<Step> build_decode(const Args& a, const Weights& W, std::vector<std::unique_ptr<Gemm>>& gemms,
                                       size_t pad, int nSM, const __half** final_out, size_t* final_n) {
     const int B = a.dB, L = a.L, d = a.d, H = a.H, D = d / H, F = a.F, T = B;
     const size_t Td = (size_t)T * d;
     const DecShape ds{B, H, H, L, D};
     __half* x = dalloc(Td, std::sqrt(3.f));
+    load_x(x, T, d);
     __half* xn = dalloc(Td);
     __half* qkv = dalloc(3 * Td);
     __half* Q = dalloc(Td);
@@ -397,8 +684,20 @@ static std::vector<Step> build_decode(const Args& a, const Weights& W, std::vect
     __half *O = dalloc(Td), *y = dalloc(Td), *h = dalloc(Td), *xn2 = dalloc(Td);
     __half *u = dalloc((size_t)T * F), *ug = dalloc((size_t)T * F), *z = dalloc(Td), *out = dalloc(Td);
     void* ws = nullptr;
-    const size_t wsb = dec_workspace_bytes(DV_D4_GQA, ds, nSM);
+    const int dvar = a.dvar;
+    if (dvar < DV_D3_SPLIT || dvar >= DV_COUNT) { fprintf(stderr, "--dvar must be 3 to 7\n"); exit(1); }
+    const size_t wsb = dec_workspace_bytes(dvar, ds, nSM);
     if (wsb) CUDA_CHECK(cudaMalloc(&ws, wsb));
+    const bool f8 = dec_fp8(dvar);  // D5 / D7: the attention reads an fp8 copy of the cache, kept up to date by kv_append
+    unsigned char *K8 = nullptr, *V8 = nullptr;
+    if (f8) {
+        const size_t nkv = (size_t)B * H * L * D;
+        CUDA_CHECK(cudaMalloc(&K8, nkv));
+        CUDA_CHECK(cudaMalloc(&V8, nkv));
+        k_to_f8<<<1024, 256>>>(Kc, K8, nkv);
+        k_to_f8<<<1024, 256>>>(Vc, V8, nkv);
+        CUDA_CHECK(cudaDeviceSynchronize());
+    }
     auto G = [&](int M, int N, int Kd, const __half* A, const std::vector<__half*>& w, __half* C) {
         gemms.emplace_back(new Gemm{M, N, Kd, A, w, C});
         return gemms.back().get();
@@ -433,25 +732,29 @@ static std::vector<Step> build_decode(const Args& a, const Weights& W, std::vect
     {
         Step s;
         s.name = "kv_append"; s.kind = "permute"; s.padable = true;
-        s.bytes = 4.0 * perm_elems(PERM_APPEND, B, 1, H, D);
-        s.run = [=](cudaStream_t q, cublasHandle_t, int k) { launch_perm(PERM_APPEND, qkv, Q, Kc, Vc, B, 1, H, D, L, L - 1, k, pad, q); };
+        s.bytes = 4.0 * perm_elems(PERM_APPEND, B, 1, H, D) + (f8 ? 6.0 * B * H * D : 0);
+        s.run = [=](cudaStream_t q, cublasHandle_t, int k) {
+            launch_perm(PERM_APPEND, qkv, Q, Kc, Vc, B, 1, H, D, L, L - 1, k, pad, q);
+            if (f8) k_append_f8<<<(B * H * D + 255) / 256, 256, 0, q>>>(Kc, Vc, K8, V8, B * H, L, D, L - 1);
+        };
         s.check = [=]() { return perm_check(PERM_APPEND, qkv, Q, Kc, Vc, B, 1, H, D, L, L - 1); };
         s.out = Q; s.out_n = Td;
         st.push_back(s);
     }
     {
         Step s;
-        s.name = "attention_D4"; s.kind = "attention"; s.padable = true;
+        s.name = dvar == DV_D4_GQA ? "attention_D4" : std::string("attention_") + dec_name(dvar); s.kind = "attention"; s.padable = true;
         s.flops = 4.0 * B * H * (double)L * D;
-        s.bytes = 2.0 * B * H * (double)L * D * 2;
+        s.bytes = 2.0 * B * H * (double)L * D * (f8 ? 1 : 2);
         s.run = [=](cudaStream_t q, cublasHandle_t, int k) {
-            if (!dec_launch(DV_D4_GQA, Q, Kc, Vc, O, ws, ds, nSM, k, pad, q)) { fprintf(stderr, "D4 launch failed\n"); exit(1); }
+            if (!dec_launch(dvar, Q, Kc, Vc, O, ws, ds, nSM, k, pad, q, K8, V8)) { fprintf(stderr, "decode attention launch failed\n"); exit(1); }
         };
         s.check = [=]() {
             double e = 0;
             for (int bh : {0, B * H - 1, B * H / 2 + 5}) {
                 const size_t kv = (size_t)bh * L * D;
-                e = std::max(e, attn_row_check(Q + (size_t)bh * D, Kc + kv, Vc + kv, O + (size_t)bh * D, L, D));
+                e = std::max(e, f8 ? attn_row_check_f8(Q + (size_t)bh * D, K8 + kv, V8 + kv, O + (size_t)bh * D, L, D)
+                                   : attn_row_check(Q + (size_t)bh * D, Kc + kv, Vc + kv, O + (size_t)bh * D, L, D));
             }
             return e;
         };
@@ -470,6 +773,53 @@ static std::vector<Step> build_decode(const Args& a, const Weights& W, std::vect
 }
 
 // ------------------------------------------------------------------ measurement
+// ------------------------------------------------------------------ the other co-location pair (--pair 1)
+// "prefill" side: causal attention alone, B*H heads x S x D (the layer's attention), rung --fattn
+static std::vector<Step> build_pair_attn(const Args& a, const __half** final_out, size_t* final_n) {
+    const int B = a.B, S = a.S, H = a.H, D = a.d / a.H, BH = B * H, fv = a.fattn;
+    const size_t n = (size_t)BH * S * D;
+    if (!variant_supported(fv, BH, S, D, 128) || (fv != V_A9_EXP2_SYNC && fv < V_A10A_ASYNC_HALF)) {
+        fprintf(stderr, "--fattn %d not usable for this shape\n", fv); exit(1);
+    }
+    __half *Q = dalloc(n, 1.f), *K = dalloc(n, 1.f), *V = dalloc(n, 1.f), *O = dalloc(n);
+    const AttnLayout Lc{(long long)H * S * D, (long long)S * D, D, H};
+    Step s;
+    s.name = std::string("attention_") + variant_name(fv); s.kind = "attention";
+    s.flops = 4.0 * BH * (double)S * S * D / 2;
+    s.bytes = 4.0 * n * 2;
+    s.run = [=](cudaStream_t q, cublasHandle_t, int) {
+        if (!launch_attention_strided(fv, Q, K, V, O, BH, S, D, 1, Lc, Lc, q)) { fprintf(stderr, "attention launch failed\n"); exit(1); }
+    };
+    s.check = [=]() {
+        double e = 0;
+        for (auto bi : {std::pair<int, int>{0, 0}, {BH - 1, S - 1}, {BH / 2, S / 3}}) {
+            const size_t base = (size_t)bi.first * S * D;
+            e = std::max(e, attn_row_check_strided(Q + base + (size_t)bi.second * D, K + base, V + base,
+                                                   O + base + (size_t)bi.second * D, bi.second + 1, D, D));
+        }
+        return e;
+    };
+    s.out = O; s.out_n = n;
+    *final_out = O;
+    *final_n = n;
+    return {s};
+}
+// "decode" side: softmax over pm rows of pn (fp16 in/out, the S8 algorithm), memory-bound
+static std::vector<Step> build_pair_softmax(const Args& a, size_t pad, const __half* g, const __half* b,
+                                            const __half** final_out, size_t* final_n) {
+    const int M = a.pm, N = a.pn;
+    __half *x = dalloc((size_t)M * N, 4.f), *y = dalloc((size_t)M * N);
+    Step s;
+    s.name = "softmax"; s.kind = "rowop"; s.padable = true;
+    s.bytes = op_bytes_per_elem(OP_SOFTMAX) * M * N;
+    s.run = [=](cudaStream_t q, cublasHandle_t, int k) { launch_op(OP_SOFTMAX, x, y, g, b, M, N, k, pad, q, nullptr, nullptr); };
+    s.check = [=]() { return rowop_check(OP_SOFTMAX, x, nullptr, g, b, y, nullptr, M, N); };
+    s.out = y; s.out_n = (size_t)M * N;
+    *final_out = y;
+    *final_n = (size_t)M * N;
+    return {s};
+}
+
 struct Stat {
     std::vector<double> t_us, e_mJ, mhz;
     unsigned long long thr = 0;
@@ -533,6 +883,58 @@ static bool file_has_data(const std::string& p) {
     return r;
 }
 
+// weights shared by both phases (each GEMM weight copied so the rotating set is >= 256 MB); --weights: real ones
+static void make_weights(const Args& a, Weights& W) {
+    const int d = a.d, F = a.F;
+    W.qkv = weight_copies(d, 3 * d, 101);
+    W.o = weight_copies(d, d, 102);
+    W.up = weight_copies(d, F, 103);
+    W.down = weight_copies(F, d, 104);
+    W.g1 = dalloc(d, 0.1f, 1.f); W.b1 = dalloc(d, 0.1f);
+    W.g2 = dalloc(d > F ? d : F, 0.1f, 1.f); W.b2 = dalloc(d > F ? d : F, 0.1f);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    if (!a.weights.empty()) {  // real Llama-2-7B layer 0 (see tools/get_llama_layer.py)
+        bool bf16 = false;
+        if (FILE* m = fopen((a.weights + "/meta.txt").c_str(), "r")) {
+            char buf[256] = {0};
+            while (fgets(buf, sizeof buf, m)) if (!strncmp(buf, "dtype BF16", 10)) bf16 = true;
+            fclose(m);
+        }
+        // raw checkpoint tensors are [out][in]; ours are W[in][out] (C = A W). nparts files fill one W side by side.
+        auto put = [&](std::vector<const char*> files, int K, int N, const std::vector<__half*>& dst) {
+            const int NT = N * (int)files.size();
+            std::vector<__half> w((size_t)K * NT), t;
+            for (size_t p = 0; p < files.size(); p++) {
+                if (!read_f16(a.weights + "/" + files[p], (size_t)N * K, t)) exit(1);
+                for (int o = 0; o < N; o++)
+                    for (int i = 0; i < K; i++) w[(size_t)i * NT + p * N + o] = to_h(t[(size_t)o * K + i], bf16);
+            }
+            for (auto* q : dst) CUDA_CHECK(cudaMemcpy(q, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
+        };
+        put({"q.bin", "k.bin", "v.bin"}, d, d, W.qkv);
+        put({"o.bin"}, d, d, W.o);
+        put({"up.bin"}, d, F, W.up);
+        put({"down.bin"}, F, d, W.down);
+        put({"ln1.bin"}, 1, d, {W.g1});
+        put({"ln2.bin"}, 1, d, {W.g2});
+        CUDA_CHECK(cudaMemset(W.b1, 0, d * 2));
+        CUDA_CHECK(cudaMemset(W.b2, 0, (size_t)(d > F ? d : F) * 2));
+        std::vector<__half> e;
+        if (!read_f16(a.weights + "/emb.bin", 0, e) || e.size() % d) { fprintf(stderr, "bad emb.bin\n"); exit(1); }
+        const size_t R = e.size() / d;
+        std::vector<size_t> ord(R);
+        for (size_t i = 0; i < R; i++) ord[i] = i;
+        std::shuffle(ord.begin(), ord.end(), std::mt19937(7));  // token order: fixed random permutation
+        g_x.resize(e.size());
+        double ss = 0;
+        for (size_t r = 0; r < R; r++)
+            for (int j = 0; j < d; j++) { g_x[r * d + j] = to_h(e[ord[r] * d + j], bf16); ss += hf(g_x[r * d + j]) * hf(g_x[r * d + j]); }
+        printf("weights: real Llama-2-7B layer 0 from %s (%s), %zu real token embeddings as input (rms %.4f)\n",
+               a.weights.c_str(), bf16 ? "bf16 -> fp16" : "fp16", R, std::sqrt(ss / g_x.size()));
+    }
+
+}
+
 int main(int argc, char** argv) {
     Args a = parse(argc, argv);
     setvbuf(stdout, nullptr, _IOLBF, 0);  // line by line even into a pipe (tee), so a crash doesn't eat the log
@@ -589,13 +991,7 @@ int main(int argc, char** argv) {
     const int d = a.d, F = a.F;
     if (d % a.H || (d / a.H != 64 && d / a.H != 128) || d % 8 || F % 2) { fprintf(stderr, "bad model dims\n"); return 1; }
     Weights W;
-    W.qkv = weight_copies(d, 3 * d, 101);
-    W.o = weight_copies(d, d, 102);
-    W.up = weight_copies(d, F, 103);
-    W.down = weight_copies(F, d, 104);
-    W.g1 = dalloc(d, 0.1f, 1.f); W.b1 = dalloc(d, 0.1f);
-    W.g2 = dalloc(d > F ? d : F, 0.1f, 1.f); W.b2 = dalloc(d > F ? d : F, 0.1f);
-    CUDA_CHECK(cudaDeviceSynchronize());
+    make_weights(a, W);
 
     EnergyMeter em;
     double idle_W = NAN;
@@ -635,7 +1031,9 @@ int main(int argc, char** argv) {
         const __half* fout = nullptr;
         size_t fn = 0;
         std::vector<Step> steps;
+        g_seed = 1000;  // prefill and prefill_fused start from identical inputs (weights are shared)
         if (phase == "prefill") steps = build_prefill(a, W, gemms, pad, &fout, &fn);
+        else if (phase == "prefill_fused") steps = build_prefill_fused(a, W, gemms, pad, &fout, &fn);
         else if (phase == "decode") steps = build_decode(a, W, gemms, pad, nSM, &fout, &fn);
         else { fprintf(stderr, "bad phase %s\n", phase.c_str()); return 1; }
         CUDA_CHECK(cudaDeviceSynchronize());
@@ -656,6 +1054,13 @@ int main(int argc, char** argv) {
             ref[i] = d2h(steps[i].out, std::min<size_t>(steps[i].out_n, 1 << 20));
         }
         const auto ref_final = d2h(fout, std::min<size_t>(fn, 1 << 20));
+        static std::vector<__half> prefill_final;
+        if (phase == "prefill") prefill_final = ref_final;
+        if (phase == "prefill_fused" && !prefill_final.empty()) {
+            double e = 0;
+            for (size_t i = 0; i < ref_final.size(); i++) e = std::max(e, relerr(hf(ref_final[i]), hf(prefill_final[i]), 5e-2));
+            printf("  fused layer output vs unfused layer output: max_rel=%.2e %s\n", e, e < 5e-2 ? "PASS" : "FAIL");
+        }
         if (!chain_ok) printf("  WARNING: a native check failed; results are still recorded with pass=0\n");
 
         // ---- profile mode: every step once more, native, after the chain above warmed it up, inside one
@@ -845,8 +1250,21 @@ int main(int argc, char** argv) {
         std::vector<std::unique_ptr<Gemm>> gp, gdc;
         const __half *fo_p = nullptr, *fo_d = nullptr;
         size_t fn_p = 0, fn_d = 0;
-        auto P = build_prefill(a, W, gp, pad, &fo_p, &fn_p);
-        auto Dd = build_decode(a, W, gdc, pad, nSM, &fo_d, &fn_d);
+        auto P = a.pair ? build_pair_attn(a, &fo_p, &fn_p) : build_prefill(a, W, gp, pad, &fo_p, &fn_p);
+        auto Dd = a.pair ? build_pair_softmax(a, pad, W.g2, W.b2, &fo_d, &fn_d) : build_decode(a, W, gdc, pad, nSM, &fo_d, &fn_d);
+        if (a.pair) {  // CPU checks of the two sides once (the layer phases are checked in part 1)
+            for (auto& st : P) { st.run(prim.st, prim.blas, 0); }
+            for (auto& st : Dd) { st.run(prim.st, prim.blas, 0); }
+            CUDA_CHECK(cudaStreamSynchronize(prim.st));
+            printf("pair: %s max rel err %.2e, %s max rel err %.2e\n", P[0].name.c_str(), P[0].check(), Dd[0].name.c_str(), Dd[0].check());
+        }
+        // output labels: in pair mode the two sides are attention and softmax
+        auto lab = [&](std::string n) {
+            if (!a.pair) return n;
+            for (auto r : {std::make_pair(std::string("prefill"), std::string("attn")), std::make_pair(std::string("decode"), std::string("softmax"))})
+                for (size_t q = n.find(r.first); q != std::string::npos; q = n.find(r.first)) n.replace(q, r.first.size(), r.second);
+            return n;
+        };
         CUDA_CHECK(cudaDeviceSynchronize());
         auto layer = [](std::vector<Step>& st, Exec* e) { for (auto& s : st) s.run(e->st, e->blas, 0); };
         layer(P, &prim);
@@ -969,10 +1387,10 @@ int main(int argc, char** argv) {
             const double T = mean(c.T), E = mean(c.E), np = mean(c.np), nd = mean(c.nd);
             const double Es = np * Pp.first + nd * Pd.first, Ts = np * Pp.second + nd * Pd.second;
             const bool pass = c.err < 2e-2;
-            printf("  %-16s %4d %4d %7.2f %8.2f %7.1f %6.0f %9.1f %9.1f %8.3f %8.3f%s\n", c.name.c_str(), c.kp, c.kd, T, E,
+            printf("  %-16s %4d %4d %7.2f %8.2f %7.1f %6.0f %9.1f %9.1f %8.3f %8.3f%s\n", lab(c.name).c_str(), c.kp, c.kd, T, E,
                    E / T, mean(c.mhz), np / T, nd / T, E / Es, T / Ts, pass ? "" : "  MISMATCH");
             fprintf(ccsv, "\"%s\",%d,%s,%d,%d,%d,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.0f,%llu,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.3g,%d\n",
-                    prop.name, nSM, c.name.c_str(), a.lock, c.kp, c.kd, a.trials, T, E, stdev(c.E), E / T, idle_W,
+                    prop.name, nSM, lab(c.name).c_str(), a.lock, c.kp, c.kd, a.trials, T, E, stdev(c.E), E / T, idle_W,
                     mean(c.mhz), c.thr, np, nd, np / T, nd / T, Es, Ts, E / Es, T / Ts, c.err, (int)pass);
         }
         fclose(ccsv);
@@ -983,7 +1401,7 @@ int main(int argc, char** argv) {
         //   serial       one thread: np prefill layers, then nd decode layers, all SMs (taking turns)
         //   both_shared  two threads, both on all SMs
         //   split_dK     decode on K SMs, prefill on the rest (when one phase finishes, its SMs sit idle)
-        if (a.coloc == 2) {
+        if (a.coloc >= 2) {
             struct MCfg {
                 double f;
                 std::string name;
@@ -992,6 +1410,7 @@ int main(int argc, char** argv) {
                 long long np, nd;
                 std::vector<double> T, E, mhz, tp, td;
                 double err = 0;
+                int switched = 0;  // tail settings: windows in which the clock switch really happened
             };
             std::vector<MCfg> mc;
             for (auto& sf : split(a.mixes)) {
@@ -1002,23 +1421,16 @@ int main(int argc, char** argv) {
                 const long long nd = std::max<long long>(a.dbatch, std::llround((1 - f) * a.mwork / tdr / a.dbatch) * a.dbatch);
                 mc.push_back(MCfg{f, "serial", &prim, &prim, nSM, nSM, np, nd});
                 mc.push_back(MCfg{f, "both_shared", &prim, &prim2, nSM, nSM, np, nd});
-                for (auto& p : parts)
+                for (auto& p : parts) {
                     mc.push_back(MCfg{f, "split_d" + std::to_string(p.dex->k_actual), p.pex.get(), p.dex.get(),
                                       p.pex->k_actual, p.dex->k_actual, np, nd});
+                    if (a.tail_mhz > 0)
+                        mc.push_back(MCfg{f, "split_d" + std::to_string(p.dex->k_actual) + "_tail" + std::to_string(a.tail_mhz),
+                                          p.pex.get(), p.dex.get(), p.pex->k_actual, p.dex->k_actual, np, nd});
+                }
             }
-            auto run_fixed = [&](MCfg& m) {
-                std::atomic<bool> on{true};
-                std::vector<double> mh;
-                std::thread smp([&] {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                    while (on) {
-                        if (have_em) mh.push_back(em.sm_mhz());
-                        std::this_thread::sleep_for(std::chrono::milliseconds(40));
-                    }
-                });
-                if (have_em) em.begin();
-                const double t0 = now_s();
-                double tp = 0, td = 0;
+            // the work of one mix setting (np prefill + nd decode layers); tp / td = when each phase finished
+            auto work = [&](MCfg& m, double t0, double& tp, double& td) {
                 auto dec = [&](Exec* e) {
                     for (long long i = 0; i < m.nd; i += a.dbatch) {
                         for (int j = 0; j < a.dbatch && i + j < m.nd; j++) layer(Dd, e);
@@ -1032,15 +1444,36 @@ int main(int argc, char** argv) {
                     dec(&prim);
                     td = now_s() - t0;
                 } else {
+                    const bool tail = m.name.find("_tail") != std::string::npos;
+                    std::atomic<bool> ddone{false};
                     std::thread thp([&] {
                         use(*m.pe);
                         for (long long i = 0; i < m.np; i++) { layer(P, m.pe); CUDA_CHECK(cudaStreamSynchronize(m.pe->st)); }
                         tp = now_s() - t0;
+                        // prefill done first: the rest is decode only (memory-bound) -> lower clock for the tail
+                        if (tail && !ddone && have_em) { if (em.lock_clock(a.tail_mhz)) m.switched++; }
                     });
-                    std::thread thd([&] { use(*m.de); dec(m.de); td = now_s() - t0; });
+                    std::thread thd([&] { use(*m.de); dec(m.de); td = now_s() - t0; ddone = true; });
                     thp.join();
                     thd.join();
+                    if (tail && have_em) { if (a.lock > 0) em.lock_clock(a.lock); else em.reset_clock(); }
                 }
+                use(prim);
+            };
+            auto run_fixed = [&](MCfg& m) {
+                std::atomic<bool> on{true};
+                std::vector<double> mh;
+                std::thread smp([&] {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    while (on) {
+                        if (have_em) mh.push_back(em.sm_mhz());
+                        std::this_thread::sleep_for(std::chrono::milliseconds(40));
+                    }
+                });
+                if (have_em) em.begin();
+                const double t0 = now_s();
+                double tp = 0, td = 0;
+                work(m, t0, tp, td);
                 const double t1 = now_s(), e = have_em ? em.end_mJ() : NAN;
                 on = false;
                 smp.join();
@@ -1075,7 +1508,7 @@ int main(int argc, char** argv) {
             if (new_m)
                 fputs("gpu,sms_total,lock_mhz,prefill_share,config,kp,kd,prefill_layers,decode_layers,trials,time_s,time_s_std,"
                       "energy_J,energy_J_std,power_W,idle_W,sm_mhz,prefill_done_s,decode_done_s,energy_vs_serial,time_vs_serial,"
-                      "max_rel_err,pass\n", mcsv);
+                      "max_rel_err,pass,tail_switches\n", mcsv);
             printf("\n  %5s %-12s %4s %4s %6s %6s %7s %8s %7s %6s %7s %7s %8s %8s\n", "f", "setting", "kp", "kd", "np", "nd",
                    "time_s", "J", "W", "MHz", "p_done", "d_done", "E/ser", "t/ser");
             for (auto& m : mc) {
@@ -1083,14 +1516,98 @@ int main(int argc, char** argv) {
                 for (auto& s2 : mc) if (s2.f == m.f && s2.name == "serial") { Es = mean(s2.E); Ts = mean(s2.T); }
                 const double T = mean(m.T), E = mean(m.E);
                 const bool pass = m.err < 2e-2;
-                printf("  %5.2f %-12s %4d %4d %6lld %6lld %7.3f %8.2f %7.1f %6.0f %7.3f %7.3f %8.3f %8.3f%s\n", m.f, m.name.c_str(),
+                printf("  %5.2f %-12s %4d %4d %6lld %6lld %7.3f %8.2f %7.1f %6.0f %7.3f %7.3f %8.3f %8.3f%s\n", m.f, lab(m.name).c_str(),
                        m.kp, m.kd, m.np, m.nd, T, E, E / T, mean(m.mhz), mean(m.tp), mean(m.td), E / Es, T / Ts,
                        pass ? "" : "  MISMATCH");
-                fprintf(mcsv, "\"%s\",%d,%d,%.3g,%s,%d,%d,%lld,%lld,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.0f,%.6g,%.6g,%.6g,%.6g,%.3g,%d\n",
-                        prop.name, nSM, a.lock, m.f, m.name.c_str(), m.kp, m.kd, m.np, m.nd, a.trials, T, stdev(m.T), E,
-                        stdev(m.E), E / T, idle_W, mean(m.mhz), mean(m.tp), mean(m.td), E / Es, T / Ts, m.err, (int)pass);
+                fprintf(mcsv, "\"%s\",%d,%d,%.3g,%s,%d,%d,%lld,%lld,%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.0f,%.6g,%.6g,%.6g,%.6g,%.3g,%d,%d\n",
+                        prop.name, nSM, a.lock, m.f, lab(m.name).c_str(), m.kp, m.kd, m.np, m.nd, a.trials, T, stdev(m.T), E,
+                        stdev(m.E), E / T, idle_W, mean(m.mhz), mean(m.tp), mean(m.td), E / Es, T / Ts, m.err, (int)pass, m.switched);
             }
             fclose(mcsv);
+
+            // ---- part 5 (--coloc 3): a TRACE of changing mixes, one energy window for the whole trace.
+            // Policies: serial, both_shared, each static split, and dynamic = for each segment the setting
+            // that had the lowest energy for that mix in the calibration above (switching between green
+            // contexts costs nothing: they all exist already). Segments run one after the other.
+            if (a.coloc == 3) {
+                std::vector<double> fs;
+                for (auto& m : mc) if (std::find(fs.begin(), fs.end(), m.f) == fs.end()) fs.push_back(m.f);
+                std::vector<double> seg;  // trace segments, each snapped to the nearest calibrated mix
+                for (auto& st : split(a.trace)) {
+                    const double f = atof(st.c_str());
+                    double best = NAN;
+                    for (double g : fs) if (std::isnan(best) || std::fabs(g - f) < std::fabs(best - f)) best = g;
+                    if (!std::isnan(best)) seg.push_back(best);
+                }
+                struct Pol { std::string name; std::vector<int> idx; std::vector<double> T, E; std::string plan; };
+                std::vector<Pol> pols;
+                std::vector<std::string> names;
+                for (auto& m : mc) if (m.name.find("_tail") == std::string::npos &&
+                                       std::find(names.begin(), names.end(), m.name) == names.end()) names.push_back(m.name);
+                auto find_cfg = [&](double f, const std::string& n) {
+                    for (size_t i = 0; i < mc.size(); i++) if (mc[i].f == f && mc[i].name == n) return (int)i;
+                    return -1;
+                };
+                for (auto& n : names) {
+                    Pol p{n};
+                    for (double f : seg) p.idx.push_back(find_cfg(f, n));
+                    if (std::find(p.idx.begin(), p.idx.end(), -1) == p.idx.end()) pols.push_back(p);
+                }
+                {
+                    Pol p{"dynamic"};
+                    for (double f : seg) {
+                        int bi = -1;
+                        for (size_t i = 0; i < mc.size(); i++)
+                            if (mc[i].f == f && mc[i].name.find("_tail") == std::string::npos && (bi < 0 || mean(mc[i].E) < mean(mc[bi].E)))
+                                bi = (int)i;
+                        p.idx.push_back(bi);
+                        char b[64];
+                        snprintf(b, sizeof b, "%s%.2f:%s", p.plan.empty() ? "" : " ", f, lab(mc[bi].name).c_str());
+                        p.plan += b;
+                    }
+                    pols.push_back(p);
+                }
+                printf("\n===== trace of %zu segments, %zu policies =====\n  dynamic plan: %s\n", seg.size(), pols.size(),
+                       pols.back().plan.c_str());
+                auto run_trace = [&](Pol& p) {
+                    if (have_em) em.begin();
+                    const double t0 = now_s();
+                    for (int i : p.idx) { double tp = 0, td = 0; work(mc[i], now_s(), tp, td); }
+                    const double t1 = now_s(), e = have_em ? em.end_mJ() : NAN;
+                    p.T.push_back(t1 - t0);
+                    p.E.push_back(e * 1e-3);
+                };
+                std::vector<int> po(pols.size());
+                for (size_t i = 0; i < po.size(); i++) po[i] = (int)i;
+                for (int t = 0; t < a.trials; t++) {
+                    std::shuffle(po.begin(), po.end(), shuf);
+                    for (int idx : po) {
+                        std::this_thread::sleep_for(std::chrono::milliseconds((int)(a.cooldown * 1000)));
+                        run_trace(pols[idx]);
+                    }
+                    printf("  trace trial %d/%d done\n", t + 1, a.trials);
+                }
+                const double err = std::max(cmp_out(ref_p, fo_p), cmp_out(ref_d, fo_d));
+                double Es = NAN, Ts = NAN;
+                for (auto& p : pols) if (p.name == "serial") { Es = mean(p.E); Ts = mean(p.T); }
+                std::string tr;
+                for (double f : seg) { char b[16]; snprintf(b, sizeof b, "%s%.2f", tr.empty() ? "" : " ", f); tr += b; }
+                const bool new_t = !file_has_data(a.tout);
+                FILE* tcsv = fopen(a.tout.c_str(), "a");
+                if (!tcsv) { fprintf(stderr, "cannot open %s\n", a.tout.c_str()); return 1; }
+                if (new_t)
+                    fputs("gpu,sms_total,lock_mhz,policy,segments,trace,trials,time_s,time_s_std,energy_J,energy_J_std,power_W,"
+                          "idle_W,energy_vs_serial,time_vs_serial,plan,max_rel_err,pass\n", tcsv);
+                printf("\n  %-14s %8s %8s %7s %8s %8s\n", "policy", "time_s", "J", "W", "E/ser", "t/ser");
+                for (auto& p : pols) {
+                    const double T = mean(p.T), E = mean(p.E);
+                    printf("  %-14s %8.3f %8.2f %7.1f %8.3f %8.3f\n", lab(p.name).c_str(), T, E, E / T, E / Es, T / Ts);
+                    fprintf(tcsv, "\"%s\",%d,%d,%s,%zu,\"%s\",%d,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,\"%s\",%.3g,%d\n", prop.name, nSM,
+                            a.lock, lab(p.name).c_str(), seg.size(), tr.c_str(), a.trials, T, stdev(p.T), E, stdev(p.E), E / T, idle_W,
+                            E / Es, T / Ts, p.plan.c_str(), err, (int)(err < 2e-2));
+                }
+                fclose(tcsv);
+            }
         }
     }
     if (kcsv) fclose(kcsv);

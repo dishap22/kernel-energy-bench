@@ -79,6 +79,54 @@ int main(int argc, char** argv) {
             }
         }
     }
+    // strided layouts (the fused layer): Q/K/V read straight from a [S][3][H][D] QKV buffer, O written merged [S][H][D]
+    {
+        const int H = 2, N = 256;
+        for (int D : {64, 128})
+            for (int causal : {0, 1}) {
+                const size_t el = (size_t)H * N * D;
+                std::mt19937 rng(7 + D + causal);
+                std::normal_distribution<float> nd(0.f, 1.f);
+                std::vector<float> Q(el), K(el), V(el);
+                for (auto& x : Q) x = nd(rng);
+                for (auto& x : K) x = nd(rng);
+                for (auto& x : V) x = nd(rng);
+                std::vector<double> ref(el);
+                reference(Q, K, V, ref, H, N, D, causal);  // [h][n][d]
+                std::vector<__half> qkv(3 * el), Oh(el);
+                for (int h = 0; h < H; h++)
+                    for (int n = 0; n < N; n++)
+                        for (int d = 0; d < D; d++) {
+                            const size_t src = ((size_t)h * N + n) * D + d, row = (size_t)n * 3 * H * D;
+                            qkv[row + 0 * H * D + h * D + d] = __float2half(Q[src]);
+                            qkv[row + 1 * H * D + h * D + d] = __float2half(K[src]);
+                            qkv[row + 2 * H * D + h * D + d] = __float2half(V[src]);
+                        }
+                const AttnLayout Li{(long long)N * 3 * H * D, D, 3 * H * D, H}, Lo{(long long)N * H * D, D, H * D, H};
+                for (int v : {(int)V_A9_EXP2_SYNC, (int)V_A10A_ASYNC_HALF, (int)V_A10B_LDSM_X4, (int)V_A10C_BR128,
+                              (int)V_A10D_BR128_X4, (int)V_A10E_ALL}) {
+                    for (auto& x : Oh) x = __float2half(NAN);
+                    const bool ok = launch_attention_strided(v, qkv.data(), qkv.data() + H * D, qkv.data() + 2 * H * D,
+                                                             Oh.data(), H, N, D, causal, Li, Lo, nullptr);
+                    double max_abs = 0;
+                    size_t bad = 0;
+                    for (int h = 0; h < H; h++)
+                        for (int n = 0; n < N; n++)
+                            for (int d = 0; d < D; d++) {
+                                const double got = __half2float(Oh[(size_t)n * H * D + h * D + d]);
+                                const double want = ref[((size_t)h * N + n) * D + d];
+                                const double e = std::fabs(got - want);
+                                if (!(e <= 1e-2 + 1e-2 * std::fabs(want))) bad++;
+                                if (e > max_abs || std::isnan(e)) max_abs = std::isnan(e) ? INFINITY : e;
+                            }
+                    runs++;
+                    if (bad || !ok) fails++;
+                    printf("strided %s N=%-4d D=%-3d %-18s max_abs=%.3e  %s\n", causal ? "causal" : "full  ", N, D,
+                           variant_name(v), max_abs, (bad || !ok) ? "FAIL" : "ok");
+                    fflush(stdout);
+                }
+            }
+    }
     printf("\n%d/%d passed\n", runs - fails, runs);
     return fails ? 1 : 0;
 }

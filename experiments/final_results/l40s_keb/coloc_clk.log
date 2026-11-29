@@ -1,0 +1,86 @@
+2026/11/24 19:39:19 $ run.py coloc --no-graph --shapes 1x12 --variants serial_D6,split_d3?_D6 --sm-clocks default,1800,1500,1200 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+2 variants x 1 shapes x 3 repeats x 4 GPU settings -> at most ~6.8 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/coloc_clk_1_coloc_clk.csv
+
+##### SM clock unlocked, default power limit
+
+=== coloc M=1 N=12 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 37 -> 56 C in 60 s (time limit reached)
+  rep 0  serial_D6                   36573.4 us  11239.714 mJ  307.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d32_D6                29793.3 us  10455.075 mJ  350.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  serial_D6                   36702.4 us  11550.571 mJ  314.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  split_d32_D6                30250.8 us  10693.387 mJ  353.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  split_d32_D6                30524.9 us  10698.647 mJ  350.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  serial_D6                   36809.1 us  11613.871 mJ  315.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+##### SM clock locked at 1800 MHz, default power limit
+
+=== coloc M=1 N=12 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 66 -> 69 C in 38 s (levelled off)
+  rep 0  split_d32_D6                30953.3 us  10668.743 mJ  344.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  serial_D6                   37361.5 us  11643.731 mJ  311.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  serial_D6                   37588.2 us  11594.791 mJ  308.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  split_d32_D6                31336.2 us  10871.515 mJ  346.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  serial_D6                   37677.1 us  11890.694 mJ  315.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  split_d32_D6                31268.4 us  10879.563 mJ  347.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1500 MHz, default power limit
+
+=== coloc M=1 N=12 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 72 -> 71 C in 31 s (levelled off)
+  rep 0  split_d32_D6                31354.2 us  10999.558 mJ  350.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 0  serial_D6                   38401.4 us  11809.677 mJ  307.5 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  serial_D6                   38357.1 us  11782.131 mJ  307.2 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 1  split_d32_D6                31469.7 us  11004.230 mJ  349.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  split_d32_D6                31460.3 us  11003.230 mJ  349.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+  rep 2  serial_D6                   38332.3 us  11771.808 mJ  307.1 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+##### SM clock locked at 1200 MHz, default power limit
+
+=== coloc M=1 N=12 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 71 -> 72 C in 33 s (levelled off)
+  rep 0  split_d32_D6                31344.8 us  10900.969 mJ  347.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock, launch_bound
+  rep 0  serial_D6                   40758.7 us  11839.683 mJ  290.5 W     0.0 GB/s  
+  rep 1  serial_D6                   40758.0 us  11771.236 mJ  288.8 W     0.0 GB/s  
+  rep 1  split_d32_D6                31240.8 us  10884.712 mJ  348.4 W     0.0 GB/s  SwPowerCap, sm_clock_off_lock, launch_bound
+  rep 2  serial_D6                   40759.9 us  11829.707 mJ  290.2 W     0.0 GB/s  
+  rep 2  split_d32_D6                31282.3 us  10895.112 mJ  348.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift, sm_clock_off_lock, launch_bound
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x12    split_d32_D6                30250.8    10693.387      350.9     0.0  SwPowerCap, sm_clock_drift
+     1x12    serial_D6                   36702.4    11550.571      314.7     0.0  SwPowerCap, sm_clock_drift
+
+
+##### SM clock locked at 1200 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x12    split_d32_D6                31282.3    10895.112      348.3     0.0  SwPowerCap, launch_bound, sm_clock_drift, sm_clock_off_lock
+     1x12    serial_D6                   40758.7    11829.707      290.2     0.0  
+
+
+##### SM clock locked at 1500 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x12    split_d32_D6                31460.3    11003.230      349.7     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     1x12    serial_D6                   38357.1    11782.131      307.2     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+
+##### SM clock locked at 1800 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x12    split_d32_D6                31268.4    10871.515      346.9     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+     1x12    serial_D6                   37588.2    11643.731      311.6     0.0  SwPowerCap, sm_clock_drift, sm_clock_off_lock
+
+Saved 24 rows to /home/sachi/final/out_keb/coloc_clk_1_coloc_clk.csv
+  split: decode side 24 SMs (probe used 24), other side 118 SMs (probe used 118), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0

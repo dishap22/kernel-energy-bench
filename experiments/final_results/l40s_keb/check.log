@@ -1,0 +1,284 @@
+2026/11/24 15:11:59 $ run.py attn_d64 --shapes 4x2048 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+17 variants x 1 shapes x 1 repeats -> at most ~0.2 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_1_check_attn_d64.csv
+
+=== attn_d64 M=4 N=2048 ===
+  17 variants passed the correctness check; calibrating
+  rep 0  A2_unfused_best             10355.5 us   3602.771 mJ  347.9 W    13.0 GB/s  SwPowerCap
+  rep 0  A10e_all                      919.7 us    368.659 mJ  400.8 W   145.9 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A3_fused_row                10954.2 us   4497.087 mJ  410.5 W    12.3 GB/s  SwPowerCap
+  rep 0  torch_cudnn_fp16              715.5 us    257.670 mJ  360.1 W   187.6 GB/s  SwPowerCap
+  rep 0  A10a_async_half              1070.9 us    354.045 mJ  330.6 W   125.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A1_tiled_gemm               29124.6 us   9287.588 mJ  318.9 W     4.6 GB/s  SwPowerCap
+  rep 0  A9_exp2_sync                 1005.8 us    352.183 mJ  350.1 W   133.4 GB/s  SwPowerCap
+  rep 0  A5_wmma                      1967.5 us    822.167 mJ  417.9 W    68.2 GB/s  SwPowerCap
+  rep 0  A10b_ldsm_x4                  981.1 us    339.821 mJ  346.4 W   136.8 GB/s  SwPowerCap
+  rep 0  torch_flash_fp16              837.9 us    284.179 mJ  339.2 W   160.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A6_mma_regs                  1133.7 us    390.162 mJ  344.1 W   118.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A7_cp_async                  1228.7 us    416.400 mJ  338.9 W   109.2 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A8_exp2                      1105.2 us    450.295 mJ  407.4 W   121.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A4_fused_tiled               4700.2 us   1555.547 mJ  330.9 W    28.6 GB/s  SwPowerCap
+  rep 0  A0_naive_unfused            89028.0 us  21912.000 mJ  246.1 W     1.5 GB/s  SwPowerCap
+  rep 0  A10d_br128_x4                 986.2 us    341.670 mJ  346.4 W   136.1 GB/s  SwPowerCap
+  rep 0  A10c_br128                   1032.3 us    362.352 mJ  351.0 W   130.0 GB/s  SwPowerCap
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  torch_cudnn_fp16              715.5      257.670      360.1   187.6  SwPowerCap
+     4x2048  torch_flash_fp16              837.9      284.179      339.2   160.2  SwPowerCap, sm_clock_drift
+     4x2048  A10e_all                      919.7      368.659      400.8   145.9  SwPowerCap, sm_clock_drift
+     4x2048  A10b_ldsm_x4                  981.1      339.821      346.4   136.8  SwPowerCap
+     4x2048  A10d_br128_x4                 986.2      341.670      346.4   136.1  SwPowerCap
+     4x2048  A9_exp2_sync                 1005.8      352.183      350.1   133.4  SwPowerCap
+     4x2048  A10c_br128                   1032.3      362.352      351.0   130.0  SwPowerCap
+     4x2048  A10a_async_half              1070.9      354.045      330.6   125.3  SwPowerCap, sm_clock_drift
+     4x2048  A8_exp2                      1105.2      450.295      407.4   121.4  SwPowerCap, sm_clock_drift
+     4x2048  A6_mma_regs                  1133.7      390.162      344.1   118.4  SwPowerCap, sm_clock_drift
+     4x2048  A7_cp_async                  1228.7      416.400      338.9   109.2  SwPowerCap, sm_clock_drift
+     4x2048  A5_wmma                      1967.5      822.167      417.9    68.2  SwPowerCap
+     4x2048  A4_fused_tiled               4700.2     1555.547      330.9    28.6  SwPowerCap
+     4x2048  A2_unfused_best             10355.5     3602.771      347.9    13.0  SwPowerCap
+     4x2048  A3_fused_row                10954.2     4497.087      410.5    12.3  SwPowerCap
+     4x2048  A1_tiled_gemm               29124.6     9287.588      318.9     4.6  SwPowerCap
+     4x2048  A0_naive_unfused            89028.0    21912.000      246.1     1.5  SwPowerCap
+
+Saved 17 rows to /home/sachi/final/out_keb/check_1_check_attn_d64.csv
+2026/11/24 15:12:40 $ run.py attn_d128_causal --shapes 4x2048 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+17 variants x 1 shapes x 1 repeats -> at most ~0.2 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_2_check_attn_d128_causal.csv
+
+=== attn_d128_causal M=4 N=2048 ===
+  17 variants passed the correctness check; calibrating
+  rep 0  A2_unfused_best              8316.5 us   2885.887 mJ  347.0 W    32.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10e_all                      981.1 us    340.350 mJ  346.9 W   273.6 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A3_fused_row                33777.0 us   7179.000 mJ  212.5 W     7.9 GB/s  SwPowerCap
+  rep 0  torch_cudnn_fp16              924.0 us    320.189 mJ  346.5 W   290.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10a_async_half              1164.4 us    402.945 mJ  346.0 W   230.5 GB/s  SwPowerCap
+  rep 0  A1_tiled_gemm               16625.9 us   5492.733 mJ  330.4 W    16.1 GB/s  SwPowerCap
+  rep 0  A9_exp2_sync                 1135.1 us    392.473 mJ  345.8 W   236.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A5_wmma                      2280.5 us    799.398 mJ  350.5 W   117.7 GB/s  SwPowerCap
+  rep 0  A10b_ldsm_x4                 1119.6 us    389.965 mJ  348.3 W   239.8 GB/s  SwPowerCap
+  rep 0  torch_flash_fp16             1030.8 us    355.264 mJ  344.6 W   260.4 GB/s  SwPowerCap
+  rep 0  A6_mma_regs                  1229.3 us    510.769 mJ  415.5 W   218.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A7_cp_async                  1354.0 us    474.992 mJ  350.8 W   198.2 GB/s  SwPowerCap
+  rep 0  A8_exp2                      1244.1 us    428.617 mJ  344.5 W   215.8 GB/s  SwPowerCap
+  rep 0  A4_fused_tiled               9033.3 us   3109.218 mJ  344.2 W    29.7 GB/s  SwPowerCap
+  rep 0  A0_naive_unfused            78326.0 us  22273.333 mJ  284.4 W     3.4 GB/s  SwPowerCap
+  rep 0  A10d_br128_x4                 983.0 us    338.441 mJ  344.3 W   273.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  A10c_br128                    992.4 us    410.800 mJ  413.9 W   270.5 GB/s  SwPowerCap
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  torch_cudnn_fp16              924.0      320.189      346.5   290.5  SwPowerCap, sm_clock_drift
+     4x2048  A10e_all                      981.1      340.350      346.9   273.6  SwPowerCap, sm_clock_drift
+     4x2048  A10d_br128_x4                 983.0      338.441      344.3   273.1  SwPowerCap, sm_clock_drift
+     4x2048  A10c_br128                    992.4      410.800      413.9   270.5  SwPowerCap
+     4x2048  torch_flash_fp16             1030.8      355.264      344.6   260.4  SwPowerCap
+     4x2048  A10b_ldsm_x4                 1119.6      389.965      348.3   239.8  SwPowerCap
+     4x2048  A9_exp2_sync                 1135.1      392.473      345.8   236.5  SwPowerCap, sm_clock_drift
+     4x2048  A10a_async_half              1164.4      402.945      346.0   230.5  SwPowerCap
+     4x2048  A6_mma_regs                  1229.3      510.769      415.5   218.4  SwPowerCap, sm_clock_drift
+     4x2048  A8_exp2                      1244.1      428.617      344.5   215.8  SwPowerCap
+     4x2048  A7_cp_async                  1354.0      474.992      350.8   198.2  SwPowerCap
+     4x2048  A5_wmma                      2280.5      799.398      350.5   117.7  SwPowerCap
+     4x2048  A2_unfused_best              8316.5     2885.887      347.0    32.3  SwPowerCap, sm_clock_drift
+     4x2048  A4_fused_tiled               9033.3     3109.218      344.2    29.7  SwPowerCap
+     4x2048  A1_tiled_gemm               16625.9     5492.733      330.4    16.1  SwPowerCap
+     4x2048  A3_fused_row                33777.0     7179.000      212.5     7.9  SwPowerCap
+     4x2048  A0_naive_unfused            78326.0    22273.333      284.4     3.4  SwPowerCap
+
+Saved 17 rows to /home/sachi/final/out_keb/check_2_check_attn_d128_causal.csv
+2026/11/24 15:13:21 $ run.py decode_gqa --shapes 16x4096 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+13 variants x 1 shapes x 1 repeats -> at most ~0.2 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_3_check_decode_gqa.csv
+
+=== decode_gqa M=16 N=4096 ===
+  13 variants passed the correctness check; calibrating
+  rep 0  D1_fused_warp                 456.0 us    161.955 mJ  355.1 W   588.6 GB/s  SwPowerCap
+  rep 0  D6_unroll2/sms32              434.7 us    121.527 mJ  279.5 W   617.5 GB/s  SwPowerCap
+  rep 0  D5_fp8_kv/sms32               492.2 us    116.077 mJ  235.8 W   545.4 GB/s  
+  rep 0  D5_fp8_kv                     176.2 us     63.840 mJ  362.2 W  1523.2 GB/s  SwPowerCap
+  rep 0  D7_fp8_unroll2/sms32          421.7 us    105.123 mJ  249.3 W   636.6 GB/s  SwPowerCap
+  rep 0  D2_fused_vec                  402.6 us    140.794 mJ  349.7 W   666.8 GB/s  SwPowerCap
+  rep 0  D3_split_kv                   402.5 us    141.509 mJ  351.6 W   667.0 GB/s  SwPowerCap
+  rep 0  D7_fp8_unroll2                172.4 us     62.116 mJ  360.2 W  1556.8 GB/s  SwPowerCap
+  rep 0  D4_gqa/sms32                  501.9 us    161.957 mJ  322.6 W   534.8 GB/s  SwPowerCap
+  rep 0  D4_gqa                        329.7 us    107.293 mJ  325.4 W   814.2 GB/s  
+  rep 0  D0_unfused                   1080.7 us    359.307 mJ  332.5 W   248.4 GB/s  
+  rep 0  torch_sdpa_fp16               326.8 us    103.822 mJ  317.7 W   821.5 GB/s  
+  rep 0  D6_unroll2                    329.0 us    108.646 mJ  330.2 W   815.9 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2                172.4       62.116      360.2  1556.8  SwPowerCap
+    16x4096  D5_fp8_kv                     176.2       63.840      362.2  1523.2  SwPowerCap
+    16x4096  torch_sdpa_fp16               326.8      103.822      317.7   821.5  
+    16x4096  D6_unroll2                    329.0      108.646      330.2   815.9  
+    16x4096  D4_gqa                        329.7      107.293      325.4   814.2  
+    16x4096  D3_split_kv                   402.5      141.509      351.6   667.0  SwPowerCap
+    16x4096  D2_fused_vec                  402.6      140.794      349.7   666.8  SwPowerCap
+    16x4096  D7_fp8_unroll2/sms32          421.7      105.123      249.3   636.6  SwPowerCap
+    16x4096  D6_unroll2/sms32              434.7      121.527      279.5   617.5  SwPowerCap
+    16x4096  D1_fused_warp                 456.0      161.955      355.1   588.6  SwPowerCap
+    16x4096  D5_fp8_kv/sms32               492.2      116.077      235.8   545.4  
+    16x4096  D4_gqa/sms32                  501.9      161.957      322.6   534.8  SwPowerCap
+    16x4096  D0_unfused                   1080.7      359.307      332.5   248.4  
+
+Saved 13 rows to /home/sachi/final/out_keb/check_3_check_decode_gqa.csv
+2026/11/24 15:13:53 $ run.py decode_mha --shapes 16x4096 --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+13 variants x 1 shapes x 1 repeats -> at most ~0.2 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_4_check_decode_mha.csv
+
+=== decode_mha M=16 N=4096 ===
+  13 variants passed the correctness check; calibrating
+  rep 0  D1_fused_warp                1276.0 us    378.783 mJ  296.8 W   841.5 GB/s  SwPowerCap
+  rep 0  D6_unroll2/sms32             1280.7 us    361.623 mJ  282.4 W   838.4 GB/s  
+  rep 0  D5_fp8_kv/sms32               999.0 us    262.342 mJ  262.6 W  1074.8 GB/s  
+  rep 0  D5_fp8_kv                     647.1 us    201.607 mJ  311.6 W  1659.4 GB/s  
+  rep 0  D7_fp8_unroll2/sms32          717.3 us    212.570 mJ  296.3 W  1496.8 GB/s  
+  rep 0  D2_fused_vec                 1274.6 us    365.324 mJ  286.6 W   842.4 GB/s  
+  rep 0  D3_split_kv                  1274.5 us    364.628 mJ  286.1 W   842.5 GB/s  
+  rep 0  D7_fp8_unroll2                642.0 us    201.269 mJ  313.5 W  1672.4 GB/s  
+  rep 0  D4_gqa/sms32                 1599.4 us    419.220 mJ  262.1 W   671.3 GB/s  
+  rep 0  D4_gqa                       1274.5 us    365.459 mJ  286.7 W   842.5 GB/s  
+  rep 0  D0_unfused                   1669.7 us    547.532 mJ  327.9 W   643.1 GB/s  
+  rep 0  torch_sdpa_fp16              1284.8 us    460.124 mJ  358.1 W   835.7 GB/s  SwPowerCap
+  rep 0  D6_unroll2                   1274.8 us    363.281 mJ  285.0 W   842.3 GB/s  SwPowerCap
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2                642.0      201.269      313.5  1672.4  
+    16x4096  D5_fp8_kv                     647.1      201.607      311.6  1659.4  
+    16x4096  D7_fp8_unroll2/sms32          717.3      212.570      296.3  1496.8  
+    16x4096  D5_fp8_kv/sms32               999.0      262.342      262.6  1074.8  
+    16x4096  D4_gqa                       1274.5      365.459      286.7   842.5  
+    16x4096  D3_split_kv                  1274.5      364.628      286.1   842.5  
+    16x4096  D2_fused_vec                 1274.6      365.324      286.6   842.4  
+    16x4096  D6_unroll2                   1274.8      363.281      285.0   842.3  SwPowerCap
+    16x4096  D1_fused_warp                1276.0      378.783      296.8   841.5  SwPowerCap
+    16x4096  D6_unroll2/sms32             1280.7      361.623      282.4   838.4  
+    16x4096  torch_sdpa_fp16              1284.8      460.124      358.1   835.7  SwPowerCap
+    16x4096  D4_gqa/sms32                 1599.4      419.220      262.1   671.3  
+    16x4096  D0_unfused                   1669.7      547.532      327.9   643.1  
+
+Saved 13 rows to /home/sachi/final/out_keb/check_4_check_decode_mha.csv
+2026/11/24 15:14:23 $ run.py layer_prefill --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 1 repeats -> at most ~0.0 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_5_check_layer_prefill.csv
+
+=== layer_prefill M=4 N=2048 ===
+  3 variants passed the correctness check; calibrating
+  rep 0  unfused_A9                  18680.3 us   6609.778 mJ  353.8 W     0.0 GB/s  SwPowerCap
+  rep 0  fused_A10d_br128_x4         17083.2 us   5918.733 mJ  346.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  fused_A9                    17199.4 us   7176.967 mJ  417.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     4x2048  fused_A10d_br128_x4         17083.2     5918.733      346.4     0.0  SwPowerCap, sm_clock_drift
+     4x2048  fused_A9                    17199.4     7176.967      417.3     0.0  SwPowerCap, sm_clock_drift
+     4x2048  unfused_A9                  18680.3     6609.778      353.8     0.0  SwPowerCap
+
+Saved 3 rows to /home/sachi/final/out_keb/check_5_check_layer_prefill.csv
+2026/11/24 15:14:31 $ run.py layer_decode --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+3 variants x 1 shapes x 1 repeats -> at most ~0.0 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_6_check_layer_decode.csv
+
+=== layer_decode M=16 N=4096 ===
+  3 variants passed the correctness check; calibrating
+  rep 0  D4_gqa                       1730.0 us    496.436 mJ  286.9 W     0.0 GB/s  
+  rep 0  D7_fp8_unroll2               1098.0 us    331.804 mJ  302.2 W     0.0 GB/s  launch_bound
+  rep 0  D6_unroll2                   1730.6 us    492.855 mJ  284.8 W     0.0 GB/s  
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D7_fp8_unroll2               1098.0      331.804      302.2     0.0  launch_bound
+    16x4096  D4_gqa                       1730.0      496.436      286.9     0.0  
+    16x4096  D6_unroll2                   1730.6      492.855      284.8     0.0  
+
+Saved 3 rows to /home/sachi/final/out_keb/check_6_check_layer_decode.csv
+2026/11/24 15:14:39 $ run.py coloc --shapes 1x4 --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+10 variants x 1 shapes x 1 repeats -> at most ~0.1 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_7_check_coloc.csv
+
+=== coloc M=1 N=4 ===
+  10 variants passed the correctness check; calibrating
+  rep 0  split_d32_D6                23077.3 us   8085.182 mJ  350.3 W     0.0 GB/s  SwPowerCap
+  rep 0  split_d48_D4                22893.4 us   8163.455 mJ  356.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  serial_D6                   23960.8 us   8116.429 mJ  338.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d24_D6                22474.1 us   7811.652 mJ  347.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  both_shared_D6              23472.7 us   7979.955 mJ  339.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d24_D4                22602.5 us   8024.636 mJ  355.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  both_shared_D4              23255.7 us   7875.636 mJ  338.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  serial_D4                   23899.8 us   8187.524 mJ  342.6 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d48_D6                23376.3 us   9698.364 mJ  414.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d32_D4                22627.4 us   9164.739 mJ  405.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x4     split_d24_D6                22474.1     7811.652      347.6     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d24_D4                22602.5     8024.636      355.0     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d32_D4                22627.4     9164.739      405.0     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d48_D4                22893.4     8163.455      356.6     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d32_D6                23077.3     8085.182      350.3     0.0  SwPowerCap
+     1x4     both_shared_D4              23255.7     7875.636      338.6     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d48_D6                23376.3     9698.364      414.9     0.0  SwPowerCap, sm_clock_drift
+     1x4     both_shared_D6              23472.7     7979.955      339.9     0.0  SwPowerCap, sm_clock_drift
+     1x4     serial_D4                   23899.8     8187.524      342.6     0.0  SwPowerCap, sm_clock_drift
+     1x4     serial_D6                   23960.8     8116.429      338.7     0.0  SwPowerCap, sm_clock_drift
+
+Saved 10 rows to /home/sachi/final/out_keb/check_7_check_coloc.csv
+  split: decode side 24 SMs (probe used 24), other side 118 SMs (probe used 118), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0
+2026/11/24 15:15:04 $ run.py coloc_pair --shapes 1x1 --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+5 variants x 1 shapes x 1 repeats -> at most ~0.1 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_8_check_coloc_pair.csv
+
+=== coloc_pair M=1 N=1 ===
+  5 variants passed the correctness check; calibrating
+  rep 0  split_d16                    1225.4 us    427.554 mJ  348.9 W     0.0 GB/s  SwPowerCap
+  rep 0  both_shared                  1248.4 us    436.906 mJ  350.0 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  serial                       1267.0 us    443.060 mJ  349.7 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d48                    1384.0 us    480.885 mJ  347.4 W     0.0 GB/s  SwPowerCap
+  rep 0  split_d32                    1259.7 us    437.687 mJ  347.4 W     0.0 GB/s  SwPowerCap
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x1     split_d16                    1225.4      427.554      348.9     0.0  SwPowerCap
+     1x1     both_shared                  1248.4      436.906      350.0     0.0  SwPowerCap, sm_clock_drift
+     1x1     split_d32                    1259.7      437.687      347.4     0.0  SwPowerCap
+     1x1     serial                       1267.0      443.060      349.7     0.0  SwPowerCap, sm_clock_drift
+     1x1     split_d48                    1384.0      480.885      347.4     0.0  SwPowerCap
+
+Saved 5 rows to /home/sachi/final/out_keb/check_8_check_coloc_pair.csv
+  split: decode side 16 SMs (probe used 16), other side 126 SMs (probe used 126), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0
+2026/11/24 15:15:16 $ run.py coloc_stacked --shapes 1x4 --no-graph --window 0.5 --warmup 0.2 --repeats 1 --soak 0
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: a1aad90   power limit: 350 W
+5 variants x 1 shapes x 1 repeats -> at most ~0.1 min (less if some variants are skipped)
+Writing /home/sachi/final/out_keb/check_9_check_coloc_stacked.csv
+
+=== coloc_stacked M=1 N=4 ===
+  5 variants passed the correctness check; calibrating
+  rep 0  split_d24_D7                20318.2 us   7016.800 mJ  345.3 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  both_shared_D7              19933.7 us   7054.480 mJ  353.9 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  serial_D7                   19900.3 us   6934.000 mJ  348.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d48_D7                20361.9 us   7073.200 mJ  347.4 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  split_d32_D7                19701.4 us   6694.769 mJ  339.8 W     0.0 GB/s  SwPowerCap, sm_clock_drift
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+     1x4     split_d32_D7                19701.4     6694.769      339.8     0.0  SwPowerCap, sm_clock_drift
+     1x4     serial_D7                   19900.3     6934.000      348.4     0.0  SwPowerCap, sm_clock_drift
+     1x4     both_shared_D7              19933.7     7054.480      353.9     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d24_D7                20318.2     7016.800      345.3     0.0  SwPowerCap, sm_clock_drift
+     1x4     split_d48_D7                20361.9     7073.200      347.4     0.0  SwPowerCap, sm_clock_drift
+
+Saved 5 rows to /home/sachi/final/out_keb/check_9_check_coloc_stacked.csv
+  split: decode side 24 SMs (probe used 24), other side 118 SMs (probe used 118), shared 0
+  split: decode side 32 SMs (probe used 32), other side 110 SMs (probe used 110), shared 0
+  split: decode side 48 SMs (probe used 48), other side 94 SMs (probe used 94), shared 0
+
+######## smoke: attn_d64 4x1024, 1 variants
+  A9_exp2_sync__4x1024__default: 7.1 s
+/home/sachi/final/out_keb/ncu_check/profile_smoke.csv: 1 rows
