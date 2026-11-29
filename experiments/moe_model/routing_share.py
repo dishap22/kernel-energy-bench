@@ -107,7 +107,9 @@ def main():
             cache, nxt = dout.past_key_values, dout.logits[:, -1:].argmax(-1)
             for _ in range(a.decode_steps):
                 nxt = model(input_ids=nxt, past_key_values=cache, use_cache=True).logits[:, -1:].argmax(-1)
-            cache.crop(P)  # back to the prompt, so every call decodes from the same length
+            # drop the decoded tokens, so every call decodes from the same length. a negative count works
+            # on old and new transformers (new ones refuse a positive max length)
+            cache.crop(-a.decode_steps)
         r = energy(decode_steps, meter, a.window)
         r = {**r, "energy_j": r["energy_j"] / a.decode_steps, "time_s": r["time_s"] / a.decode_steps}
         record("decode", a.decode, "model", r)
