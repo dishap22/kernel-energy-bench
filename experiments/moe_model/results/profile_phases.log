@@ -1,0 +1,80 @@
+metrics: dram__bytes_read.sum,dram__bytes_write.sum,lts__t_bytes.sum,l1tex__data_pipe_lsu_wavefronts_mem_shared.sum,smsp__inst_executed.sum,smsp__inst_executed_pipe_fma.sum,smsp__inst_executed_pipe_xu.sum,sm__ops_path_tensor_src_bf16_dst_fp32_sparsity_off.sum,sm__ops_path_tensor_src_fp16_dst_fp32_sparsity_off.sum,sm__ops_path_tensor_src_fp16_dst_fp16_sparsity_off.sum,dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,lts__throughput.avg.pct_of_peak_sustained_elapsed,gpc__cycles_elapsed.avg.per_second,gpu__time_duration.sum
+skip experiments/moe_model/results/profiles/granite-3.0-1b-a400m-base_decode_chat.csv (exists)
+######## granite-3.0-1b-a400m-base decode gen  (13:02)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 124/219 [00:00<00:00, 1233.37it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1483.46it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled ibm-granite/granite-3.0-1b-a400m-base decode gen (B=32, context 384)
+2974 kernels (366 distinct), 16.55 ms of GPU time -> experiments/moe_model/results/profiles/granite-3.0-1b-a400m-base_decode_gen.csv
+  took 507 s
+######## granite-3.0-1b-a400m-base prefill chat  (13:11)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 129/219 [00:00<00:00, 1263.71it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1521.29it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled ibm-granite/granite-3.0-1b-a400m-base prefill chat (B=32, P=512)
+3215 kernels (1851 distinct), 209.85 ms of GPU time -> experiments/moe_model/results/profiles/granite-3.0-1b-a400m-base_prefill_chat.csv
+  took 560 s
+######## granite-3.0-1b-a400m-base prefill gen  (13:20)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 138/219 [00:00<00:00, 1353.80it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1580.33it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled ibm-granite/granite-3.0-1b-a400m-base prefill gen (B=32, P=128)
+3215 kernels (1116 distinct), 53.41 ms of GPU time -> experiments/moe_model/results/profiles/granite-3.0-1b-a400m-base_prefill_gen.csv
+  took 507 s
+######## granite-3.0-1b-a400m-base decode prompt  (13:28)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 129/219 [00:00<00:00, 1240.23it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1494.68it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled ibm-granite/granite-3.0-1b-a400m-base decode prompt (B=16, context 2056)
+2924 kernels (627 distinct), 18.22 ms of GPU time -> experiments/moe_model/results/profiles/granite-3.0-1b-a400m-base_decode_prompt.csv
+  took 635 s
+######## granite-3.0-1b-a400m-base prefill prompt  (13:39)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 102/219 [00:00<00:00, 1006.55it/s]Loading weights: 100%|██████████| 219/219 [00:00<00:00, 1395.91it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled ibm-granite/granite-3.0-1b-a400m-base prefill prompt (B=16, P=2048)
+3215 kernels (2042 distinct), 455.39 ms of GPU time -> experiments/moe_model/results/profiles/granite-3.0-1b-a400m-base_prefill_prompt.csv
+  took 631 s
+######## OLMoE-1B-7B-0924 decode chat  (13:50)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:06, 27.87it/s]Loading weights:   9%|▉         | 16/179 [00:00<00:02, 62.36it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 101.28it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 116.79it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 124.18it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 127.98it/s]Loading weights:  70%|██████▉   | 125/179 [00:01<00:00, 146.04it/s]Loading weights:  79%|███████▉  | 141/179 [00:01<00:00, 133.42it/s]Loading weights:  88%|████████▊ | 158/179 [00:01<00:00, 141.36it/s]Loading weights:  97%|█████████▋| 173/179 [00:01<00:00, 127.10it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 125.19it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled allenai/OLMoE-1B-7B-0924 decode chat (B=32, context 576)
+3121 kernels (406 distinct), 34.52 ms of GPU time -> experiments/moe_model/results/profiles/OLMoE-1B-7B-0924_decode_chat.csv
+  took 2031 s
+######## OLMoE-1B-7B-0924 decode gen  (14:23)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:06, 27.87it/s]Loading weights:  15%|█▍        | 26/179 [00:00<00:01, 102.08it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 96.97it/s] Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 117.27it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 125.62it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 128.88it/s]Loading weights:  70%|███████   | 126/179 [00:01<00:00, 132.21it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 133.58it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 134.88it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 129.78it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled allenai/OLMoE-1B-7B-0924 decode gen (B=32, context 384)
+3113 kernels (395 distinct), 31.07 ms of GPU time -> experiments/moe_model/results/profiles/OLMoE-1B-7B-0924_decode_gen.csv
+  took 1859 s
+######## OLMoE-1B-7B-0924 prefill chat  (14:54)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:06, 27.58it/s]Loading weights:   9%|▉         | 16/179 [00:00<00:02, 59.67it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 100.83it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:01, 118.76it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 126.37it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 130.96it/s]Loading weights:  70%|███████   | 126/179 [00:01<00:00, 134.13it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 135.49it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 136.63it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 128.98it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled allenai/OLMoE-1B-7B-0924 prefill chat (B=32, P=512)
+3415 kernels (1531 distinct), 444.36 ms of GPU time -> experiments/moe_model/results/profiles/OLMoE-1B-7B-0924_prefill_chat.csv
+  took 2144 s
+######## OLMoE-1B-7B-0924 prefill gen  (15:30)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:04, 37.36it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:02, 69.94it/s]Loading weights:  15%|█▌        | 27/179 [00:00<00:01, 76.48it/s]Loading weights:  27%|██▋       | 49/179 [00:00<00:01, 103.88it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:00, 115.32it/s]Loading weights:  51%|█████▏    | 92/179 [00:00<00:00, 138.44it/s]Loading weights:  60%|█████▉    | 107/179 [00:00<00:00, 123.80it/s]Loading weights:  70%|██████▉   | 125/179 [00:01<00:00, 136.63it/s]Loading weights:  78%|███████▊  | 140/179 [00:01<00:00, 123.18it/s]Loading weights:  88%|████████▊ | 158/179 [00:01<00:00, 135.48it/s]Loading weights:  97%|█████████▋| 173/179 [00:01<00:00, 123.76it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 122.03it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled allenai/OLMoE-1B-7B-0924 prefill gen (B=32, P=128)
+3478 kernels (1307 distinct), 107.58 ms of GPU time -> experiments/moe_model/results/profiles/OLMoE-1B-7B-0924_prefill_gen.csv
+  took 1866 s
+######## OLMoE-1B-7B-0924 decode prompt  (16:01)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/179 [00:00<00:04, 35.77it/s]Loading weights:   8%|▊         | 15/179 [00:00<00:02, 71.49it/s]Loading weights:  15%|█▌        | 27/179 [00:00<00:01, 77.11it/s]Loading weights:  27%|██▋       | 49/179 [00:00<00:01, 108.84it/s]Loading weights:  40%|███▉      | 71/179 [00:00<00:00, 124.54it/s]Loading weights:  52%|█████▏    | 93/179 [00:00<00:00, 131.43it/s]Loading weights:  64%|██████▍   | 115/179 [00:00<00:00, 134.35it/s]Loading weights:  77%|███████▋  | 137/179 [00:01<00:00, 136.45it/s]Loading weights:  89%|████████▉ | 159/179 [00:01<00:00, 137.47it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 130.86it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled allenai/OLMoE-1B-7B-0924 decode prompt (B=16, context 2056)
+2868 kernels (283 distinct), 39.71 ms of GPU time -> experiments/moe_model/results/profiles/OLMoE-1B-7B-0924_decode_prompt.csv
+  took 2270 s
+######## OLMoE-1B-7B-0924 prefill prompt  (16:39)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/179 [00:00<00:06, 27.06it/s]Loading weights:   9%|▉         | 16/179 [00:00<00:02, 59.45it/s]Loading weights:  21%|██        | 38/179 [00:00<00:01, 101.43it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 120.14it/s]Loading weights:  46%|████▌     | 82/179 [00:00<00:00, 127.69it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 130.96it/s]Loading weights:  70%|███████   | 126/179 [00:01<00:00, 132.37it/s]Loading weights:  83%|████████▎ | 148/179 [00:01<00:00, 133.71it/s]Loading weights:  95%|█████████▍| 170/179 [00:01<00:00, 134.28it/s]Loading weights: 100%|██████████| 179/179 [00:01<00:00, 127.98it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+profiled allenai/OLMoE-1B-7B-0924 prefill prompt (B=16, P=2048)
+3404 kernels (1574 distinct), 873.61 ms of GPU time -> experiments/moe_model/results/profiles/OLMoE-1B-7B-0924_prefill_prompt.csv
+  took 2592 s
+######## all done (17:22), failed=0. results: ls experiments/moe_model/results/profiles
