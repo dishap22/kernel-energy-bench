@@ -149,22 +149,37 @@ by 3–6% (OLMoE: R2 −5.0%, R1 −4.6%, R0 −3.8%; Granite: R2 −5.7%, R1 �
   higher clock instead (+9–13%), and the kernel finishes 9–12% sooner at the same power. This is exactly the
   energy model's cap governor (run clock = the clock where predicted power meets the cap) acting on data-dependent
   power.
-- **The likely cause is the bits.** The model computes logits in bf16, so as fp32 every value has its low 16 bits
-  zero: fewer bits toggle as data moves through DRAM, L2 and registers. R6 fits this: it converts the input to fp16
-  (only 3 of 10 mantissa bits stay zero) and gains only 1–3%. R2 gains clock but little time, so at 256 MB it is
-  limited by something that does not follow the clock. Not yet ruled out: an effect of the real values' structure.
-  Two more inputs separate the two (results to come): `random_bf16` (random_scaled rounded to bf16, so its low
-  bits are zero like real's) and `real_fullbits` (real with its low 16 bits filled with random bits). If it is the
-  bits, random_bf16 is as cheap as real and real_fullbits as dear as random. About 40 min per model, both models
-  in one tmux line:
+- **The cause is the bits, not the values.** The model computes logits in bf16, so as fp32 every value has its low
+  16 bits zero. Two control inputs separate the bits from the values (`results/bits_*.log`; all four inputs rerun in
+  one session, Nov 29):
+  - `random_bf16`: random logits (real mean and spread) rounded to bf16, so random values with real's zero low bits;
+  - `real_fullbits`: real logits with their low 16 bits filled with random bits, so real values (each within one bf16
+    step) with random's bits.
 
-  ```bash
-  for m in ibm-granite/granite-3.0-1b-a400m-base allenai/OLMoE-1B-7B-0924; do uv run python experiments/moe_model/real_logits.py ladder --model $m --inputs random,random_bf16,real,real_fullbits 2>&1 | tee experiments/moe_model/results/bits_${m##*/}.log; done
-  ```
+  Energy per call against random, same session:
 
-  Random and real are rerun in the same session, so the comparison does not lean on yesterday's run.
-- **PyTorch's logit-then-top-k path is the exception:** it changes with random_scaled too (−9% to −14% on OLMoE's
-  mean of −1.26, in time, not power), so its top-k does data-dependent work.
+  | Kernel, shape | Granite: random_bf16 / real / real_fullbits | OLMoE: random_bf16 / real / real_fullbits |
+  |---|---|---|
+  | R5_group_vec4, 256 MB | −12.0% / −10.2% / −0.1% | −11.7% / −9.1% / −0.9% |
+  | R4_group_row, 256 MB | −9.7% / −10.0% / +0.5% | −10.6% / −11.3% / −0.6% |
+  | R3_warp_row, 256 MB | −9.4% / −8.6% / +0.5% | −9.1% / −9.1% / +0.9% |
+  | R2_reg_topk, 256 MB | −1.8% / −3.9% / +0.5% | −0.5% / −0.8% / +0.7% |
+  | R6_fp16_io, 256 MB | −2.7% / −3.7% / +0.4% | −1.2% / −1.8% / +0.1% |
+  | R2_reg_topk, 16 MB | −5.8% / −6.6% / −0.5% | −7.5% / −6.0% / +2.2% |
+  | R4_group_row, 16 MB | −4.2% / −4.0% / −0.1% | −3.8% / −3.6% / −0.2% |
+
+  Random values with zero low bits save as much as real logits, kernel by kernel, and real values with random low
+  bits save nothing (within ±2%). The mechanism is unchanged: at the cap, random_bf16 and real both run 11–13% faster
+  at the same 350 W (R4, R5 at 256 MB); uncapped (R2 at 16 MB, 2520 MHz), both draw 6–8% less power at the same time (random_bf16 on Granite: 5.6%).
+  Fewer bits toggle as data moves through DRAM, L2 and registers, so the same work costs less power. R6 reads fp16
+  (only 3 of 10 mantissa bits stay zero after converting from bf16) and gains only 1–4%. R2 at 256 MB gains clock but
+  little time, so there it is limited by something that does not follow the clock.
+- **So any routing input that was bf16 is about 10% cheaper to route through fp32 DRAM traffic than random fp32
+  benchmarks say**, whatever the model; nothing about this depends on the router's learned values.
+- **PyTorch's logit-then-top-k path is the exception, and for it the values do matter:** real_fullbits keeps its saving
+  (−5% to −9%, with random bits), and random_scaled and random_bf16 shift it with OLMoE's mean of −1.26 (−9% to −13%),
+  in time, not power. Its top-k does data-dependent work; ours do the same work whatever the values (their time
+  doesn't move with real_fullbits).
 - **The ranking does not change.** On real logits our best kernel is still 4.5–6× cheaper than PyTorch's cheapest at
   256 MB and 6.5–8× at 16 MB. Benchmarks on random fp32 logits overstate routing energy on a real model's logits by up to 12%.
 
