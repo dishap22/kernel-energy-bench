@@ -51,6 +51,32 @@ For Granite and then OLMoE (64 experts, the study's central expert count; a 14 G
 Ctrl+C. After a `kill -9`: `sudo nvidia-smi -rgc`. Each script prints a summary table at the end; the CSVs go to
 `results/`. The dumped logits go to `data/` (not in git).
 
+### The energy model's end-to-end test: pick the serving clock from profiles
+
+Can `scripts/energy_model.py`, which has never seen these models, pick their serving clock from profiles alone?
+Measured (below): 1800 MHz is best and 900 MHz decode doesn't pay, unlike the synthetic layer, where it picked 900.
+
+On the GPU server (no sudo; ~1–1.5 h for both models, 12 profiles; nothing else on the GPU):
+
+```bash
+export PATH=/usr/local/cuda-13.1/bin:$PATH
+SMOKE=1 bash experiments/moe_model/profile_phases.sh                                         # one profile: works? how long?
+bash experiments/moe_model/profile_phases.sh 2>&1 | tee experiments/moe_model/results/profile_phases.log
+```
+
+Then anywhere (numpy only): `python experiments/moe_model/predict_serve.py`.
+
+- `profile_phases.sh` runs Nsight Compute on one prefill and one decode step (at the middle of the generation) of
+  each `serve_energy.py` mix, with the same prompts and calls, and only the counters the energy model needs. It is
+  resumable (a profile already done is skipped), and `MODELS=` / `JOBS=` pick a subset. Each profile is compacted to
+  `results/profiles/<model>_<phase>_<mix>.csv` (one row per distinct kernel); ncu's raw output stays in `data/ncu/`.
+- `predict_serve.py` predicts every kernel at each clock with the main fit and sums them. Eager Hugging Face makes
+  part of each step the GPU waiting on Python, which a sum over kernels misses, so each kernel takes max(c, its GPU
+  time), with one CPU cost per launch c fitted to the time measured at default clocks only; while waiting, the GPU
+  draws the model's idle power P0(f). Every locked-clock number is then a prediction. It prints, per model:
+  predicted vs measured energy and time per phase and clock, the whole request batch against default clocks, and
+  the cheapest clock per mix (measured, the model's pick, the regret), each also without the CPU term.
+
 ## What each script measures
 
 | Script | Measures | Output |
@@ -59,6 +85,8 @@ Ctrl+C. After a `kill -9`: `sudo nvidia-smi -rgc`. Each script prints a summary 
 | `routing_share.py` | One MoE layer (the middle one), on the hidden states it really sees in a 32×512 prefill and a 32-sequence decode step. The whole model, the MoE block, the router, the router's linear layer alone, and routing (top-k + softmax) on its real logits: PyTorch both ways, and our R5 / R6 | `routing_share_<model>_<run>.csv`. Summary: each part's share of a forward pass, and the saving if PyTorch's routing were swapped for our kernel |
 | `real_logits.py dump` | Router logits from every MoE layer for 32k tokens of real text | `data/router_logits_<model>.pt`, plus how peaked they are (top-1 probability, top-k mass, entropy) next to random logits |
 | `real_logits.py ladder` | The routing ladder (same variants as the clock sweeps, same harness: CUDA graphs, heat soak, 3 rounds) at 256 MB and 16 MB, E = the model's experts, on random logits, random logits with the real mean and spread, and real logits (also, with `--inputs`: random logits rounded to bf16, and real logits with their low bits filled) | `ladder_<input>_<model>_<run>.csv` in the study's format. Summary: energy per variant on each input, as a change from random |
+| `profile_phases.sh` / `.py` | Nsight Compute counters (bytes, L2, instructions by pipe, shared memory, tensor ops, busy shares, clock, duration) of every kernel of one prefill and one decode step per mix | `profiles/<model>_<phase>_<mix>.csv` |
+| `predict_serve.py` | The energy model's predictions from those profiles, against `serve_energy.py`'s measurements | `predict_serve.csv`, and the tables it prints |
 
 ## Results (L40S, Nov 29 2026, `run_all.sh` on both models)
 

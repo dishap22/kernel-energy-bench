@@ -520,6 +520,28 @@ def keb_table(keb, rows, model):
                   f"{r['time'] * 1e6:.0f} vs {p['t_pred'] * 1e6:.0f} us |")
 
 
+def load_all(results="results/NVIDIA_L40S", layer="experiments/transformer_layer/results",
+             keb="experiments/final_results/l40s_keb"):
+    """every measured row, as (earlier, rerun): the row ops and the own harness's attention, conv and layer; and
+    the keb rerun, each row moved to the workload it belongs to (decode attention is a workload of its own), so
+    leaving a workload out leaves out both harnesses' rows of it. run from the repo root."""
+    rows = load_rowops(pathlib.Path(results))
+    rows += load_attention(pathlib.Path("experiments/attention/results/day2"))
+    rows += load_conv(pathlib.Path("experiments/conv"))
+    rows += load_layer(pathlib.Path(layer))
+    rows = [{**r, "source": "earlier"} for r in rows if usable(r)]
+    rerun = [{**r, "source": "rerun", "keb_workload": r["workload"],
+              "workload": KEB_FAMILY[r["workload"].split("_")[0]]}
+             for r in (load_keb(pathlib.Path(keb)) if pathlib.Path(keb).exists() else []) if usable(r)]
+    return rows, rerun
+
+
+def main_fit():
+    """the main fit (every row, both harnesses), as section 1 of main() prints it."""
+    rows, rerun = load_all()
+    return PowerModel(FEATURES["new"]).fit([r for r in rows + rerun if not r["capped"]])
+
+
 def pct(xs, q):
     return float(np.percentile(np.abs(xs), q)) * 100 if len(xs) else float("nan")
 
@@ -537,15 +559,7 @@ def main():
                          "layer plus the row ops). section 6 predicts the rerun with a model fitted without it either way")
     a = ap.parse_args()
 
-    rows = load_rowops(pathlib.Path(a.results))
-    rows += load_attention(pathlib.Path("experiments/attention/results/day2"))
-    rows += load_conv(pathlib.Path("experiments/conv"))
-    rows += load_layer(pathlib.Path(a.layer))
-    rows = [{**r, "source": "earlier"} for r in rows if usable(r)]
-    # the keb rerun joins the workload it belongs to, so leaving a workload out leaves out both harnesses' rows
-    # of it (the same kernels, measured twice). decode attention is a workload of its own.
-    keb = [{**r, "source": "rerun", "keb_workload": r["workload"], "workload": KEB_FAMILY[r["workload"].split("_")[0]]}
-           for r in (load_keb(pathlib.Path(a.keb)) if pathlib.Path(a.keb).exists() else []) if usable(r)]
+    rows, keb = load_all(a.results, a.layer, a.keb)
     if not a.no_keb:
         rows += keb
     workloads = list(dict.fromkeys(r["workload"] for r in rows))
