@@ -211,6 +211,53 @@ by 3–6% (OLMoE: R2 −5.0%, R1 −4.6%, R0 −3.8%; Granite: R2 −5.7%, R1 �
 - **The ranking does not change.** On real logits our best kernel is still 4.5–6× cheaper than PyTorch's cheapest at
   256 MB and 6.5–8× at 16 MB. Benchmarks on random fp32 logits overstate routing energy on a real model's logits by up to 12%.
 
+### 4. The energy model on real serving: prefill right, decode's slowdown missed, so it picks a clock too low
+
+`predict_serve.py` on the 12 profiles (`results/profiles/`, Nov 30; output `results/predict_serve.csv`). The energy
+model's main fit has never seen these models; the only serving number it uses is each phase's time at default clocks
+(to fit the CPU cost per launch), so every locked-clock number below is a prediction.
+
+**Per phase** (energy and time per prefill call or decode step, predicted vs measured):
+
+| | Prefill, all clocks | Decode, default and 1800 MHz | Decode, 900 MHz |
+|---|---|---|---|
+| Energy | +1% to +18% (median about +7%) | −7% to +10% | −12% to −33% |
+| Time | 0% to +14% | −10% to +2% | −20% to −30% |
+
+- **Prefill is predicted well at every clock.** It runs too long by a similar amount at every clock: ncu's
+  `gpu__time_duration` includes a few microseconds of launch overhead per kernel, and a prefill is about 3,200–3,500
+  launches. So the profiled kernels add up to 1–11% more than a real prefill takes at default clocks.
+- **Decode's power is right, but its slowdown at low clocks is missed.** From default to 900 MHz, a decode step slows
+  1.70× on Granite (chat: 19.4 → 32.9 ms) and 1.59× on OLMoE (33.8 → 53.7 ms); the model predicts 1.23× and 1.16×. Power
+  at 900 MHz is right (Granite chat: about 124 W predicted, 114 W measured), so the energy error is the time error.
+- **Why:** a decode step is about 3,000 kernels averaging 6 µs (Granite) to 11 µs (OLMoE). Kernels that short are mostly
+  fixed latencies counted in SM cycles (launching blocks, waiting on each memory round trip), so they slow down with
+  the clock. The time model knows only bandwidth and busy shares, and those short kernels read as neither DRAM- nor
+  SM-bound, so it lets them run almost as fast at 900 MHz. It is the same gap as the 32-SM and fp8 decode kernels in the
+  kernel-energy-bench check (`experiments/profiling/README.md`).
+- **The CPU-launch term hardly matters here:** Granite's decode is 85–90% GPU-busy at default clocks (about 4–5 µs of
+  CPU per launch fitted), OLMoE's is fully GPU-bound, and prefill is GPU-bound for both.
+
+**Picking the clock** (whole request batch: prefill + G−1 decode steps):
+
+| Model, mix | Measured best | Model's pick | Measured saving of the pick vs default | Best saving | Regret |
+|---|---|---|---:|---:|---:|
+| Granite, prompt | 1800 | 1500 | −7.2% | −16.1% | 10.5% |
+| Granite, chat | 1800 | 1500 | −7.8% | −13.2% | 6.2% |
+| Granite, gen | 1800 | 1200 | −6.7% | −16.1% | 11.2% |
+| OLMoE, prompt | 1200 | 1500 | −8.5% | −9.4% | 1.0% |
+| OLMoE, chat | 1800 | 1200 | −9.4% | −14.9% | 6.4% |
+| OLMoE, gen | 1800 | 1200 | −7.8% | −14.0% | 7.2% |
+
+- **The model's picks still save 7–9% against default clocks,** but they leave 1–11 points on the table, because the
+  missed decode slowdown makes lower clocks look cheaper than they are (it predicts 900 MHz saves 10–24%; measured, 900
+  costs between −4.5% and +6.3%).
+- **It never picks 900 MHz,** unlike on the synthetic layer, so it does see that these models' decode isn't the
+  DRAM-bound decode of a 7B layer. But it doesn't see far enough: it puts the best clock at 1200–1500, not 1800.
+- **What would fix it:** a time term for short, latency-bound kernels that scales with the clock. It would need
+  counters the profiles don't have yet (e.g. achieved occupancy, cycles per kernel), or a fixed per-kernel latency
+  fitted on held-out data.
+
 ## Caveats
 
 - **Eager Hugging Face, not a serving engine.** Decode launches every kernel from Python, so a small model's
