@@ -135,55 +135,62 @@ uv run python -m scripts.energy_model --out results/NVIDIA_L40S/energy_model.csv
 - **The cap**: the GPU runs at the requested clock (max boost, 2520 MHz, for "default") unless P(f) > 350 W. Then the firmware lowers the clock until P = 350 W. So the run clock is the lock, or the clock where P(f) = 350 W, whichever is lower.
 - **Energy** = P × T at the run clock.
 
-The costs are fitted on uncapped rows only, since a capped row's power is just the cap. The data is 1,163 measured (kernel, clock) rows from six workloads; 279 of them are capped:
-- softmax, LayerNorm and MoE (`results/NVIDIA_L40S/`);
-- attention (`experiments/attention/results/day2/`);
-- conv (`experiments/conv/`);
-- every kernel of the transformer layer (`experiments/transformer_layer/results/`): cuBLAS GEMMs on tensor cores, prefill and decode attention, and row ops, each measured alone at every clock.
+The costs are fitted on uncapped rows only, since a capped row's power is just the cap. The data is 1,325 measured (kernel, clock) rows from seven workloads; 361 of them are capped. Two harnesses measured them:
+- **kernel-energy-bench (keb):**
+  - softmax, LayerNorm and MoE (`results/NVIDIA_L40S/`);
+  - the team's rerun (`experiments/final_results/l40s_keb/`): attention (A0–A10, cuDNN, flash, D=64 and 128), decode attention (D0–D7 and PyTorch, all SMs and 32 SMs), the whole transformer layer, and softmax at three block sizes.
+- **Our own C++ benchmarks:**
+  - attention (`experiments/attention/results/day2/`);
+  - conv (`experiments/conv/`);
+  - every kernel of the transformer layer (`experiments/transformer_layer/results/`): cuBLAS GEMMs on tensor cores, prefill and decode attention, and row ops, each measured alone at every clock.
 
-Each workload comes with its own ncu profile. The conv and layer profiles record the clock they ran at.
+Each comes with its own ncu profile (keb's `scripts/profile.py` for the keb data). The rerun's rows join their workload, so leaving out attention leaves out both harnesses' attention; decode attention is a workload of its own. `--no-keb` fits without the rerun, as before it existed (compared below).
 
 **Fitted costs** (all workloads, at 2100 MHz):
 
 | DRAM | L2 | FMA inst | other inst | XU inst | shared memory | tensor core | P0 at 900 / 2100 / 2520 MHz | g at 900 / 2100 / 2520 MHz |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 145 pJ/B | 33 pJ/B | 243 pJ/warp inst | 178 pJ/warp inst | ~0 | 322 pJ/access | 0.67 pJ/FLOP | 69 / 87 / 127 W | 1.06 / 1.00 / 1.34 |
+| 145 pJ/B | 32 pJ/B | 260 pJ/warp inst | 176 pJ/warp inst | ~0 | 301 pJ/access | 0.71 pJ/FLOP | 70 / 88 / 128 W | 1.05 / 1.00 / 1.36 |
 
 - **Shared memory is the biggest per-operation cost.** The earlier fit (`scripts/profile_report.py`) had no shared-memory term, and that is most of why it came out 44% too low on attention. Attention and conv move most of their data through shared memory; the row ops barely use it.
-- **The energy of each operation barely changes from 900 to 2100 MHz.** It rises about a third only at the 2520 MHz boost clock, so the voltage increase is above 2100 MHz. That is why locking at 2100 saves energy on kernels that boost past it (the MoE and row-op L2 results). Below 2100, lowering the clock saves only the static and clock-tree power (P0, 87 → 69 W).
+- **The energy of each operation barely changes from 900 to 2100 MHz.** It rises about a third only at the 2520 MHz boost clock, so the voltage increase is above 2100 MHz. That is why locking at 2100 saves energy on kernels that boost past it (the MoE and row-op L2 results). Below 2100, lowering the clock saves only the static and clock-tree power (P0, 88 → 70 W).
 - **XU instructions** fit at about 0. XU work is small next to the rest and moves with the other instruction counts, so the fit can't separate its cost.
 
-**The test: leave one workload out.** Fit on the other five workloads, then predict every setting of the held-out one, capped or not. Medians of |error|, with the 90th percentile in brackets. "Old fit" is the same model with one instruction class and no shared memory, like `profile_report.py`:
+**The test: leave one workload out.** Fit on the other six workloads, then predict every setting of the held-out one, capped or not. The layer runs one attention kernel per phase (A9 or A10d in prefill, D4, D6 or D7 in decode), which the attention and decode workloads also contain at other sizes. So holding out attention also holds out the layer's prefill attention (and the rerun's whole prefill layers, whose attention can't be split off), holding out decode does the same for the decode phase, and holding out the layer holds out those attention and decode kernels (`overlaps` in the script). Medians of |error|, with the 90th percentile in brackets. "Old fit" is the same model with one instruction class and no shared memory, like `profile_report.py`. The last column splits the energy error between the earlier data (row ops in keb, the rest in our own harness) and the keb rerun:
 
-| Held out | Power at measured time and clock: new / old fit | Energy from the profile alone | Time from the profile | Cap predicted right | Best locked clock right | Worst regret |
-|---|---:|---:|---:|---:|---:|---:|
-| Softmax | 5.2% / 5.0% | 4.8% (23%) | 2.2% | 97% | 20/21 | 21.6% |
-| LayerNorm | 8.7% / 7.6% | 8.2% (26%) | 2.1% | 97% | 12/12 | 0.0% |
-| MoE | 7.5% / 14.7% | 6.3% (17%) | 3.6% | 95% | 71/88 | 15.5% |
-| Conv | 8.6% / 20.0% | 9.7% (22%) | 2.7% | 82% | 5/10 | 3.8% |
-| Attention | 5.3% / 16.0% | 6.8% (18%) | 4.9% | 95% | 19/26 | 4.3% |
-| Transformer layer | 6.1% / 5.8% | 11.9% (22%) | 11.2% | 89% | 13/21 | 24.7% |
+| Held out | Power at measured time and clock: new / old fit | Energy from the profile alone | Time from the profile | Cap predicted right | Best locked clock right | Worst regret | Energy: earlier / rerun rows |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Softmax | 5.3% / 5.5% | 4.5% (24%) | 2.2% | 96% | 20/21 | 21.6% | 4.9% / 2.6% |
+| LayerNorm | 9.2% / 7.9% | 8.1% (26%) | 2.1% | 97% | 12/12 | 0.0% | earlier only |
+| MoE | 7.3% / 15.2% | 6.4% (18%) | 3.6% | 95% | 73/88 | 15.5% | earlier only |
+| Conv | 8.0% / 19.9% | 9.3% (20%) | 2.7% | 82% | 5/10 | 3.8% | earlier only |
+| Attention | 5.5% / 17.3% | 12.1% (19%) | 7.0% | 91% | 13/26 | 10.3% | 7.6% / 17.2% |
+| Transformer layer | 5.8% / 5.3% | 11.9% (22%) | 13.0% | 88% | 12/21 | 24.7% | 12.7% / 7.8% |
+| Decode attention | 8.4% / 8.1% | 8.2% (33%) | 2.1% | 96% | 3/9 | 43.2% | rerun only |
 
 - **Energy for a workload the model never saw comes out within 5–12%** (median), and the model gets right whether a kernel will hit the cap 82–97% of the time.
-- **The per-class model matters most where the work isn't just streaming.** On attention and conv it is 2–3× more accurate than the old fit. On the row ops, which are mostly DRAM traffic, the two are about equal.
-- **Tensor-core cost needed a second tensor-core workload.** Before the layer was profiled, attention was the only workload with tensor-core kernels. Held out, it came out at 17.7% energy error with the cap right 73% of the time, because the model priced tensor-core work at 0. With the layer's GEMMs in training, that is 6.8% and 95%. Holding out one attention setting at a time (sequence length × causal) gives a tensor cost of 0.63–0.73 pJ/FLOP in every fold, and 2.8–10.7% energy error.
+- **The per-class model matters most where the work isn't just streaming.** On attention and conv it is 2–3× more accurate than the old fit. On the row ops and decode, which are mostly DRAM traffic, the two are about equal.
+- **Attention's 12.1% is mostly the rerun's rows:** nearly all of them ran at default clocks, throttled by the cap, which is the model's weak spot (17.2%; the own harness's attention rows, mostly at locked clocks, are 7.6%).
+- **Holding out the overlapping kernels costs about a point** (attention 10.7% → 12.1%, layer 11.1% → 11.9%, decode 7.6% → 8.2%). So the layer's attention steps were helping a little, not carrying the result.
+- **Decode attention is right on the full GPU and wrong on 32 SMs and with the fp8 cache** (regret up to 43%): a time-model gap, below.
+- **Tensor-core cost needed a second tensor-core workload.** With attention as the only one, held out it came out at 17.7% energy error with the cap right 73% of the time, because the model priced tensor-core work at 0. With the layer's GEMMs in training, the cap is right 91% of the time. Holding out one attention setting at a time (sequence length × causal, own harness; the rerun's attention left out of those fits) gives a tensor cost of 0.63–0.71 pJ/FLOP in every fold, and 2.0–11.0% energy error.
 - **Picking the best clock per kernel** is about as good as `predict_clock.py`, without its calibration kernel. The two worst row-op misses are the same as before: torch_fp16 softmax (21.6%) and R2_reg_topk (15.5%).
 
-**Where it errs on the layer** (`results/NVIDIA_L40S/energy_model.csv`, workload `layer`):
+**Where it errs on the layer** (`results/NVIDIA_L40S/energy_model.csv`, workload `layer`, source `own`):
 - **Decode kernels** (GEMMs at batch 16, decode attention) are predicted 10–20% too high in energy, even though their time is right. The model over-prices power for kernels that stream weights or the KV cache from DRAM at about 95% of peak.
-- **Prefill GEMMs at the cap** come out about 10–15% low. The model puts their capped clock at about 1280 MHz, but they measured about 1150.
+- **Prefill GEMMs at the cap** come out about 10–15% low. The model puts their capped clock at about 1295 MHz, but they measured about 1170.
 - **Prefill row ops** (64–128 MB, about the L2 size) are 13–37% faster in the profile than inside the layer runs. The single profiled launch moved fewer DRAM bytes than the minimum, so some of its data was still in L2. Hence the layer's 11.2% time error.
 
 ### Using it: picking clocks for a transformer layer from profiles alone
 
-Fit on the five other workloads, so the model has never seen any layer data. It predicts the energy of every layer kernel at every clock from the layer's profiles. Then it picks the clocks: one clock for the whole layer, or the cheapest clock per kernel.
+Fit on the six other workloads, so the model has never seen any layer data (neither harness's), nor the layer's attention kernels at any size. It predicts the energy of every layer kernel at every clock from the layer's profiles. Then it picks the clocks: one clock for the whole layer, or the cheapest clock per kernel.
 
-The table shows the measured saving of the model's picks, next to the best possible pick from the measurements. All savings are relative to default clocks; whole-layer numbers are the sum of each kernel measured alone.
+The table shows the measured saving of the model's picks, next to the best possible pick from the measurements. All savings are relative to default clocks; whole-layer numbers are the sum of each kernel measured alone (own harness; the keb rerun has the whole layer only).
 
 | Phase | One clock: model's pick | One clock: best measured | Clock per kernel: model's picks | Clock per kernel: best measured |
 |---|---|---|---|---|
 | Decode | 900 MHz: −24.7% energy, +7.0% time | the same (900 MHz) | −25.3% energy, +4.2% time | −25.8% energy, +2.1% time |
-| Prefill | 1800 MHz: −7.6% energy, −5.3% time | 1200 MHz: −9.6% energy, −4.4% time | −5.5% energy, −3.2% time | −10.1% energy, −6.7% time |
+| Prefill | 1800 MHz: −7.6% energy, −5.3% time | 1200 MHz: −9.6% energy, −4.4% time | −5.5% energy, −3.3% time | −10.1% energy, −6.7% time |
 
 - **Decode:** from one profile per kernel, the model finds the same clock as the full 6-clock sweep and gets 98% of the best per-kernel saving.
 - **Prefill:** the model leaves about 2 points (one clock) to 4.6 points (per kernel) on the table. The reason is something it doesn't model: **locking the clock makes the capped GEMMs faster**. At 2100–1500 MHz locks, prefill time drops 3.5–6.5% against default, while the model predicts no change. Under the cap at default the firmware keeps adjusting the clock, and a fixed lock seems to run more efficiently at about the same average clock.
@@ -211,21 +218,106 @@ The test data is the transformer layer at 350, 300, 250 and 200 W (`experiments/
 
 | Kernels | Limit | Measured | Predicted (unseen) | Clock: measured / predicted |
 |---|---:|---|---|---|
-| Layer, prefill | 300 W | +17.0% energy, +31.7% time | +2.5% energy, +18.8% time | 1091 / 1196 MHz |
-| Layer, prefill | 250 W | +25.0% energy, +67.6% time | +6.3% energy, +47.9% time | 828 / 886 MHz |
-| Layer, prefill | 200 W | +38.5% energy, +131.5% time | +17.2% energy, +103.8% time | 568 / 624 MHz |
-| Layer, decode | 300 W | +1.2% energy, +0.1% time | −7.5% energy, +0.0% time | 2475 / 2348 MHz |
-| Layer, decode | 250 W | −12.5% energy, +1.2% time | −21.6% energy, +1.5% time | 2031 / 988 MHz |
-| Layer, decode | 200 W | −14.0% energy, +22.1% time | −14.9% energy, +35.2% time | 588 / 504 MHz |
-| Attention A9, N=4096 | 300 W | +6.2% energy, +23.4% time | +3.1% energy, +20.3% time | 1038 / 1184 MHz |
-| Attention A9, N=4096 | 250 W | +13.2% energy, +57.9% time | +7.9% energy, +51.0% time | 800 / 943 MHz |
-| Attention A9, N=4096 | 200 W | +22.6% energy, +110.4% time | +18.9% energy, +108.1% time | 618 / 685 MHz |
-| Attention A9, N=4096 | 150 W | +42.5% energy, +228.3% time | +44.6% energy, +237.5% time | 388 / 422 MHz |
+| Layer, prefill | 300 W | +17.0% energy, +31.7% time | +2.4% energy, +18.8% time | 1091 / 1214 MHz |
+| Layer, prefill | 250 W | +25.0% energy, +67.6% time | +5.9% energy, +47.3% time | 828 / 902 MHz |
+| Layer, prefill | 200 W | +38.5% energy, +131.5% time | +16.8% energy, +103.1% time | 568 / 635 MHz |
+| Layer, decode | 300 W | +1.2% energy, +0.1% time | −7.5% energy, +0.0% time | 2475 / 2349 MHz |
+| Layer, decode | 250 W | −12.5% energy, +1.2% time | −21.7% energy, +1.4% time | 2031 / 1007 MHz |
+| Layer, decode | 200 W | −14.0% energy, +22.1% time | −14.9% energy, +35.1% time | 588 / 504 MHz |
+| Attention A9, N=4096 | 300 W | +6.2% energy, +23.4% time | +3.3% energy, +20.5% time | 1038 / 1281 MHz |
+| Attention A9, N=4096 | 250 W | +13.2% energy, +57.9% time | +8.2% energy, +51.5% time | 800 / 1019 MHz |
+| Attention A9, N=4096 | 200 W | +22.6% energy, +110.4% time | +18.9% energy, +108.0% time | 618 / 742 MHz |
+| Attention A9, N=4096 | 150 W | +42.5% energy, +228.3% time | +45.3% energy, +239.1% time | 388 / 455 MHz |
 
 - **The direction is right everywhere:** limits cost energy on prefill and attention, and save it on decode. The model also gets right which limits leave decode's time untouched (300 and 250 W) and which don't (200 W).
-- **It understates the prefill penalty by 14–21 points.** It puts the throttled clock 50–100 MHz too high, so the kernels finish too soon in the prediction. This is the same gap as at 350 W: the model under-prices the GEMMs' power at the cap by 10–15%.
-- **It overstates decode's saving at 250 W:** −21.6% vs −12.5%, and a clock of 988 MHz where the GPU stayed at 2031. It over-prices decode's power by 10–20% (above), so it thinks the limit binds harder than it does.
-- **For attention it is within 1–5 points at every limit.**
+- **It understates the prefill penalty by 15–22 points.** It puts the throttled clock 70–120 MHz too high, so the kernels finish too soon in the prediction. This is the same gap as at 350 W: the model under-prices the GEMMs' power at the cap by 10–15%.
+- **It overstates decode's saving at 250 W:** −21.7% vs −12.5%, and a clock of 1007 MHz where the GPU stayed at 2031. It over-prices decode's power by 10–20% (above), so it thinks the limit binds harder than it does.
+- **For attention it is within 3–5 points at every limit,** but its throttled clock comes out 70–240 MHz too high, so the per-kernel energy error is 10–15% (2–8% once attention is in the fit, the "all" column of section 5).
+
+### Check: the team's rerun in kernel-energy-bench
+
+Attention, decode attention, the whole layer and softmax were measured again inside kernel-energy-bench's own
+harness (`experiments/final_results/l40s_keb/`, 25 Nov), with Nsight Compute profiles from keb's `scripts/profile.py`.
+The main fit above includes it (`load_keb`). Section 6 of `scripts/energy_model.py` also predicts it with a model
+fitted without it: a test on another harness, with kernels that model hasn't seen (A10, cuDNN and flash attention,
+D=128, all of decode).
+
+**The two harnesses agree, so both can go into one fit.** Matched kernels (attention D64, non-causal, both runs throttled by the
+cap: the own harness at a 2100 MHz lock, keb at default) are within 0–1.3% on energy and 20 MHz on clock:
+
+| Kernel | Own harness | kernel-energy-bench | Energy, keb vs own |
+|---|---|---|---:|
+| A9, 4×4096 | 352 W, 1185 MHz, 1537 mJ | 349 W, 1204 MHz, 1517 mJ | −1.3% |
+| A8, 4×4096 | 353 W, 1220 MHz, 1665 mJ | 351 W, 1238 MHz, 1665 mJ | +0.0% |
+| A9, 4×1024 | 347 W, 1400 MHz, 90.7 mJ | 350 W, 1421 MHz, 90.5 mJ | −0.2% |
+
+The profiles differ in one definition: keb counts every FMA-pipe instruction, while the attention profiles here counted
+FFMA only (4× fewer on A9). Swapping in the own profile's counts for A9 at N=1024 moves its predicted power by 7 points;
+at N=4096, by 1 point.
+
+**Predicting the rerun** with a model fitted without it (the row ops and our own harness's attention, conv and layer;
+|errors|, median, with the 90th percentile in brackets):
+
+| Stage | Rows (capped) | Power, measured time + clock | Energy, from profile | Bias | Best clock right | Regret median / worst |
+|---|---:|---:|---:|---:|---:|---:|
+| Softmax, block sizes | 20 (15) | 2.7% (4.8%) | 2.4% (5.0%) | −2.4% | | |
+| Attention D64 ladder, default clocks | 17 (17) | 8.8% (10.9%) | 8.9% (11.1%) | −8.9% | | |
+| Attention, causal and D128, default clocks | 16 (16) | 11.2% (12.9%) | 14.2% (16.6%) | −14.2% | | |
+| Attention D128 causal, clock sweep | 20 (15) | 9.7% (12.0%) | 11.4% (14.1%) | −11.4% | 2/4 | 0.5% / 2.1% |
+| Decode attention, default clocks | 13 (8) | 2.5% (12.0%) | 3.2% (11.8%) | −3.2% | | |
+| Decode attention, clock sweep | 54 (4) | 6.9% (17.7%) | 9.8% (37.6%) | −6.0% | 3/9 | 20.6% / 43.2% |
+| Whole layer, default clocks | 6 (3) | 9.3% (12.3%) | 14.1% (15.2%) | −14.1% | | |
+| Whole layer, clock sweep | 16 (4) | 3.4% (10.9%) | 4.6% (12.6%) | −4.6% | 3/4 | 0.0% / 1.4% |
+
+- **Unseen kernels and an unseen harness are predicted about as well as the held-out workloads above:** softmax and
+  decode at default clocks to about 3%, the whole layer's clock sweep to 5%. Picking the clock for attention and the
+  whole layer costs at most 2.1% over the best.
+- **Attention is under-predicted by 9–14% (a model gap, not a harness one).** Almost every row runs throttled by the
+  cap at default clocks. The model under-prices power there on the own harness too (−7.7% median over its capped
+  attention rows, against −1.4% uncapped), and D=128 adds a few points. Same gap as the prefill GEMMs at the cap.
+- **Decode is right on the full GPU** (D4, D6 and PyTorch: 900 MHz, as on the layer) **and wrong in two cases, both in
+  the time model:**
+  - **Kernels confined to 32 SMs** (`/sms32`, regret 39–43%). From 2520 to 900 MHz, D4 on 32 SMs slows 2.3×, but its
+    profile reads DRAM-bound (71% DRAM, 10% SM busy, averaged over all 142 SMs). Only 32 SMs issue memory requests, so
+    their clock limits how many are in flight. The model predicts no slowdown and picks 900 MHz; 2100 is best.
+  - **fp8 KV cache** (D5, D7, regret 16–21%): 92% DRAM busy at default, yet 1.8× slower at 900 MHz. Its SM pipes read
+    28% busy, which the model takes as room to spare down to about 800 MHz; something that follows the clock (likely
+    each warp's chain of load, dequantize, compute) sets the time well before that.
+  - Both are time-model gaps: the roofline time model only knows the DRAM and SM busy shares, not a kernel held back by
+    how many memory requests its warps keep in flight (R2_reg_topk below is the mirror case). The power model is not
+    the problem here: at the measured time and clock it is within 1–15% for these rows.
+
+**With and without the rerun in the fit** (`python -m scripts.energy_model --no-keb` gives the fit before the rerun
+existed, as reported in earlier evaluations). The rerun adds 162 rows, 25 tensor-core kernels (A10, cuDNN, flash,
+D=128, the whole layer) and decode attention as a seventh workload.
+
+| | Without the rerun | With it (main fit) |
+|---|---:|---:|
+| Costs at 2100 MHz: FMA / other / shared memory | 243 / 178 / 322 pJ | 260 / 176 / 301 pJ |
+| Tensor cores / DRAM / L2 | 0.67 pJ/FLOP / 145 / 33 pJ/B | 0.71 pJ/FLOP / 145 / 32 pJ/B |
+| Held out, energy error (median): softmax | 4.8% | 4.5% (earlier 4.9%, rerun 2.6%) |
+| LayerNorm / MoE / conv | 8.2% / 6.3% / 9.7% | 8.1% / 6.4% / 9.3% |
+| Attention | 7.2% | 12.1% (earlier 7.6%, rerun 17.2%) |
+| Layer | 12.0% | 11.9% (earlier 12.7%, rerun 7.8%) |
+| Decode attention (new) | – | 8.2% (90th pct 33.0%), best clock 3/9 |
+| Layer prefill, clock per kernel picked by the model | −6.7% energy | −5.5% (best −10.1%) |
+| Power limits, attention A9, energy error unseen / all | 4.8–10.5% / 2.9–8.4% | 9.8–15.4% / 1.9–8.3% |
+
+(Both columns hold out the overlapping attention kernels, as above.)
+
+- **The costs barely move** (by 0–8%) with 14% more rows from another harness and 25 new tensor-core kernels. The
+  fit is not an artifact of one harness or one set of kernels.
+- **Held-out errors stay within a point** for every workload but attention. Attention looks worse only because the
+  rerun's attention rows are nearly all throttled by the cap, the model's known weak spot (17.2% on them; the own
+  harness's rows stay at 7.6%, against 7.2% without the rerun).
+- **Decode attention predicts at 8.2% held out,** but its clock picks are wrong for the 32-SM and fp8 kernels, for the
+  time-model reason above.
+- **No conclusion changes:** the layer's one-clock picks are the same (1800 MHz for prefill, 900 for decode), the
+  per-kernel prefill picks save 5.5% instead of 6.7%, and the power-limit directions are the same.
+- **A fit on keb data alone** (the row ops and the rerun, no own-harness data) was tried and is worse: held-out MoE
+  15%, LayerNorm 12%, attention 37%. The rerun has only 75 rows not throttled by the cap (its attention at default
+  clocks is nearly all throttled), so with attention held out the model learns almost nothing about tensor cores. The
+  own harness's clock sweeps are what pin the per-class costs down.
 
 **Known gaps:**
 - **Kernels that wait on DRAM latency** (R2_reg_topk) look SM-bound to the time model, as in `predict_clock.py`. Fixing it from the issue-active and stall counters made the time model worse (median error 6.5% vs 4.6% over the row-op sweeps), so it isn't in.

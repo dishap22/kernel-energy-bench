@@ -30,6 +30,9 @@ model doesn't capture; conv profiles from before 29 nov have no clock (max boost
 data: results/<gpu>/ (softmax, layernorm, moe: energy csvs + profile_*.csv), experiments/attention/results/day2
 and experiments/conv (their own csvs), and the transformer layer (experiments/transformer_layer/results, once
 its scripts/profile_ncu.sh has been run). only kernels with both a profile and an energy row are used.
+the team's rerun inside kernel-energy-bench (experiments/final_results/l40s_keb, --keb) is fitted on too: its rows
+join their workload (attention, layer, softmax; decode attention is a 7th). section 6 predicts that rerun with a
+model fitted without it, as a test on another harness. --no-keb leaves it out of the fit (the fit before it existed).
 """
 
 import argparse
@@ -231,6 +234,49 @@ def load_power_limits(layer_folder, knobs_folder, day2):
     return out
 
 
+def load_keb(folder):
+    """the team's rerun of attention, decode attention, the whole layer and softmax inside kernel-energy-bench
+    (experiments/final_results/l40s_keb): keb's energy csvs, joined with the profiles keb's scripts/profile.py
+    made of the same configs (ncu/profile_*.csv, same columns as the row ops' profiles, plus tensor-core ops).
+    never used for fitting. 'stage' is the file's stage (attn_clk, decode_clk, ...). a multi-kernel call
+    (decode D0/D4+, the whole layer) is one row: counts summed, busy shares time-weighted by profile.py."""
+    prof = {}
+    for path in sorted((folder / "ncu").glob("profile_*.csv")):
+        for r in rows_of(path):
+            if r["status"] != "ok" or r["sm_lock_mhz"]:
+                continue
+            elems = float(r["M"]) * float(r["N"]) / 1e3
+            # tensor-core ops (FLOPs), every source/destination type ncu counts
+            tensor = sum(num(v) for c, v in r.items()
+                         if c.startswith("sm__ops_path_tensor_src_") and c.endswith(".sum") and num(v) > 0)
+            prof[(r["workload"], r["variant"], r["M"], r["N"])] = kernel(
+                r["workload"], f"{r['variant']}@{r['M']}x{r['N']}", num(r["dram_bytes"]), num(r["l2_bytes"]),
+                num(r["warp_inst"]), num(r["fma_warp_inst_per_kelem"]) * elems, num(r["xu_warp_inst"]),
+                num(r["l1tex__data_pipe_lsu_wavefronts_mem_shared.sum"]), tensor,
+                num(r["dram_throughput_pct"]) / 100,
+                max(num(r["sm_throughput_pct"]), num(r["l2_throughput_pct"])) / 100,
+                num(r["sm_mhz"]), seconds(num(r["time_s"])))
+    groups = collections.defaultdict(list)
+    for path in sorted(folder.glob("*.csv")):
+        stage = path.stem.split("_")
+        stage = "_".join(stage[:next((i for i, s in enumerate(stage) if s.isdigit()), len(stage))])
+        if stage in ("check", "coloc", "coloc_clk", "coloc_stacked"):  # co-location: two kernels at once
+            continue
+        for r in rows_of(path):
+            if r.get("status") == "ok":
+                groups[(stage, r["workload"], r["variant"], r["M"], r["N"], r["sm_lock_mhz"])].append(r)
+    out = []
+    for (stage, w, v, M, N, lock), rs in groups.items():
+        if not (k := prof.get((w, v, M, N))):
+            continue
+        med = lambda key: statistics.median(float(r[key]) for r in rs)
+        capped = statistics.mean(json.loads(r["reason_frac"] or "{}").get("SwPowerCap", 0.0) for r in rs)
+        out.append({**k, "stage": stage, "lock": float(lock) if lock else None, "time": med("time_per_call_s"),
+                    "energy": med("energy_per_call_j"), "power": med("avg_power_w"),
+                    "f_meas": med("sm_mhz_mean"), "capped": capped > 0.05})
+    return out
+
+
 def measured(k, r, lock):
     return {**k, "lock": float(lock) if lock else None,"time": num(r["time_us"]) * 1e-6, "energy": num(r["energy_mJ"]) * 1e-3,
             "power": num(r["power_W"]), "f_meas": num(r["sm_mhz"]), "capped": int(r["throttle_mask"]) & 4 > 0}
@@ -337,6 +383,30 @@ FEATURES = {"new": [["fma"], ["xu"], ["other"], ["smem"], ["tensor"]],
             "baseline": [["fma", "xu", "other"], ["tensor"]]}
 
 
+# the transformer layer runs one attention kernel per phase: A9 (or A10d, in the rerun's fused layer) in prefill,
+# D4 (D6, D7 in the rerun) in decode. those kernels are also in the attention and decode workloads, at other sizes.
+LAYER_ATTENTION = {"attention": {"A9_exp2_sync", "A10d_br128_x4"}, "decode": {"D4_gqa", "D6_unroll2", "D7_fp8_unroll2"}}
+
+
+def overlaps(held, r):
+    """True if r runs the same kernel as something in the held-out workload, so holding out `held` must hold r out
+    too: the layer's attention steps (and the rerun's whole-layer rows of that phase, whose attention can't be
+    split off) when attention or decode is held out; those attention and decode kernels when the layer is."""
+    if held in LAYER_ATTENTION and r["workload"] == "layer":
+        step = r["kernel"].split(":")
+        if len(step) == 2:  # own harness, per kernel: "prefill:attention_A9", "decode:attention_D4"
+            return step[1].startswith("attention") and step[0] == ("prefill" if held == "attention" else "decode")
+        return r.get("keb_workload") == ("layer_prefill" if held == "attention" else "layer_decode")
+    if held == "layer" and r["workload"] in LAYER_ATTENTION:
+        return r["kernel"].split("@")[0].split("/")[0] in LAYER_ATTENTION[r["workload"]]
+    return False
+
+
+def train_without(rows, held):
+    """the uncapped rows to fit on when `held` is the workload being predicted."""
+    return [r for r in rows if r["workload"] != held and not r["capped"] and not overlaps(held, r)]
+
+
 def usable(r):
     return all(np.isfinite([r["time"], r["energy"], r["power"], r["f_meas"], r["dram"], r["l2"], r["d"], r["c"],
                             r["t_prof"]]))
@@ -346,7 +416,7 @@ def power_limit_table(rows, full):
     """section 5: runs under a power limit, at default clocks. 'unseen' is fitted without the workload, 'all' on
     everything (only the limit is new to it). a group is a layer phase (sum of its kernels) or one attention kernel,
     compared with itself at the default 350 W limit."""
-    held = {w: PowerModel(FEATURES["new"]).fit([r for r in full["rows"] if r["workload"] != w and not r["capped"]])
+    held = {w: PowerModel(FEATURES["new"]).fit(train_without(full["rows"], w))
             for w in dict.fromkeys(r["workload"] for r in rows)}
     pred = {name: [predict(m(r), r, r["lock"]) for r in rows]
             for name, m in (("unseen", lambda r: held[r["workload"]]), ("all", lambda r: full["model"]))}
@@ -383,6 +453,73 @@ def power_limit_table(rows, full):
                   f"{errs['unseen']:.1f}% / {errs['all']:.1f}% | {' / '.join(clocks)} |")
 
 
+KEB_FAMILY = {"attn": "attention", "decode": "decode", "layer": "layer", "softmax": "softmax"}
+KEB_STAGES = {"softmax_blk": "softmax, block sizes", "attn_d64": "attention D64 ladder",
+              "attn_causal": "attention, causal and D128", "attn_clk": "attention D128 causal, clock sweep",
+              "decode": "decode attention", "decode_clk": "decode attention, clock sweep",
+              "layer": "whole layer", "layer_clk": "whole layer, clock sweep"}
+
+
+def keb_table(keb, rows, model):
+    """section 6: the team's kernel-energy-bench rerun, predicted by the model fitted on everything above."""
+    # same kernel, same conditions, both harnesses: attention at default clocks in keb vs the 2100 MHz lock in
+    # the own harness, both deep under the cap, so both ran at the clock the cap allows
+    own = {(r["kernel"], r["lock"]): r for r in rows if r["workload"] == "attention" and r["source"] == "earlier"}
+    pairs = []
+    for r in keb:
+        if r["keb_workload"] == "attn_d64" and r["lock"] is None and r["capped"]:
+            v, shape = r["kernel"].split("@")
+            o = own.get((f"{v}@N{shape.split('x')[1]}", 2100.0))
+            if o and o["capped"]:
+                pairs.append((v, shape, o, r))
+    if pairs:
+        print("\nsame kernel in both harnesses (attention D64, non-causal, both throttled by the cap: own harness at "
+              "a 2100 MHz lock, keb at default):")
+        print("| Kernel | Own: power, clock, energy | keb: power, clock, energy | Energy, keb vs own |")
+        print("|---|---|---|---:|")
+        for v, shape, o, r in pairs:
+            cell = lambda x: f"{x['power']:.0f} W, {x['f_meas']:.0f} MHz, {x['energy'] * 1e3:.1f} mJ"
+            print(f"| {v}@{shape} | {cell(o)} | {cell(r)} | {100 * (r['energy'] / o['energy'] - 1):+.1f}% |")
+
+    preds = [predict(model, r, r["lock"]) for r in keb]
+    print("\nkernel-energy-bench rerun (experiments/final_results/l40s_keb), predicted by a model fitted without it "
+          "(the row ops and the own harness's attention, conv and layer). |errors|, median (90th pct); "
+          "bias = median signed energy error:")
+    print("| Stage | Rows (capped) | Kernels | Power, measured time+clock | Energy, from profile | Bias | "
+          "Time, from profile | Cap predicted right | Best clock right | Regret median / worst |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    sweeps = {}
+    for stage in [s for s in KEB_STAGES if any(r["stage"] == s for r in keb)]:
+        idx = [i for i, r in enumerate(keb) if r["stage"] == stage]
+        rs, ps = [keb[i] for i in idx], [preds[i] for i in idx]
+        p_err = (model.power(rs, np.array([r["f_meas"] for r in rs]), np.array([r["time"] for r in rs]))
+                 / np.array([r["power"] for r in rs]) - 1)
+        e_err = np.array([p["e_pred"] / r["energy"] - 1 for p, r in zip(ps, rs)])
+        t_err = np.array([p["t_pred"] / r["time"] - 1 for p, r in zip(ps, rs)])
+        cap = 100 * np.mean([p["capped_pred"] == r["capped"] for p, r in zip(ps, rs)])
+        by_k = collections.defaultdict(dict)
+        for p, r in zip(ps, rs):
+            by_k[r["kernel"]][r["lock"] or 0] = (p["e_pred"], r["energy"])
+        picks = {k: (min(d, key=lambda f: d[f][1]), min(d, key=lambda f: d[f][0]), d)
+                 for k, d in by_k.items() if len(d) > 2}
+        regrets = [d[pick][1] / d[best][1] - 1 for best, pick, d in picks.values()]
+        hits = f"{sum(b == p for b, p, _ in picks.values())}/{len(picks)}" if picks else "-"
+        reg = f"{pct(np.array(regrets), 50):.1f}% / {pct(np.array(regrets), 100):.1f}%" if picks else "-"
+        print(f"| {KEB_STAGES[stage]} | {len(rs)} ({sum(r['capped'] for r in rs)}) | {len(by_k)} | "
+              f"{pct(p_err, 50):.1f}% ({pct(p_err, 90):.1f}%) | {pct(e_err, 50):.1f}% ({pct(e_err, 90):.1f}%) | "
+              f"{100 * np.median(e_err):+.1f}% | {pct(t_err, 50):.1f}% | {cap:.0f}% | {hits} | {reg} |")
+        sweeps.update(picks)
+    if sweeps:
+        name = lambda f: f"{f:.0f}" if f else "default"
+        print("\nclock sweeps, per kernel: the cheapest setting measured vs the model's pick (regret = extra energy):")
+        print("| Kernel | Best measured | Model's pick | Regret | Time at the best, measured vs predicted |")
+        print("|---|---|---|---:|---:|")
+        for k, (best, pick, d) in sweeps.items():
+            r, p = next((r, p) for r, p in zip(keb, preds) if r["kernel"] == k and (r["lock"] or 0) == best)
+            print(f"| {k} | {name(best)} | {name(pick)} | {100 * (d[pick][1] / d[best][1] - 1):.1f}% | "
+                  f"{r['time'] * 1e6:.0f} vs {p['t_pred'] * 1e6:.0f} us |")
+
+
 def pct(xs, q):
     return float(np.percentile(np.abs(xs), q)) * 100 if len(xs) else float("nan")
 
@@ -393,20 +530,32 @@ def main():
     ap.add_argument("--out", help="write one row per (kernel, setting) with the held-out predictions")
     ap.add_argument("--layer", default="experiments/transformer_layer/results",
                     help="folder with the layer's results_block_kernels.csv and ncu_metrics.csv")
+    ap.add_argument("--keb", default="experiments/final_results/l40s_keb",
+                    help="the team's kernel-energy-bench rerun (energy csvs + ncu/profile_*.csv)")
+    ap.add_argument("--no-keb", action="store_true",
+                    help="don't fit on the keb rerun (the fit before it existed: own-harness attention, conv and "
+                         "layer plus the row ops). section 6 predicts the rerun with a model fitted without it either way")
     a = ap.parse_args()
 
     rows = load_rowops(pathlib.Path(a.results))
     rows += load_attention(pathlib.Path("experiments/attention/results/day2"))
     rows += load_conv(pathlib.Path("experiments/conv"))
     rows += load_layer(pathlib.Path(a.layer))
-    rows = [r for r in rows if usable(r)]
+    rows = [{**r, "source": "earlier"} for r in rows if usable(r)]
+    # the keb rerun joins the workload it belongs to, so leaving a workload out leaves out both harnesses' rows
+    # of it (the same kernels, measured twice). decode attention is a workload of its own.
+    keb = [{**r, "source": "rerun", "keb_workload": r["workload"], "workload": KEB_FAMILY[r["workload"].split("_")[0]]}
+           for r in (load_keb(pathlib.Path(a.keb)) if pathlib.Path(a.keb).exists() else []) if usable(r)]
+    if not a.no_keb:
+        rows += keb
     workloads = list(dict.fromkeys(r["workload"] for r in rows))
-    print("rows (kernel x setting), uncapped / capped:")
+    print("rows (kernel x setting), uncapped / capped, of which from the keb rerun:")
     for w in workloads:
         rs = [r for r in rows if r["workload"] == w]
         print(f"  {w:10} {sum(not r['capped'] for r in rs):4} / {sum(r['capped'] for r in rs):3}   "
               f"kernels {len({r['kernel'] for r in rs}):3}   tensor-core kernels "
-              f"{len({r['kernel'] for r in rs if r['counts']['tensor'] > 0})}")
+              f"{len({r['kernel'] for r in rs if r['counts']['tensor'] > 0}):2}   "
+              f"rerun {sum(r['source'] == 'rerun' for r in rs)}")
 
     # 1. fit on everything, to show the costs
     full = PowerModel(FEATURES["new"]).fit([r for r in rows if not r["capped"]])
@@ -421,7 +570,7 @@ def main():
     out_rows = []
     summary = []
     for held in workloads:
-        train = [r for r in rows if r["workload"] != held and not r["capped"]]
+        train = train_without(rows, held)
         test = [r for r in rows if r["workload"] == held]
         res = {}
         for name, feats in FEATURES.items():
@@ -457,7 +606,7 @@ def main():
                          "tensor_cost": m.e[-1] if feats[-1] == ["tensor"] else 0}
             if name == "new":
                 for p, r in zip(preds, test):
-                    out_rows.append({"workload": held, "kernel": r["kernel"],
+                    out_rows.append({"workload": held, "source": r["source"], "kernel": r["kernel"],
                                      "lock": int(r["lock"]) if r["lock"] else "default",
                                      "capped": r["capped"], "capped_pred": p["capped_pred"],
                                      "f_meas": round(r["f_meas"]), "f_pred": round(p["f_pred"]),
@@ -479,18 +628,29 @@ def main():
     for held, res in summary:
         if res["new"]["tensor_cost"] == 0 and any(r["counts"]["tensor"] > 0 for r in rows if r["workload"] == held):
             print(f"\nnote: with {held} held out, no training kernel uses tensor cores, so their cost is fitted as 0")
+    if any(r["source"] == "rerun" for r in out_rows):
+        print("\nthe same held-out predictions (model 'new'), split by data. earlier = the row ops (keb) and the own harness; rerun = l40s_keb. |energy error|, median (90th pct):")
+        print("| Held out | Earlier data | keb rerun |")
+        print("|---|---:|---:|")
+        for held in workloads:
+            cell = lambda s: (lambda e: f"{pct(e, 50):.1f}% ({pct(e, 90):.1f}%), {len(e)} rows" if len(e) else "-")(
+                np.array([r["energy_pred_j"] / r["energy_j"] - 1 for r in out_rows
+                          if r["workload"] == held and r["source"] == s]))
+            print(f"| {held} | {cell('earlier')} | {cell('rerun')} |")
 
     # 3. attention is the only workload with tensor-core kernels, so held out above, their cost is unknown.
-    # what it looks like once the model has seen some: hold out one attention config at a time instead
+    # what it looks like once the model has seen some: hold out one attention config at a time instead (own
+    # harness configs; the keb rerun's attention stays out of the fit, as it measures the same kernels again)
     print("\nattention, one config held out (the other configs teach the model the tensor-core cost):")
     print("| Held out | Power, measured time+clock | Energy, from profile | Cap predicted right | "
           "Capped clock err (MHz) | Tensor cost (pJ/FLOP) |")
     print("|---|---:|---:|---:|---:|---:|")
     config = lambda r: r["kernel"].split("@")[1]
-    attn = [r for r in rows if r["workload"] == "attention"]
+    attn = [r for r in rows if r["workload"] == "attention" and r["source"] == "earlier"]
     for c in dict.fromkeys(config(r) for r in attn):
         m = PowerModel(FEATURES["new"]).fit(
-            [r for r in rows if not r["capped"] and not (r["workload"] == "attention" and config(r) == c)])
+            [r for r in rows if not r["capped"] and not (r["workload"] == "attention" and
+                                                         (r["source"] == "rerun" or config(r) == c))])
         test = [r for r in attn if config(r) == c]
         unc = [r for r in test if not r["capped"]]
         p_err = (m.power(unc, np.array([r["f_meas"] for r in unc]), np.array([r["time"] for r in unc]))
@@ -504,7 +664,7 @@ def main():
 
     # 4. using it: pick the transformer layer's clocks from the held-out predictions (the model never saw
     # layer data), and score the picks against the measurements (whole layer = sum of its kernels alone)
-    layer = [r for r in out_rows if r["workload"] == "layer"]
+    layer = [r for r in out_rows if r["workload"] == "layer" and r["source"] == "earlier"]
     if layer:
         print("\ntransformer layer, clocks picked by the model (fitted without the layer) vs the best measured,"
               " energy and time vs default clocks:")
@@ -533,6 +693,12 @@ def main():
                                             pathlib.Path("experiments/attention/results/day2")) if usable(r)]
     if limited:
         power_limit_table(limited, {"rows": rows, "model": full})
+
+    # 6. the team's rerun inside kernel-energy-bench, predicted by a model that never saw it (fitted on the own
+    # harness's rows only): another harness, new kernels, decode attention
+    if keb:
+        own = [r for r in rows if r["source"] == "earlier" and not r["capped"]]
+        keb_table(keb, rows, full if a.no_keb else PowerModel(FEATURES["new"]).fit(own))
 
     if a.out:
         with open(a.out, "w", newline="") as f:
