@@ -28,6 +28,19 @@ ROUNDS = "5"
 # shapes are each workload's own (Workload.shapes): 256 MB inputs, way over the 96 MB L2 ("dram"),
 # 16 MB inputs that stay in L2 ("l2"), and one of each for the clock sweep ("clocks")
 CLOCKS = "default,2100,1800,1500,1200,900"
+# below 900 MHz (feedback after eval 3). in the sweeps above, 21 kernels used the least energy at 900 MHz, the
+# lowest clock tried, so their real minimum was never found. these are those kernels (and only them: every
+# other kernel already used more energy at 900 than at 1200). 210 MHz is the L40S minimum. default and 900 are
+# measured again so the new clocks are compared with an anchor from the same session: drift between sessions
+# is a few %, as big as the steps being looked for. scripts/run_low_clocks.sh runs these together with the
+# decode kernels (experiments/keb_integration).
+LOW_CLOCKS = "default,900,750,600,450,300,210"
+LOW_CLOCK_RUNS = {  # name -> (workload, shape, variants)
+    "softmax_clocks_low": ("softmax", "16384x4096", "S2_block_smem,S3_block_shfl,S4_block_vec4,S5_warp_per_row,"
+                                                    "S6_smem_cache,S7_fastmath,S8_fp16_io,torch"),
+    "layernorm_clocks_low": ("layernorm", "16384x4096", "L1_block_smem,L2_block_shfl,L3_block_vec4,torch,torch_fp16"),
+    "moe_clocks_e8_low": ("moe", "8388608x8", "R1_logit_topk,R2_reg_topk,R4_group_row,R5_group_vec4,R6_fp16_io"),
+}
 
 
 def _experiments():
@@ -49,6 +62,10 @@ def _experiments():
     # at the default clock (power cap) and at 900 MHz (below it), every expert count, DRAM and L2
     runs["moe_fusion"] = ["run", "moe", "--shapes", f"{moe.shapes['dram']},{moe.shapes['l2']}",
                           "--sm-clocks", "default,900", "--repeats", ROUNDS, "--variants", "R5*"]
+    # same window and rounds as the clock sweeps above
+    for name, (w, shape, variants) in LOW_CLOCK_RUNS.items():
+        runs[name] = ["run", w, "--shapes", shape, "--sm-clocks", LOW_CLOCKS,
+                      "--window", "5", "--repeats", ROUNDS, "--variants", variants]
     return runs
 
 

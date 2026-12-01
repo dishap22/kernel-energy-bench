@@ -75,8 +75,27 @@ GPU meanwhile (their energy would be counted as ours; such windows are flagged
 | `softmax_clocks`, `layernorm_clocks`, `moe_clocks` | One DRAM and one L2 shape at SM clocks default, 2100, 1800, 1500, 1200, 900 MHz |
 | `moe_clocks_e8`, `moe_clocks_e16`, `moe_clocks_e256` | The MoE clock sweep (64 experts) at the other expert counts, ladder only |
 | `moe_fusion` | R5 vs `R5_split_norm` vs `R5_split_softmax`, every MoE DRAM and L2 shape, at the default clock and 900 MHz |
+| `softmax_clocks_low`, `layernorm_clocks_low`, `moe_clocks_e8_low` | Below 900 MHz: the DRAM-shape kernels that used the least energy at 900 MHz, at default, 900, 750, 600, 450, 300, 210 MHz (see below) |
 
 Each workload's shapes are in its `shapes` (`keb/workload.py` for softmax and LayerNorm, `keb/workloads/moe.py`).
+
+### Clocks below 900 MHz
+
+In the sweeps above, 21 kernels used the least energy at 900 MHz, the lowest clock tried: softmax S2–S8 and
+torch, LayerNorm L1–L3, torch and torch_fp16 (16384×4096), MoE routing R1, R2, R4, R5, R6 (8388608×8) and fp16
+decode attention D4, D6 and torch SDPA (16×16384). `scripts/run_low_clocks.sh` measures those again at
+default, 900, 750, 600, 450, 300 and 210 MHz (the L40S minimum), plus the decode layer (D4, D6, also at 1200).
+Default and 900 are repeated so the new clocks have an anchor from the same session. About 2.5 h; needs
+passwordless `sudo nvidia-smi` and committed code. Inside tmux:
+
+```bash
+bash scripts/run_low_clocks.sh check    # ~3 min, saves nothing in results/: does the lock hold at 210 MHz?
+bash scripts/run_low_clocks.sh          # the run; stop any time, the same command continues
+bash scripts/run_low_clocks.sh report   # tables: energy / time vs 900 MHz per lock, cheapest lock, drift vs the earlier sweep
+```
+
+It writes `results/<gpu>/*_clocks_low.csv` and `results/<gpu>/supported_clocks.txt` (the clocks the board
+allows: on the L40S the memory clock is 9001 or 405 MHz only, so there is no memory-clock knob).
 
 ## Checks (run these first on a new machine)
 
