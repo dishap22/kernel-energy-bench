@@ -1,0 +1,1583 @@
+GPU: NVIDIA L40S   supported SM clocks: 210-2520 MHz
+GPU: NVIDIA L40S   code: 09d7a1c   running: softmax_clocks_low, layernorm_clocks_low, moe_clocks_e8_low
+
+######## softmax_clocks_low: -m scripts.run softmax --shapes 16384x4096 --sm-clocks default,900,750,600,450,300,210 --window 5 --repeats 5 --variants S2_block_smem,S3_block_shfl,S4_block_vec4,S5_warp_per_row,S6_smem_cache,S7_fastmath,S8_fp16_io,torch
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: 09d7a1c   power limit: 350 W
+8 variants x 1 shapes x 5 repeats x 7 GPU settings -> at most ~46.7 min (less if some variants are skipped)
+Writing results/NVIDIA_L40S/softmax_clocks_low.partial.csv
+
+##### SM clock unlocked, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 42 -> 72 C in 120 s (time limit reached)
+  rep 0  S5_warp_per_row/b256         1004.6 us    320.158 mJ  318.7 W   534.4 GB/s  
+  rep 0  S2_block_smem/b256            692.6 us    242.196 mJ  349.7 W   775.1 GB/s  SwPowerCap
+  rep 0  S6_smem_cache/b256            700.5 us    245.028 mJ  349.8 W   766.4 GB/s  SwPowerCap
+  rep 0  S3_block_shfl/b256            693.0 us    243.625 mJ  351.5 W   774.7 GB/s  SwPowerCap
+  rep 0  torch                         711.9 us    243.051 mJ  341.4 W   754.2 GB/s  
+  rep 0  S4_block_vec4/b256            691.8 us    239.730 mJ  346.5 W   776.1 GB/s  SwPowerCap
+  rep 0  S8_fp16_io/b256               346.3 us    121.011 mJ  349.4 W   775.0 GB/s  SwPowerCap
+  rep 0  S7_fastmath/b256              688.7 us    239.371 mJ  347.5 W   779.5 GB/s  
+  rep 1  S2_block_smem/b256            692.6 us    242.230 mJ  349.7 W   775.1 GB/s  SwPowerCap
+  rep 1  S5_warp_per_row/b256         1004.5 us    323.705 mJ  322.2 W   534.5 GB/s  
+  rep 1  torch                         712.0 us    243.381 mJ  341.8 W   754.1 GB/s  
+  rep 1  S4_block_vec4/b256            691.8 us    239.866 mJ  346.7 W   776.1 GB/s  SwPowerCap
+  rep 1  S3_block_shfl/b256            693.1 us    243.483 mJ  351.3 W   774.6 GB/s  SwPowerCap
+  rep 1  S6_smem_cache/b256            700.5 us    244.912 mJ  349.6 W   766.4 GB/s  SwPowerCap
+  rep 1  S7_fastmath/b256              688.7 us    240.116 mJ  348.6 W   779.5 GB/s  SwPowerCap
+  rep 1  S8_fp16_io/b256               346.3 us    120.986 mJ  349.4 W   775.2 GB/s  SwPowerCap
+  rep 2  S6_smem_cache/b256            700.5 us    245.224 mJ  350.0 W   766.4 GB/s  SwPowerCap
+  rep 2  S3_block_shfl/b256            693.0 us    243.674 mJ  351.6 W   774.7 GB/s  SwPowerCap
+  rep 2  S4_block_vec4/b256            691.7 us    239.520 mJ  346.3 W   776.1 GB/s  SwPowerCap
+  rep 2  S7_fastmath/b256              688.8 us    240.222 mJ  348.8 W   779.5 GB/s  SwPowerCap
+  rep 2  S2_block_smem/b256            692.7 us    242.234 mJ  349.7 W   775.1 GB/s  SwPowerCap
+  rep 2  S5_warp_per_row/b256         1004.5 us    326.797 mJ  325.3 W   534.5 GB/s  
+  rep 2  S8_fp16_io/b256               346.3 us    121.098 mJ  349.6 W   775.1 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  torch                         711.9 us    246.601 mJ  346.4 W   754.2 GB/s  
+  rep 3  S7_fastmath/b256              688.6 us    240.290 mJ  349.0 W   779.7 GB/s  SwPowerCap
+  rep 3  torch                         712.0 us    250.067 mJ  351.2 W   754.1 GB/s  
+  rep 3  S3_block_shfl/b256            693.1 us    243.653 mJ  351.5 W   774.5 GB/s  SwPowerCap
+  rep 3  S4_block_vec4/b256            691.7 us    239.517 mJ  346.3 W   776.1 GB/s  SwPowerCap
+  rep 3  S8_fp16_io/b256               346.3 us    121.099 mJ  349.6 W   775.1 GB/s  SwPowerCap
+  rep 3  S5_warp_per_row/b256         1004.6 us    326.014 mJ  324.5 W   534.4 GB/s  
+  rep 3  S6_smem_cache/b256            700.6 us    244.958 mJ  349.6 W   766.3 GB/s  SwPowerCap
+  rep 3  S2_block_smem/b256            683.1 us    241.883 mJ  354.1 W   785.9 GB/s  SwPowerCap
+  rep 4  S7_fastmath/b256              683.7 us    240.286 mJ  351.5 W   785.3 GB/s  SwPowerCap
+  rep 4  S6_smem_cache/b256            700.6 us    244.958 mJ  349.7 W   766.3 GB/s  SwPowerCap
+  rep 4  S2_block_smem/b256            683.0 us    237.528 mJ  347.8 W   786.1 GB/s  SwPowerCap
+  rep 4  torch                         709.5 us    246.742 mJ  347.8 W   756.7 GB/s  
+  rep 4  S8_fp16_io/b256               346.7 us    121.121 mJ  349.3 W   774.2 GB/s  SwPowerCap
+  rep 4  S3_block_shfl/b256            679.8 us    238.864 mJ  351.4 W   789.7 GB/s  SwPowerCap
+  rep 4  S4_block_vec4/b256            684.0 us    234.626 mJ  343.0 W   784.9 GB/s  SwPowerCap
+  rep 4  S5_warp_per_row/b256         1004.6 us    326.194 mJ  324.7 W   534.4 GB/s  
+
+##### SM clock locked at 900 MHz, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 67 -> 67 C in 31 s (levelled off)
+  rep 0  S4_block_vec4/b256            690.5 us    187.087 mJ  271.0 W   777.5 GB/s  
+  rep 0  S7_fastmath/b256              687.6 us    175.773 mJ  255.6 W   780.8 GB/s  
+  rep 0  S2_block_smem/b256            692.0 us    182.866 mJ  264.2 W   775.8 GB/s  
+  rep 0  S6_smem_cache/b256            703.6 us    187.176 mJ  266.0 W   763.0 GB/s  
+  rep 0  S8_fp16_io/b256               345.8 us     96.237 mJ  278.3 W   776.3 GB/s  
+  rep 0  torch                         695.6 us    176.808 mJ  254.2 W   771.8 GB/s  
+  rep 0  S5_warp_per_row/b256         1057.8 us    247.300 mJ  233.8 W   507.5 GB/s  
+  rep 0  S3_block_shfl/b256            690.8 us    191.365 mJ  277.0 W   777.2 GB/s  
+  rep 1  S2_block_smem/b256            692.5 us    183.328 mJ  264.7 W   775.2 GB/s  
+  rep 1  S5_warp_per_row/b256         1057.7 us    252.401 mJ  238.6 W   507.6 GB/s  
+  rep 1  S8_fp16_io/b256               346.4 us     96.233 mJ  277.8 W   774.9 GB/s  
+  rep 1  S4_block_vec4/b256            690.8 us    188.029 mJ  272.2 W   777.2 GB/s  
+  rep 1  S7_fastmath/b256              687.9 us    176.632 mJ  256.8 W   780.5 GB/s  
+  rep 1  S6_smem_cache/b256            703.8 us    187.946 mJ  267.0 W   762.8 GB/s  
+  rep 1  torch                         695.0 us    177.203 mJ  255.0 W   772.5 GB/s  
+  rep 1  S3_block_shfl/b256            690.9 us    192.135 mJ  278.1 W   777.0 GB/s  
+  rep 2  S8_fp16_io/b256               346.4 us     96.764 mJ  279.4 W   775.0 GB/s  
+  rep 2  S6_smem_cache/b256            703.9 us    188.632 mJ  268.0 W   762.8 GB/s  
+  rep 2  S5_warp_per_row/b256         1058.0 us    248.769 mJ  235.1 W   507.5 GB/s  
+  rep 2  S3_block_shfl/b256            691.2 us    192.285 mJ  278.2 W   776.8 GB/s  
+  rep 2  S2_block_smem/b256            692.5 us    184.361 mJ  266.2 W   775.2 GB/s  
+  rep 2  S7_fastmath/b256              687.8 us    177.148 mJ  257.6 W   780.6 GB/s  
+  rep 2  S4_block_vec4/b256            690.5 us    189.038 mJ  273.8 W   777.5 GB/s  
+  rep 2  torch                         696.3 us    177.791 mJ  255.3 W   771.0 GB/s  
+  rep 3  torch                         696.3 us    177.610 mJ  255.1 W   771.0 GB/s  
+  rep 3  S3_block_shfl/b256            691.2 us    192.698 mJ  278.8 W   776.7 GB/s  
+  rep 3  S4_block_vec4/b256            690.7 us    189.291 mJ  274.1 W   777.3 GB/s  
+  rep 3  S2_block_smem/b256            692.5 us    184.709 mJ  266.7 W   775.3 GB/s  
+  rep 3  S7_fastmath/b256              687.7 us    177.728 mJ  258.4 W   780.6 GB/s  
+  rep 3  S8_fp16_io/b256               346.0 us     97.143 mJ  280.8 W   775.9 GB/s  
+  rep 3  S5_warp_per_row/b256         1058.0 us    249.535 mJ  235.9 W   507.5 GB/s  
+  rep 3  S6_smem_cache/b256            704.2 us    188.738 mJ  268.0 W   762.4 GB/s  
+  rep 4  S6_smem_cache/b256            704.2 us    188.731 mJ  268.0 W   762.4 GB/s  
+  rep 4  S7_fastmath/b256              687.8 us    177.652 mJ  258.3 W   780.6 GB/s  
+  rep 4  S4_block_vec4/b256            690.5 us    189.405 mJ  274.3 W   777.5 GB/s  
+  rep 4  torch                         696.0 us    178.274 mJ  256.1 W   771.3 GB/s  
+  rep 4  S2_block_smem/b256            692.4 us    184.725 mJ  266.8 W   775.4 GB/s  
+  rep 4  S3_block_shfl/b256            691.2 us    193.191 mJ  279.5 W   776.8 GB/s  
+  rep 4  S8_fp16_io/b256               345.9 us     97.401 mJ  281.5 W   776.0 GB/s  
+  rep 4  S5_warp_per_row/b256         1058.0 us    249.998 mJ  236.3 W   507.4 GB/s  
+
+##### SM clock locked at 750 MHz, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 67 -> 67 C in 31 s (levelled off)
+  rep 0  S6_smem_cache/b256            704.0 us    185.315 mJ  263.2 W   762.6 GB/s  
+  rep 0  S4_block_vec4/b256            690.6 us    185.882 mJ  269.1 W   777.4 GB/s  
+  rep 0  S5_warp_per_row/b256         1063.2 us    245.188 mJ  230.6 W   505.0 GB/s  
+  rep 0  S2_block_smem/b256            691.9 us    181.276 mJ  262.0 W   776.0 GB/s  
+  rep 0  S3_block_shfl/b256            691.1 us    189.477 mJ  274.2 W   776.9 GB/s  
+  rep 0  S7_fastmath/b256              687.6 us    174.792 mJ  254.2 W   780.7 GB/s  
+  rep 0  S8_fp16_io/b256               345.8 us     95.695 mJ  276.7 W   776.2 GB/s  
+  rep 0  torch                         726.6 us    178.214 mJ  245.3 W   738.9 GB/s  
+  rep 1  S7_fastmath/b256              687.7 us    174.989 mJ  254.4 W   780.7 GB/s  
+  rep 1  S2_block_smem/b256            691.9 us    182.008 mJ  263.0 W   775.9 GB/s  
+  rep 1  S5_warp_per_row/b256         1063.3 us    245.727 mJ  231.1 W   504.9 GB/s  
+  rep 1  S6_smem_cache/b256            703.5 us    186.017 mJ  264.4 W   763.1 GB/s  
+  rep 1  S8_fp16_io/b256               345.7 us     95.808 mJ  277.1 W   776.4 GB/s  
+  rep 1  S4_block_vec4/b256            690.2 us    186.910 mJ  270.8 W   777.8 GB/s  
+  rep 1  torch                         726.6 us    182.136 mJ  250.7 W   738.9 GB/s  
+  rep 1  S3_block_shfl/b256            690.6 us    190.558 mJ  275.9 W   777.4 GB/s  
+  rep 2  S7_fastmath/b256              687.7 us    175.518 mJ  255.2 W   780.7 GB/s  
+  rep 2  S2_block_smem/b256            691.8 us    182.584 mJ  263.9 W   776.0 GB/s  
+  rep 2  S3_block_shfl/b256            690.8 us    190.907 mJ  276.3 W   777.2 GB/s  
+  rep 2  S5_warp_per_row/b256         1063.3 us    251.789 mJ  236.8 W   504.9 GB/s  
+  rep 2  S8_fp16_io/b256               345.9 us     96.044 mJ  277.6 W   776.0 GB/s  
+  rep 2  S6_smem_cache/b256            704.0 us    187.098 mJ  265.7 W   762.6 GB/s  
+  rep 2  S4_block_vec4/b256            690.4 us    187.390 mJ  271.4 W   777.6 GB/s  
+  rep 2  torch                         726.6 us    182.725 mJ  251.5 W   738.9 GB/s  
+  rep 3  S6_smem_cache/b256            704.0 us    186.977 mJ  265.6 W   762.6 GB/s  
+  rep 3  torch                         726.6 us    182.597 mJ  251.3 W   738.9 GB/s  
+  rep 3  S2_block_smem/b256            692.0 us    182.886 mJ  264.3 W   775.8 GB/s  
+  rep 3  S5_warp_per_row/b256         1063.2 us    247.133 mJ  232.4 W   504.9 GB/s  
+  rep 3  S3_block_shfl/b256            690.8 us    194.478 mJ  281.5 W   777.1 GB/s  
+  rep 3  S4_block_vec4/b256            690.7 us    187.605 mJ  271.6 W   777.3 GB/s  
+  rep 3  S7_fastmath/b256              687.8 us    176.107 mJ  256.0 W   780.5 GB/s  
+  rep 3  S8_fp16_io/b256               346.5 us     96.316 mJ  277.9 W   774.7 GB/s  
+  rep 4  S5_warp_per_row/b256         1063.4 us    247.980 mJ  233.2 W   504.9 GB/s  
+  rep 4  S2_block_smem/b256            691.5 us    183.207 mJ  264.9 W   776.4 GB/s  
+  rep 4  S6_smem_cache/b256            704.0 us    191.201 mJ  271.6 W   762.5 GB/s  
+  rep 4  S4_block_vec4/b256            690.4 us    188.139 mJ  272.5 W   777.6 GB/s  
+  rep 4  S8_fp16_io/b256               345.9 us     96.758 mJ  279.7 W   776.0 GB/s  
+  rep 4  torch                         726.6 us    183.880 mJ  253.1 W   738.9 GB/s  
+  rep 4  S3_block_shfl/b256            691.0 us    192.294 mJ  278.3 W   776.9 GB/s  
+  rep 4  S7_fastmath/b256              687.6 us    177.305 mJ  257.8 W   780.8 GB/s  
+
+##### SM clock locked at 600 MHz, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 66 -> 66 C in 31 s (levelled off)
+  rep 0  torch                         877.2 us    195.424 mJ  222.8 W   612.0 GB/s  
+  rep 0  S6_smem_cache/b256            702.6 us    183.771 mJ  261.5 W   764.1 GB/s  
+  rep 0  S8_fp16_io/b256               346.1 us     95.062 mJ  274.7 W   775.7 GB/s  
+  rep 0  S3_block_shfl/b256            689.4 us    189.078 mJ  274.3 W   778.8 GB/s  
+  rep 0  S2_block_smem/b256            689.9 us    181.285 mJ  262.8 W   778.2 GB/s  
+  rep 0  S7_fastmath/b256              687.7 us    174.160 mJ  253.3 W   780.7 GB/s  
+  rep 0  S5_warp_per_row/b256         1071.7 us    245.642 mJ  229.2 W   501.0 GB/s  
+  rep 0  S4_block_vec4/b256            689.3 us    185.539 mJ  269.2 W   778.9 GB/s  
+  rep 1  S4_block_vec4/b256            689.2 us    185.945 mJ  269.8 W   779.0 GB/s  
+  rep 1  S7_fastmath/b256              687.6 us    174.769 mJ  254.2 W   780.8 GB/s  
+  rep 1  S5_warp_per_row/b256         1071.7 us    246.160 mJ  229.7 W   501.0 GB/s  
+  rep 1  S8_fp16_io/b256               346.1 us     95.751 mJ  276.7 W   775.7 GB/s  
+  rep 1  S3_block_shfl/b256            689.4 us    190.581 mJ  276.4 W   778.8 GB/s  
+  rep 1  torch                         877.2 us    202.358 mJ  230.7 W   612.0 GB/s  
+  rep 1  S2_block_smem/b256            689.9 us    181.736 mJ  263.4 W   778.2 GB/s  
+  rep 1  S6_smem_cache/b256            702.6 us    186.277 mJ  265.1 W   764.1 GB/s  
+  rep 2  S5_warp_per_row/b256         1071.7 us    246.744 mJ  230.2 W   501.0 GB/s  
+  rep 2  S4_block_vec4/b256            689.2 us    186.149 mJ  270.1 W   779.0 GB/s  
+  rep 2  S7_fastmath/b256              687.8 us    174.971 mJ  254.4 W   780.6 GB/s  
+  rep 2  S2_block_smem/b256            689.9 us    182.147 mJ  264.0 W   778.2 GB/s  
+  rep 2  S3_block_shfl/b256            689.3 us    190.775 mJ  276.7 W   778.8 GB/s  
+  rep 2  S6_smem_cache/b256            702.2 us    186.851 mJ  266.1 W   764.5 GB/s  
+  rep 2  torch                         877.2 us    202.928 mJ  231.3 W   612.0 GB/s  
+  rep 2  S8_fp16_io/b256               346.1 us     96.162 mJ  277.9 W   775.7 GB/s  
+  rep 3  torch                         877.2 us    202.810 mJ  231.2 W   612.0 GB/s  
+  rep 3  S5_warp_per_row/b256         1071.6 us    246.385 mJ  229.9 W   501.0 GB/s  
+  rep 3  S7_fastmath/b256              687.6 us    174.640 mJ  254.0 W   780.8 GB/s  
+  rep 3  S8_fp16_io/b256               346.1 us     95.938 mJ  277.2 W   775.7 GB/s  
+  rep 3  S3_block_shfl/b256            689.4 us    190.891 mJ  276.9 W   778.8 GB/s  
+  rep 3  S4_block_vec4/b256            689.2 us    186.854 mJ  271.1 W   778.9 GB/s  
+  rep 3  S6_smem_cache/b256            702.0 us    183.328 mJ  261.1 W   764.7 GB/s  
+  rep 3  S2_block_smem/b256            689.9 us    182.875 mJ  265.1 W   778.2 GB/s  
+  rep 4  S8_fp16_io/b256               346.1 us     96.496 mJ  278.8 W   775.7 GB/s  
+  rep 4  S6_smem_cache/b256            702.5 us    187.240 mJ  266.5 W   764.2 GB/s  
+  rep 4  S4_block_vec4/b256            689.2 us    187.700 mJ  272.3 W   779.0 GB/s  
+  rep 4  S7_fastmath/b256              687.5 us    176.220 mJ  256.3 W   780.9 GB/s  
+  rep 4  torch                         877.2 us    203.341 mJ  231.8 W   612.0 GB/s  
+  rep 4  S3_block_shfl/b256            689.4 us    191.324 mJ  277.5 W   778.8 GB/s  
+  rep 4  S2_block_smem/b256            690.0 us    183.117 mJ  265.4 W   778.1 GB/s  
+  rep 4  S5_warp_per_row/b256         1071.8 us    247.713 mJ  231.1 W   500.9 GB/s  
+
+##### SM clock locked at 450 MHz, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 63 -> 61 C in 46 s (levelled off)
+  rep 0  S2_block_smem/b256            687.5 us    173.930 mJ  253.0 W   780.9 GB/s  
+  rep 0  S7_fastmath/b256              687.6 us    168.342 mJ  244.8 W   780.8 GB/s  
+  rep 0  S6_smem_cache/b256            739.0 us    185.131 mJ  250.5 W   726.5 GB/s  
+  rep 0  S5_warp_per_row/b256         1101.8 us    240.615 mJ  218.4 W   487.2 GB/s  
+  rep 0  S8_fp16_io/b256               457.8 us    107.810 mJ  235.5 W   586.4 GB/s  
+  rep 0  torch                        1144.5 us    227.810 mJ  199.0 W   469.1 GB/s  
+  rep 0  S3_block_shfl/b256            736.7 us    190.302 mJ  258.3 W   728.7 GB/s  
+  rep 0  S4_block_vec4/b256            702.1 us    180.826 mJ  257.5 W   764.6 GB/s  
+  rep 1  S4_block_vec4/b256            702.1 us    181.132 mJ  258.0 W   764.7 GB/s  
+  rep 1  torch                        1144.5 us    228.866 mJ  200.0 W   469.1 GB/s  
+  rep 1  S3_block_shfl/b256            736.7 us    190.946 mJ  259.2 W   728.7 GB/s  
+  rep 1  S6_smem_cache/b256            739.0 us    185.733 mJ  251.3 W   726.5 GB/s  
+  rep 1  S8_fp16_io/b256               457.8 us    108.486 mJ  237.0 W   586.4 GB/s  
+  rep 1  S5_warp_per_row/b256         1102.0 us    241.318 mJ  219.0 W   487.2 GB/s  
+  rep 1  S2_block_smem/b256            687.5 us    175.415 mJ  255.2 W   781.0 GB/s  
+  rep 1  S7_fastmath/b256              687.4 us    169.648 mJ  246.8 W   781.0 GB/s  
+  rep 2  S7_fastmath/b256              687.4 us    169.673 mJ  246.8 W   781.0 GB/s  
+  rep 2  S6_smem_cache/b256            739.0 us    186.436 mJ  252.3 W   726.5 GB/s  
+  rep 2  S8_fp16_io/b256               457.8 us    106.662 mJ  233.0 W   586.4 GB/s  
+  rep 2  S2_block_smem/b256            687.5 us    175.938 mJ  255.9 W   780.9 GB/s  
+  rep 2  S4_block_vec4/b256            702.1 us    182.336 mJ  259.7 W   764.7 GB/s  
+  rep 2  torch                        1144.5 us    230.363 mJ  201.3 W   469.1 GB/s  
+  rep 2  S3_block_shfl/b256            736.7 us    191.803 mJ  260.3 W   728.7 GB/s  
+  rep 2  S5_warp_per_row/b256         1101.8 us    242.547 mJ  220.1 W   487.3 GB/s  
+  rep 3  S7_fastmath/b256              687.6 us    169.716 mJ  246.8 W   780.8 GB/s  
+  rep 3  torch                        1144.5 us    229.607 mJ  200.6 W   469.1 GB/s  
+  rep 3  S2_block_smem/b256            687.5 us    175.540 mJ  255.3 W   780.9 GB/s  
+  rep 3  S5_warp_per_row/b256         1101.9 us    241.650 mJ  219.3 W   487.2 GB/s  
+  rep 3  S6_smem_cache/b256            739.0 us    186.091 mJ  251.8 W   726.5 GB/s  
+  rep 3  S8_fp16_io/b256               457.8 us    108.606 mJ  237.2 W   586.4 GB/s  
+  rep 3  S3_block_shfl/b256            736.7 us    191.646 mJ  260.1 W   728.7 GB/s  
+  rep 3  S4_block_vec4/b256            702.1 us    182.127 mJ  259.4 W   764.7 GB/s  
+  rep 4  torch                        1144.5 us    225.539 mJ  197.1 W   469.1 GB/s  
+  rep 4  S3_block_shfl/b256            736.7 us    191.787 mJ  260.3 W   728.7 GB/s  
+  rep 4  S4_block_vec4/b256            702.1 us    181.893 mJ  259.1 W   764.7 GB/s  
+  rep 4  S5_warp_per_row/b256         1101.9 us    242.738 mJ  220.3 W   487.2 GB/s  
+  rep 4  S2_block_smem/b256            687.5 us    175.949 mJ  255.9 W   780.9 GB/s  
+  rep 4  S6_smem_cache/b256            739.0 us    186.967 mJ  253.0 W   726.5 GB/s  
+  rep 4  S7_fastmath/b256              687.6 us    170.372 mJ  247.8 W   780.8 GB/s  
+  rep 4  S8_fp16_io/b256               457.8 us    109.211 mJ  238.6 W   586.4 GB/s  
+
+##### SM clock locked at 300 MHz, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 57 -> 55 C in 43 s (levelled off)
+  rep 0  S7_fastmath/b256              722.7 us    168.330 mJ  232.9 W   742.8 GB/s  
+  rep 0  S4_block_vec4/b256           1036.7 us    217.115 mJ  209.4 W   517.8 GB/s  
+  rep 0  S2_block_smem/b256            940.7 us    203.634 mJ  216.5 W   570.7 GB/s  
+  rep 0  torch                        1686.8 us    279.431 mJ  165.7 W   318.3 GB/s  
+  rep 0  S8_fp16_io/b256               683.1 us    131.652 mJ  192.7 W   393.0 GB/s  
+  rep 0  S3_block_shfl/b256           1078.4 us    228.631 mJ  212.0 W   497.8 GB/s  
+  rep 0  S6_smem_cache/b256           1085.9 us    224.302 mJ  206.6 W   494.4 GB/s  
+  rep 0  S5_warp_per_row/b256         1193.8 us    242.225 mJ  202.9 W   449.7 GB/s  
+  rep 1  S8_fp16_io/b256               683.1 us    132.035 mJ  193.3 W   393.0 GB/s  
+  rep 1  S6_smem_cache/b256           1085.9 us    224.532 mJ  206.8 W   494.4 GB/s  
+  rep 1  S3_block_shfl/b256           1078.4 us    229.284 mJ  212.6 W   497.8 GB/s  
+  rep 1  torch                        1686.8 us    280.350 mJ  166.2 W   318.3 GB/s  
+  rep 1  S2_block_smem/b256            940.7 us    203.693 mJ  216.5 W   570.7 GB/s  
+  rep 1  S5_warp_per_row/b256         1193.5 us    242.649 mJ  203.3 W   449.8 GB/s  
+  rep 1  S4_block_vec4/b256           1036.8 us    217.984 mJ  210.3 W   517.8 GB/s  
+  rep 1  S7_fastmath/b256              722.7 us    169.612 mJ  234.7 W   742.8 GB/s  
+  rep 2  S4_block_vec4/b256           1036.7 us    218.666 mJ  210.9 W   517.8 GB/s  
+  rep 2  S3_block_shfl/b256           1078.5 us    230.167 mJ  213.4 W   497.8 GB/s  
+  rep 2  torch                        1686.8 us    281.165 mJ  166.7 W   318.3 GB/s  
+  rep 2  S5_warp_per_row/b256         1193.8 us    242.813 mJ  203.4 W   449.7 GB/s  
+  rep 2  S8_fp16_io/b256               683.1 us    132.252 mJ  193.6 W   393.0 GB/s  
+  rep 2  S7_fastmath/b256              722.7 us    169.666 mJ  234.8 W   742.8 GB/s  
+  rep 2  S2_block_smem/b256            940.7 us    204.782 mJ  217.7 W   570.7 GB/s  
+  rep 2  S6_smem_cache/b256           1085.9 us    225.520 mJ  207.7 W   494.4 GB/s  
+  rep 3  S6_smem_cache/b256           1085.9 us    225.719 mJ  207.9 W   494.4 GB/s  
+  rep 3  S8_fp16_io/b256               683.1 us    132.569 mJ  194.1 W   393.0 GB/s  
+  rep 3  S7_fastmath/b256              722.7 us    169.975 mJ  235.2 W   742.8 GB/s  
+  rep 3  S4_block_vec4/b256           1036.8 us    219.017 mJ  211.2 W   517.8 GB/s  
+  rep 3  S3_block_shfl/b256           1078.5 us    230.237 mJ  213.5 W   497.8 GB/s  
+  rep 3  S5_warp_per_row/b256         1193.6 us    243.773 mJ  204.2 W   449.8 GB/s  
+  rep 3  S2_block_smem/b256            940.7 us    204.819 mJ  217.7 W   570.7 GB/s  
+  rep 3  torch                        1686.8 us    281.650 mJ  167.0 W   318.3 GB/s  
+  rep 4  S4_block_vec4/b256           1036.7 us    218.328 mJ  210.6 W   517.8 GB/s  
+  rep 4  torch                        1686.8 us    280.645 mJ  166.4 W   318.3 GB/s  
+  rep 4  S3_block_shfl/b256           1078.5 us    233.651 mJ  216.6 W   497.8 GB/s  
+  rep 4  S2_block_smem/b256            940.7 us    204.231 mJ  217.1 W   570.7 GB/s  
+  rep 4  S5_warp_per_row/b256         1193.6 us    242.826 mJ  203.4 W   449.8 GB/s  
+  rep 4  S6_smem_cache/b256           1085.9 us    225.104 mJ  207.3 W   494.4 GB/s  
+  rep 4  S8_fp16_io/b256               683.1 us    132.191 mJ  193.5 W   393.0 GB/s  
+  rep 4  S7_fastmath/b256              722.7 us    169.594 mJ  234.6 W   742.8 GB/s  
+
+##### SM clock locked at 210 MHz, default power limit
+
+=== softmax M=16384 N=4096 ===
+  8 variants passed the correctness check; calibrating
+  heat soak: 50 -> 49 C in 31 s (levelled off)
+  rep 0  S6_smem_cache/b256           1541.3 us    269.635 mJ  174.9 W   348.3 GB/s  
+  rep 0  S8_fp16_io/b256               974.6 us    159.913 mJ  164.1 W   275.4 GB/s  
+  rep 0  S7_fastmath/b256             1015.0 us    200.715 mJ  197.7 W   528.9 GB/s  
+  rep 0  S5_warp_per_row/b256         1219.9 us    241.036 mJ  197.6 W   440.1 GB/s  
+  rep 0  torch                        2386.6 us    335.937 mJ  140.8 W   225.0 GB/s  
+  rep 0  S3_block_shfl/b256           1528.5 us    274.431 mJ  179.5 W   351.2 GB/s  
+  rep 0  S4_block_vec4/b256           1474.7 us    260.671 mJ  176.8 W   364.1 GB/s  
+  rep 0  S2_block_smem/b256           1313.4 us    242.207 mJ  184.4 W   408.8 GB/s  
+  rep 1  torch                        2386.6 us    336.067 mJ  140.8 W   225.0 GB/s  
+  rep 1  S8_fp16_io/b256               974.6 us    160.097 mJ  164.3 W   275.4 GB/s  
+  rep 1  S2_block_smem/b256           1313.4 us    242.063 mJ  184.3 W   408.8 GB/s  
+  rep 1  S5_warp_per_row/b256         1219.9 us    241.082 mJ  197.6 W   440.1 GB/s  
+  rep 1  S4_block_vec4/b256           1474.7 us    260.936 mJ  176.9 W   364.1 GB/s  
+  rep 1  S6_smem_cache/b256           1541.3 us    270.919 mJ  175.8 W   348.3 GB/s  
+  rep 1  S7_fastmath/b256             1015.1 us    197.450 mJ  194.5 W   528.9 GB/s  
+  rep 1  S3_block_shfl/b256           1528.5 us    275.522 mJ  180.3 W   351.2 GB/s  
+  rep 2  S7_fastmath/b256             1015.1 us    201.752 mJ  198.8 W   528.9 GB/s  
+  rep 2  torch                        2386.6 us    336.991 mJ  141.2 W   225.0 GB/s  
+  rep 2  S5_warp_per_row/b256         1219.8 us    241.549 mJ  198.0 W   440.1 GB/s  
+  rep 2  S2_block_smem/b256           1313.4 us    242.978 mJ  185.0 W   408.8 GB/s  
+  rep 2  S6_smem_cache/b256           1541.3 us    271.670 mJ  176.3 W   348.3 GB/s  
+  rep 2  S4_block_vec4/b256           1474.7 us    261.749 mJ  177.5 W   364.1 GB/s  
+  rep 2  S3_block_shfl/b256           1528.5 us    275.659 mJ  180.3 W   351.2 GB/s  
+  rep 2  S8_fp16_io/b256               974.6 us    161.036 mJ  165.2 W   275.4 GB/s  
+  rep 3  S4_block_vec4/b256           1474.7 us    261.254 mJ  177.2 W   364.1 GB/s  
+  rep 3  S6_smem_cache/b256           1541.3 us    271.339 mJ  176.0 W   348.3 GB/s  
+  rep 3  torch                        2386.6 us    336.416 mJ  141.0 W   225.0 GB/s  
+  rep 3  S2_block_smem/b256           1313.4 us    247.183 mJ  188.2 W   408.8 GB/s  
+  rep 3  S8_fp16_io/b256               974.6 us    160.523 mJ  164.7 W   275.4 GB/s  
+  rep 3  S7_fastmath/b256             1015.1 us    201.236 mJ  198.2 W   528.9 GB/s  
+  rep 3  S5_warp_per_row/b256         1219.9 us    241.536 mJ  198.0 W   440.1 GB/s  
+  rep 3  S3_block_shfl/b256           1528.6 us    275.692 mJ  180.4 W   351.2 GB/s  
+  rep 4  S7_fastmath/b256             1015.1 us    201.812 mJ  198.8 W   528.9 GB/s  
+  rep 4  S8_fp16_io/b256               974.6 us    161.232 mJ  165.4 W   275.4 GB/s  
+  rep 4  S2_block_smem/b256           1313.5 us    242.980 mJ  185.0 W   408.7 GB/s  
+  rep 4  S4_block_vec4/b256           1474.7 us    261.823 mJ  177.5 W   364.1 GB/s  
+  rep 4  torch                        2386.6 us    336.769 mJ  141.1 W   225.0 GB/s  
+  rep 4  S3_block_shfl/b256           1528.5 us    275.040 mJ  179.9 W   351.2 GB/s  
+  rep 4  S5_warp_per_row/b256         1219.8 us    241.554 mJ  198.0 W   440.1 GB/s  
+  rep 4  S6_smem_cache/b256           1541.3 us    271.306 mJ  176.0 W   348.3 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               346.3      121.098      349.4   775.1  SwPowerCap, sm_clock_drift
+ 16384x4096  S7_fastmath/b256              688.7      240.222      348.8   779.5  SwPowerCap
+ 16384x4096  S4_block_vec4/b256            691.7      239.520      346.3   776.1  SwPowerCap
+ 16384x4096  S2_block_smem/b256            692.6      242.196      349.7   775.1  SwPowerCap
+ 16384x4096  S3_block_shfl/b256            693.0      243.625      351.5   774.7  SwPowerCap
+ 16384x4096  S6_smem_cache/b256            700.5      244.958      349.7   766.4  SwPowerCap
+ 16384x4096  torch                         711.9      246.601      346.4   754.2  
+ 16384x4096  S5_warp_per_row/b256         1004.6      326.014      324.5   534.4  
+
+
+##### SM clock locked at 210 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               974.6      160.523      164.7   275.4  
+ 16384x4096  S7_fastmath/b256             1015.1      201.236      198.2   528.9  
+ 16384x4096  S5_warp_per_row/b256         1219.9      241.536      198.0   440.1  
+ 16384x4096  S2_block_smem/b256           1313.4      242.978      185.0   408.8  
+ 16384x4096  S4_block_vec4/b256           1474.7      261.254      177.2   364.1  
+ 16384x4096  S3_block_shfl/b256           1528.5      275.522      180.3   351.2  
+ 16384x4096  S6_smem_cache/b256           1541.3      271.306      176.0   348.3  
+ 16384x4096  torch                        2386.6      336.416      141.0   225.0  
+
+
+##### SM clock locked at 300 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               683.1      132.191      193.5   393.0  
+ 16384x4096  S7_fastmath/b256              722.7      169.612      234.7   742.8  
+ 16384x4096  S2_block_smem/b256            940.7      204.231      217.1   570.7  
+ 16384x4096  S4_block_vec4/b256           1036.7      218.328      210.6   517.8  
+ 16384x4096  S3_block_shfl/b256           1078.5      230.167      213.4   497.8  
+ 16384x4096  S6_smem_cache/b256           1085.9      225.104      207.3   494.4  
+ 16384x4096  S5_warp_per_row/b256         1193.6      242.813      203.4   449.8  
+ 16384x4096  torch                        1686.8      280.645      166.4   318.3  
+
+
+##### SM clock locked at 450 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               457.8      108.486      237.0   586.4  
+ 16384x4096  S2_block_smem/b256            687.5      175.540      255.3   780.9  
+ 16384x4096  S7_fastmath/b256              687.6      169.673      246.8   780.8  
+ 16384x4096  S4_block_vec4/b256            702.1      181.893      259.1   764.7  
+ 16384x4096  S3_block_shfl/b256            736.7      191.646      260.1   728.7  
+ 16384x4096  S6_smem_cache/b256            739.0      186.091      251.8   726.5  
+ 16384x4096  S5_warp_per_row/b256         1101.9      241.650      219.3   487.2  
+ 16384x4096  torch                        1144.5      228.866      200.0   469.1  
+
+
+##### SM clock locked at 600 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               346.1       95.938      277.2   775.7  
+ 16384x4096  S7_fastmath/b256              687.6      174.769      254.2   780.8  
+ 16384x4096  S4_block_vec4/b256            689.2      186.149      270.1   779.0  
+ 16384x4096  S3_block_shfl/b256            689.4      190.775      276.7   778.8  
+ 16384x4096  S2_block_smem/b256            689.9      182.147      264.0   778.2  
+ 16384x4096  S6_smem_cache/b256            702.5      186.277      265.1   764.2  
+ 16384x4096  torch                         877.2      202.810      231.2   612.0  
+ 16384x4096  S5_warp_per_row/b256         1071.7      246.385      229.9   501.0  
+
+
+##### SM clock locked at 750 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               345.9       96.044      277.6   776.0  
+ 16384x4096  S7_fastmath/b256              687.7      175.518      255.2   780.7  
+ 16384x4096  S4_block_vec4/b256            690.4      187.390      271.4   777.6  
+ 16384x4096  S3_block_shfl/b256            690.8      190.907      276.3   777.1  
+ 16384x4096  S2_block_smem/b256            691.9      182.584      263.9   776.0  
+ 16384x4096  S6_smem_cache/b256            704.0      186.977      265.6   762.6  
+ 16384x4096  torch                         726.6      182.597      251.3   738.9  
+ 16384x4096  S5_warp_per_row/b256         1063.3      247.133      232.4   504.9  
+
+
+##### SM clock locked at 900 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  S8_fp16_io/b256               346.0       96.764      279.4   775.9  
+ 16384x4096  S7_fastmath/b256              687.8      177.148      257.6   780.6  
+ 16384x4096  S4_block_vec4/b256            690.5      189.038      273.8   777.5  
+ 16384x4096  S3_block_shfl/b256            691.2      192.285      278.2   776.8  
+ 16384x4096  S2_block_smem/b256            692.5      184.361      266.2   775.3  
+ 16384x4096  torch                         696.0      177.610      255.1   771.3  
+ 16384x4096  S6_smem_cache/b256            703.9      188.632      268.0   762.8  
+ 16384x4096  S5_warp_per_row/b256         1058.0      249.535      235.9   507.5  
+
+Saved 280 rows to results/NVIDIA_L40S/softmax_clocks_low.partial.csv
+
+######## layernorm_clocks_low: -m scripts.run layernorm --shapes 16384x4096 --sm-clocks default,900,750,600,450,300,210 --window 5 --repeats 5 --variants L1_block_smem,L2_block_shfl,L3_block_vec4,torch,torch_fp16
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: 09d7a1c   power limit: 350 W
+5 variants x 1 shapes x 5 repeats x 7 GPU settings -> at most ~34.4 min (less if some variants are skipped)
+Writing results/NVIDIA_L40S/layernorm_clocks_low.partial.csv
+
+##### SM clock unlocked, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 58 -> 73 C in 106 s (levelled off)
+  rep 0  L1_block_smem/b256            689.7 us    229.779 mJ  333.2 W   778.4 GB/s  
+  rep 0  torch_fp16                    345.9 us    121.315 mJ  350.7 W   775.9 GB/s  SwPowerCap
+  rep 0  torch                         706.5 us    233.226 mJ  330.1 W   759.9 GB/s  
+  rep 0  L3_block_vec4/b256            683.2 us    213.859 mJ  313.0 W   785.8 GB/s  
+  rep 0  L2_block_shfl/b256            689.5 us    227.019 mJ  329.3 W   778.7 GB/s  
+  rep 1  L1_block_smem/b256            689.7 us    229.897 mJ  333.3 W   778.4 GB/s  
+  rep 1  torch                         706.5 us    233.049 mJ  329.8 W   759.9 GB/s  
+  rep 1  torch_fp16                    346.0 us    121.262 mJ  350.5 W   775.9 GB/s  SwPowerCap
+  rep 1  L3_block_vec4/b256            683.1 us    214.969 mJ  314.7 W   785.9 GB/s  
+  rep 1  L2_block_shfl/b256            689.4 us    228.088 mJ  330.8 W   778.7 GB/s  
+  rep 2  torch                         706.5 us    233.322 mJ  330.2 W   759.9 GB/s  
+  rep 2  L1_block_smem/b256            689.8 us    230.830 mJ  334.6 W   778.3 GB/s  
+  rep 2  L2_block_shfl/b256            689.5 us    228.535 mJ  331.4 W   778.6 GB/s  
+  rep 2  torch_fp16                    346.0 us    121.233 mJ  350.4 W   775.9 GB/s  SwPowerCap
+  rep 2  L3_block_vec4/b256            683.2 us    214.612 mJ  314.1 W   785.9 GB/s  
+  rep 3  L2_block_shfl/b256            689.5 us    228.036 mJ  330.7 W   778.7 GB/s  
+  rep 3  torch                         706.5 us    233.542 mJ  330.5 W   759.9 GB/s  
+  rep 3  torch_fp16                    346.0 us    121.262 mJ  350.5 W   775.9 GB/s  SwPowerCap
+  rep 3  L1_block_smem/b256            689.7 us    234.691 mJ  340.3 W   778.4 GB/s  
+  rep 3  L3_block_vec4/b256            683.2 us    213.800 mJ  313.0 W   785.9 GB/s  
+  rep 4  torch                         706.5 us    232.347 mJ  328.9 W   759.9 GB/s  
+  rep 4  L3_block_vec4/b256            683.2 us    215.232 mJ  315.0 W   785.8 GB/s  
+  rep 4  L1_block_smem/b256            689.8 us    235.811 mJ  341.9 W   778.3 GB/s  
+  rep 4  torch_fp16                    346.0 us    121.342 mJ  350.7 W   775.9 GB/s  SwPowerCap
+  rep 4  L2_block_shfl/b256            689.7 us    229.023 mJ  332.1 W   778.5 GB/s  
+
+##### SM clock locked at 900 MHz, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 67 -> 67 C in 31 s (levelled off)
+  rep 0  L1_block_smem/b256            690.6 us    169.637 mJ  245.6 W   777.4 GB/s  
+  rep 0  L2_block_shfl/b256            693.6 us    168.496 mJ  242.9 W   774.0 GB/s  
+  rep 0  L3_block_vec4/b256            684.2 us    156.247 mJ  228.4 W   784.7 GB/s  
+  rep 0  torch                         710.3 us    170.702 mJ  240.3 W   755.9 GB/s  
+  rep 0  torch_fp16                    348.9 us     93.290 mJ  267.4 W   769.4 GB/s  
+  rep 1  L1_block_smem/b256            690.5 us    169.822 mJ  245.9 W   777.5 GB/s  
+  rep 1  L3_block_vec4/b256            691.0 us    158.779 mJ  229.8 W   776.9 GB/s  
+  rep 1  L2_block_shfl/b256            693.7 us    168.247 mJ  242.5 W   773.9 GB/s  
+  rep 1  torch_fp16                    348.8 us     91.526 mJ  262.4 W   769.5 GB/s  
+  rep 1  torch                         710.3 us    170.957 mJ  240.7 W   755.8 GB/s  
+  rep 2  L2_block_shfl/b256            693.7 us    168.427 mJ  242.8 W   773.9 GB/s  
+  rep 2  torch_fp16                    348.9 us     91.586 mJ  262.5 W   769.5 GB/s  
+  rep 2  torch                         710.3 us    171.111 mJ  240.9 W   755.8 GB/s  
+  rep 2  L1_block_smem/b256            690.6 us    169.747 mJ  245.8 W   777.5 GB/s  
+  rep 2  L3_block_vec4/b256            691.2 us    158.823 mJ  229.8 W   776.7 GB/s  
+  rep 3  torch_fp16                    347.8 us     91.606 mJ  263.4 W   771.8 GB/s  
+  rep 3  L2_block_shfl/b256            694.2 us    168.427 mJ  242.6 W   773.4 GB/s  
+  rep 3  torch                         710.5 us    170.632 mJ  240.2 W   755.7 GB/s  
+  rep 3  L3_block_vec4/b256            683.8 us    159.333 mJ  233.0 W   785.1 GB/s  
+  rep 3  L1_block_smem/b256            690.6 us    169.322 mJ  245.2 W   777.4 GB/s  
+  rep 4  L2_block_shfl/b256            694.1 us    167.829 mJ  241.8 W   773.5 GB/s  
+  rep 4  torch_fp16                    347.8 us     91.531 mJ  263.2 W   771.8 GB/s  
+  rep 4  L1_block_smem/b256            690.6 us    169.511 mJ  245.5 W   777.4 GB/s  
+  rep 4  torch                         710.5 us    170.587 mJ  240.1 W   755.6 GB/s  
+  rep 4  L3_block_vec4/b256            683.7 us    159.048 mJ  232.6 W   785.2 GB/s  
+
+##### SM clock locked at 750 MHz, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 64 -> 64 C in 31 s (levelled off)
+  rep 0  L1_block_smem/b256            689.0 us    165.955 mJ  240.9 W   779.2 GB/s  
+  rep 0  torch_fp16                    349.8 us     89.745 mJ  256.5 W   767.4 GB/s  
+  rep 0  L2_block_shfl/b256            693.9 us    165.276 mJ  238.2 W   773.7 GB/s  
+  rep 0  L3_block_vec4/b256            684.6 us    154.877 mJ  226.2 W   784.2 GB/s  
+  rep 0  torch                         712.4 us    167.591 mJ  235.2 W   753.6 GB/s  
+  rep 1  L3_block_vec4/b256            685.6 us    154.575 mJ  225.5 W   783.1 GB/s  
+  rep 1  L1_block_smem/b256            689.0 us    165.905 mJ  240.8 W   779.2 GB/s  
+  rep 1  torch                         712.3 us    170.560 mJ  239.4 W   753.7 GB/s  
+  rep 1  L2_block_shfl/b256            693.7 us    164.869 mJ  237.6 W   773.9 GB/s  
+  rep 1  torch_fp16                    349.9 us     91.456 mJ  261.4 W   767.2 GB/s  
+  rep 2  L1_block_smem/b256            689.0 us    166.192 mJ  241.2 W   779.2 GB/s  
+  rep 2  L2_block_shfl/b256            693.3 us    165.251 mJ  238.4 W   774.4 GB/s  
+  rep 2  torch                         712.3 us    167.467 mJ  235.1 W   753.8 GB/s  
+  rep 2  L3_block_vec4/b256            685.1 us    154.697 mJ  225.8 W   783.7 GB/s  
+  rep 2  torch_fp16                    349.7 us     89.638 mJ  256.3 W   767.7 GB/s  
+  rep 3  L1_block_smem/b256            689.0 us    166.120 mJ  241.1 W   779.2 GB/s  
+  rep 3  L2_block_shfl/b256            693.8 us    165.130 mJ  238.0 W   773.8 GB/s  
+  rep 3  torch                         712.4 us    167.462 mJ  235.1 W   753.6 GB/s  
+  rep 3  torch_fp16                    349.9 us     91.458 mJ  261.4 W   767.3 GB/s  
+  rep 3  L3_block_vec4/b256            684.6 us    154.987 mJ  226.4 W   784.3 GB/s  
+  rep 4  L1_block_smem/b256            689.0 us    166.018 mJ  241.0 W   779.2 GB/s  
+  rep 4  L2_block_shfl/b256            693.9 us    164.797 mJ  237.5 W   773.7 GB/s  
+  rep 4  torch                         712.5 us    167.404 mJ  234.9 W   753.5 GB/s  
+  rep 4  torch_fp16                    349.8 us     89.662 mJ  256.3 W   767.4 GB/s  
+  rep 4  L3_block_vec4/b256            684.7 us    154.878 mJ  226.2 W   784.1 GB/s  
+
+##### SM clock locked at 600 MHz, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 62 -> 62 C in 31 s (levelled off)
+  rep 0  torch                         713.7 us    164.699 mJ  230.8 W   752.2 GB/s  
+  rep 0  L1_block_smem/b256            687.1 us    162.641 mJ  236.7 W   781.4 GB/s  
+  rep 0  L2_block_shfl/b256            686.7 us    161.327 mJ  234.9 W   781.8 GB/s  
+  rep 0  L3_block_vec4/b256            691.5 us    152.976 mJ  221.2 W   776.4 GB/s  
+  rep 0  torch_fp16                    346.6 us     88.641 mJ  255.8 W   774.6 GB/s  
+  rep 1  L1_block_smem/b256            687.0 us    162.913 mJ  237.1 W   781.4 GB/s  
+  rep 1  L3_block_vec4/b256            691.7 us    153.083 mJ  221.3 W   776.2 GB/s  
+  rep 1  L2_block_shfl/b256            686.8 us    161.402 mJ  235.0 W   781.7 GB/s  
+  rep 1  torch                         713.8 us    164.784 mJ  230.8 W   752.1 GB/s  
+  rep 1  torch_fp16                    346.6 us     88.729 mJ  256.0 W   774.6 GB/s  
+  rep 2  L3_block_vec4/b256            686.7 us    153.566 mJ  223.6 W   781.8 GB/s  
+  rep 2  L1_block_smem/b256            687.1 us    163.019 mJ  237.3 W   781.4 GB/s  
+  rep 2  torch_fp16                    346.5 us     88.850 mJ  256.4 W   774.6 GB/s  
+  rep 2  L2_block_shfl/b256            686.7 us    161.806 mJ  235.6 W   781.9 GB/s  
+  rep 2  torch                         713.7 us    165.214 mJ  231.5 W   752.3 GB/s  
+  rep 3  L3_block_vec4/b256            687.6 us    150.563 mJ  218.9 W   780.7 GB/s  
+  rep 3  torch                         713.7 us    164.860 mJ  231.0 W   752.3 GB/s  
+  rep 3  torch_fp16                    346.5 us     88.796 mJ  256.3 W   774.8 GB/s  
+  rep 3  L2_block_shfl/b256            686.7 us    161.835 mJ  235.7 W   781.8 GB/s  
+  rep 3  L1_block_smem/b256            687.1 us    163.251 mJ  237.6 W   781.4 GB/s  
+  rep 4  L1_block_smem/b256            687.0 us    163.148 mJ  237.5 W   781.4 GB/s  
+  rep 4  torch_fp16                    346.6 us     88.941 mJ  256.6 W   774.5 GB/s  
+  rep 4  L3_block_vec4/b256            686.8 us    153.893 mJ  224.1 W   781.6 GB/s  
+  rep 4  torch                         713.8 us    165.297 mJ  231.6 W   752.1 GB/s  
+  rep 4  L2_block_shfl/b256            686.6 us    161.593 mJ  235.3 W   781.9 GB/s  
+
+##### SM clock locked at 450 MHz, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 60 -> 61 C in 31 s (levelled off)
+  rep 0  L2_block_shfl/b256            692.8 us    159.395 mJ  230.1 W   774.9 GB/s  
+  rep 0  L3_block_vec4/b256            691.9 us    150.510 mJ  217.5 W   775.9 GB/s  
+  rep 0  torch                         720.1 us    164.970 mJ  229.1 W   745.6 GB/s  
+  rep 0  L1_block_smem/b256            715.1 us    163.945 mJ  229.2 W   750.7 GB/s  
+  rep 0  torch_fp16                    344.2 us     86.533 mJ  251.4 W   779.8 GB/s  
+  rep 1  torch_fp16                    344.2 us     86.804 mJ  252.2 W   779.8 GB/s  
+  rep 1  torch                         720.0 us    165.764 mJ  230.2 W   745.7 GB/s  
+  rep 1  L2_block_shfl/b256            692.8 us    159.980 mJ  230.9 W   774.9 GB/s  
+  rep 1  L3_block_vec4/b256            692.2 us    151.192 mJ  218.4 W   775.6 GB/s  
+  rep 1  L1_block_smem/b256            715.1 us    164.552 mJ  230.1 W   750.8 GB/s  
+  rep 2  L1_block_smem/b256            715.1 us    164.499 mJ  230.0 W   750.7 GB/s  
+  rep 2  torch                         719.9 us    162.430 mJ  225.6 W   745.8 GB/s  
+  rep 2  L2_block_shfl/b256            692.8 us    160.019 mJ  231.0 W   774.9 GB/s  
+  rep 2  L3_block_vec4/b256            692.2 us    151.288 mJ  218.5 W   775.6 GB/s  
+  rep 2  torch_fp16                    344.2 us     86.884 mJ  252.4 W   779.8 GB/s  
+  rep 3  torch_fp16                    344.3 us     87.188 mJ  253.3 W   779.8 GB/s  
+  rep 3  L3_block_vec4/b256            692.3 us    151.857 mJ  219.3 W   775.5 GB/s  
+  rep 3  L2_block_shfl/b256            692.8 us    160.760 mJ  232.0 W   774.9 GB/s  
+  rep 3  torch                         719.5 us    166.575 mJ  231.5 W   746.2 GB/s  
+  rep 3  L1_block_smem/b256            715.1 us    165.472 mJ  231.4 W   750.7 GB/s  
+  rep 4  L1_block_smem/b256            715.1 us    165.444 mJ  231.3 W   750.7 GB/s  
+  rep 4  torch                         720.3 us    166.619 mJ  231.3 W   745.3 GB/s  
+  rep 4  torch_fp16                    344.2 us     87.392 mJ  253.9 W   779.8 GB/s  
+  rep 4  L3_block_vec4/b256            692.2 us    152.444 mJ  220.2 W   775.6 GB/s  
+  rep 4  L2_block_shfl/b256            692.8 us    161.237 mJ  232.7 W   774.9 GB/s  
+
+##### SM clock locked at 300 MHz, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 59 -> 61 C in 32 s (levelled off)
+  rep 0  torch                         734.9 us    163.582 mJ  222.6 W   730.5 GB/s  
+  rep 0  torch_fp16                    481.7 us    104.133 mJ  216.2 W   557.2 GB/s  
+  rep 0  L2_block_shfl/b256            851.6 us    180.800 mJ  212.3 W   630.4 GB/s  
+  rep 0  L1_block_smem/b256            909.5 us    189.501 mJ  208.4 W   590.3 GB/s  
+  rep 0  L3_block_vec4/b256            690.6 us    149.073 mJ  215.9 W   777.4 GB/s  
+  rep 1  L2_block_shfl/b256            851.6 us    180.646 mJ  212.1 W   630.4 GB/s  
+  rep 1  L1_block_smem/b256            909.5 us    189.304 mJ  208.1 W   590.3 GB/s  
+  rep 1  torch_fp16                    481.7 us    103.898 mJ  215.7 W   557.2 GB/s  
+  rep 1  torch                         734.9 us    163.315 mJ  222.2 W   730.5 GB/s  
+  rep 1  L3_block_vec4/b256            690.5 us    149.154 mJ  216.0 W   777.5 GB/s  
+  rep 2  torch_fp16                    481.7 us    104.034 mJ  216.0 W   557.2 GB/s  
+  rep 2  torch                         735.0 us    166.521 mJ  226.5 W   730.4 GB/s  
+  rep 2  L3_block_vec4/b256            690.9 us    149.033 mJ  215.7 W   777.0 GB/s  
+  rep 2  L1_block_smem/b256            909.5 us    189.268 mJ  208.1 W   590.3 GB/s  
+  rep 2  L2_block_shfl/b256            851.6 us    180.360 mJ  211.8 W   630.4 GB/s  
+  rep 3  L3_block_vec4/b256            690.6 us    148.879 mJ  215.6 W   777.4 GB/s  
+  rep 3  torch_fp16                    481.7 us    103.885 mJ  215.6 W   557.2 GB/s  
+  rep 3  L2_block_shfl/b256            851.6 us    180.260 mJ  211.7 W   630.5 GB/s  
+  rep 3  torch                         734.9 us    162.999 mJ  221.8 W   730.5 GB/s  
+  rep 3  L1_block_smem/b256            909.5 us    189.059 mJ  207.9 W   590.3 GB/s  
+  rep 4  torch                         734.9 us    163.031 mJ  221.8 W   730.6 GB/s  
+  rep 4  L2_block_shfl/b256            851.6 us    180.139 mJ  211.5 W   630.4 GB/s  
+  rep 4  L3_block_vec4/b256            690.8 us    148.619 mJ  215.1 W   777.1 GB/s  
+  rep 4  torch_fp16                    481.7 us    103.784 mJ  215.4 W   557.2 GB/s  
+  rep 4  L1_block_smem/b256            909.5 us    188.782 mJ  207.6 W   590.3 GB/s  
+
+##### SM clock locked at 210 MHz, default power limit
+
+=== layernorm M=16384 N=4096 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 55 -> 55 C in 31 s (levelled off)
+  rep 0  L2_block_shfl/b256           1135.4 us    210.902 mJ  185.8 W   472.9 GB/s  
+  rep 0  L1_block_smem/b256           1231.2 us    223.855 mJ  181.8 W   436.1 GB/s  
+  rep 0  torch_fp16                    682.9 us    124.848 mJ  182.8 W   393.1 GB/s  
+  rep 0  torch                         913.3 us    181.784 mJ  199.0 W   587.8 GB/s  
+  rep 0  L3_block_vec4/b256            872.9 us    168.992 mJ  193.6 W   615.1 GB/s  
+  rep 1  torch_fp16                    682.8 us    124.906 mJ  182.9 W   393.1 GB/s  
+  rep 1  L1_block_smem/b256           1231.2 us    223.229 mJ  181.3 W   436.1 GB/s  
+  rep 1  torch                         913.3 us    181.532 mJ  198.8 W   587.8 GB/s  
+  rep 1  L3_block_vec4/b256            872.9 us    168.758 mJ  193.3 W   615.1 GB/s  
+  rep 1  L2_block_shfl/b256           1135.4 us    210.391 mJ  185.3 W   472.9 GB/s  
+  rep 2  L3_block_vec4/b256            872.8 us    168.675 mJ  193.2 W   615.1 GB/s  
+  rep 2  L1_block_smem/b256           1231.2 us    222.993 mJ  181.1 W   436.1 GB/s  
+  rep 2  torch_fp16                    682.8 us    124.492 mJ  182.3 W   393.1 GB/s  
+  rep 2  L2_block_shfl/b256           1135.3 us    209.979 mJ  184.9 W   472.9 GB/s  
+  rep 2  torch                         913.3 us    181.186 mJ  198.4 W   587.8 GB/s  
+  rep 3  L3_block_vec4/b256            872.9 us    168.461 mJ  193.0 W   615.1 GB/s  
+  rep 3  torch                         913.3 us    181.068 mJ  198.3 W   587.8 GB/s  
+  rep 3  torch_fp16                    682.9 us    124.541 mJ  182.4 W   393.1 GB/s  
+  rep 3  L1_block_smem/b256           1231.2 us    222.605 mJ  180.8 W   436.0 GB/s  
+  rep 3  L2_block_shfl/b256           1135.4 us    209.707 mJ  184.7 W   472.9 GB/s  
+  rep 4  torch_fp16                    682.9 us    126.635 mJ  185.4 W   393.1 GB/s  
+  rep 4  torch                         913.2 us    180.926 mJ  198.1 W   587.9 GB/s  
+  rep 4  L1_block_smem/b256           1231.2 us    222.577 mJ  180.8 W   436.0 GB/s  
+  rep 4  L3_block_vec4/b256            872.9 us    168.146 mJ  192.6 W   615.1 GB/s  
+  rep 4  L2_block_shfl/b256           1135.4 us    213.373 mJ  187.9 W   472.9 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    346.0      121.262      350.5   775.9  SwPowerCap
+ 16384x4096  L3_block_vec4/b256            683.2      214.612      314.1   785.9  
+ 16384x4096  L2_block_shfl/b256            689.5      228.088      330.8   778.7  
+ 16384x4096  L1_block_smem/b256            689.7      230.830      334.6   778.4  
+ 16384x4096  torch                         706.5      233.226      330.1   759.9  
+
+
+##### SM clock locked at 210 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    682.9      124.848      182.8   393.1  
+ 16384x4096  L3_block_vec4/b256            872.9      168.675      193.2   615.1  
+ 16384x4096  torch                         913.3      181.186      198.4   587.8  
+ 16384x4096  L2_block_shfl/b256           1135.4      210.391      185.3   472.9  
+ 16384x4096  L1_block_smem/b256           1231.2      222.993      181.1   436.1  
+
+
+##### SM clock locked at 300 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    481.7      103.898      215.7   557.2  
+ 16384x4096  L3_block_vec4/b256            690.6      149.033      215.7   777.4  
+ 16384x4096  torch                         734.9      163.315      222.2   730.5  
+ 16384x4096  L2_block_shfl/b256            851.6      180.360      211.8   630.4  
+ 16384x4096  L1_block_smem/b256            909.5      189.268      208.1   590.3  
+
+
+##### SM clock locked at 450 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    344.2       86.884      252.4   779.8  
+ 16384x4096  L3_block_vec4/b256            692.2      151.288      218.5   775.6  
+ 16384x4096  L2_block_shfl/b256            692.8      160.019      231.0   774.9  
+ 16384x4096  L1_block_smem/b256            715.1      164.552      230.1   750.7  
+ 16384x4096  torch                         720.0      165.764      230.2   745.7  
+
+
+##### SM clock locked at 600 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    346.6       88.796      256.3   774.6  
+ 16384x4096  L2_block_shfl/b256            686.7      161.593      235.3   781.8  
+ 16384x4096  L1_block_smem/b256            687.1      163.019      237.3   781.4  
+ 16384x4096  L3_block_vec4/b256            687.6      153.083      221.3   780.7  
+ 16384x4096  torch                         713.7      164.860      231.0   752.2  
+
+
+##### SM clock locked at 750 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    349.8       89.745      256.5   767.4  
+ 16384x4096  L3_block_vec4/b256            684.7      154.877      226.2   784.1  
+ 16384x4096  L1_block_smem/b256            689.0      166.018      241.0   779.2  
+ 16384x4096  L2_block_shfl/b256            693.8      165.130      238.0   773.8  
+ 16384x4096  torch                         712.4      167.467      235.1   753.6  
+
+
+##### SM clock locked at 900 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+ 16384x4096  torch_fp16                    348.8       91.586      263.2   769.5  
+ 16384x4096  L3_block_vec4/b256            684.2      158.823      229.8   784.7  
+ 16384x4096  L1_block_smem/b256            690.6      169.637      245.6   777.4  
+ 16384x4096  L2_block_shfl/b256            693.7      168.427      242.6   773.9  
+ 16384x4096  torch                         710.3      170.702      240.3   755.8  
+
+Saved 175 rows to results/NVIDIA_L40S/layernorm_clocks_low.partial.csv
+
+######## moe_clocks_e8_low: -m scripts.run moe --shapes 8388608x8 --sm-clocks default,900,750,600,450,300,210 --window 5 --repeats 5 --variants R1_logit_topk,R2_reg_topk,R4_group_row,R5_group_vec4,R6_fp16_io
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: 09d7a1c   power limit: 350 W
+5 variants x 1 shapes x 5 repeats x 7 GPU settings -> at most ~34.4 min (less if some variants are skipped)
+Writing results/NVIDIA_L40S/moe_clocks_e8_low.partial.csv
+
+##### SM clock unlocked, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 63 -> 74 C in 68 s (levelled off)
+  rep 0  R4_group_row/b256             501.9 us    172.981 mJ  344.7 W   802.3 GB/s  SwPowerCap
+  rep 0  R2_reg_topk/b256              502.8 us    175.747 mJ  349.5 W   800.8 GB/s  SwPowerCap
+  rep 0  R1_logit_topk/b256            501.2 us    175.349 mJ  349.8 W   803.3 GB/s  SwPowerCap
+  rep 0  R6_fp16_io/b256               307.3 us    107.400 mJ  349.5 W   764.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 0  R5_group_vec4/b256            501.0 us    174.782 mJ  348.8 W   803.6 GB/s  
+  rep 1  R4_group_row/b256             501.9 us    176.403 mJ  351.5 W   802.2 GB/s  SwPowerCap
+  rep 1  R1_logit_topk/b256            501.2 us    175.324 mJ  349.8 W   803.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 1  R2_reg_topk/b256              502.9 us    175.741 mJ  349.5 W   800.7 GB/s  SwPowerCap
+  rep 1  R6_fp16_io/b256               307.3 us    107.290 mJ  349.2 W   764.5 GB/s  SwPowerCap
+  rep 1  R5_group_vec4/b256            501.2 us    175.091 mJ  349.4 W   803.4 GB/s  
+  rep 2  R1_logit_topk/b256            501.3 us    175.486 mJ  350.1 W   803.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 2  R4_group_row/b256             501.9 us    176.432 mJ  351.5 W   802.2 GB/s  SwPowerCap
+  rep 2  R5_group_vec4/b256            501.1 us    174.830 mJ  348.9 W   803.6 GB/s  
+  rep 2  R2_reg_topk/b256              502.9 us    175.671 mJ  349.3 W   800.7 GB/s  SwPowerCap
+  rep 2  R6_fp16_io/b256               307.2 us    107.393 mJ  349.5 W   764.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 3  R5_group_vec4/b256            501.1 us    174.721 mJ  348.7 W   803.6 GB/s  
+  rep 3  R1_logit_topk/b256            501.2 us    175.341 mJ  349.8 W   803.3 GB/s  SwPowerCap, sm_clock_drift
+  rep 3  R2_reg_topk/b256              502.9 us    175.757 mJ  349.5 W   800.7 GB/s  SwPowerCap
+  rep 3  R4_group_row/b256             501.9 us    176.514 mJ  351.7 W   802.3 GB/s  SwPowerCap
+  rep 3  R6_fp16_io/b256               307.2 us    107.306 mJ  349.2 W   764.5 GB/s  SwPowerCap
+  rep 4  R1_logit_topk/b256            501.2 us    175.490 mJ  350.1 W   803.4 GB/s  SwPowerCap, sm_clock_drift
+  rep 4  R6_fp16_io/b256               307.2 us    107.384 mJ  349.5 W   764.5 GB/s  SwPowerCap, sm_clock_drift
+  rep 4  R4_group_row/b256             501.9 us    176.425 mJ  351.5 W   802.3 GB/s  SwPowerCap
+  rep 4  R2_reg_topk/b256              502.8 us    175.755 mJ  349.6 W   800.8 GB/s  SwPowerCap
+  rep 4  R5_group_vec4/b256            501.2 us    175.099 mJ  349.4 W   803.4 GB/s  SwPowerCap
+
+##### SM clock locked at 900 MHz, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 69 -> 72 C in 49 s (levelled off)
+  rep 0  R4_group_row/b256             500.7 us    132.888 mJ  265.4 W   804.1 GB/s  
+  rep 0  R5_group_vec4/b256            501.2 us    129.283 mJ  257.9 W   803.4 GB/s  
+  rep 0  R6_fp16_io/b256               309.8 us     88.716 mJ  286.3 W   758.1 GB/s  
+  rep 0  R1_logit_topk/b256            502.7 us    146.707 mJ  291.8 W   801.0 GB/s  
+  rep 0  R2_reg_topk/b256              516.1 us    130.901 mJ  253.6 W   780.2 GB/s  
+  rep 1  R4_group_row/b256             500.6 us    130.363 mJ  260.4 W   804.4 GB/s  
+  rep 1  R6_fp16_io/b256               309.9 us     87.828 mJ  283.4 W   758.0 GB/s  
+  rep 1  R5_group_vec4/b256            513.3 us    131.923 mJ  257.0 W   784.5 GB/s  
+  rep 1  R2_reg_topk/b256              516.0 us    132.595 mJ  257.0 W   780.3 GB/s  
+  rep 1  R1_logit_topk/b256            503.2 us    144.641 mJ  287.4 W   800.2 GB/s  
+  rep 2  R5_group_vec4/b256            501.3 us    128.416 mJ  256.2 W   803.3 GB/s  
+  rep 2  R2_reg_topk/b256              515.9 us    131.879 mJ  255.6 W   780.5 GB/s  
+  rep 2  R1_logit_topk/b256            503.2 us    145.669 mJ  289.5 W   800.2 GB/s  
+  rep 2  R4_group_row/b256             500.6 us    131.916 mJ  263.5 W   804.3 GB/s  
+  rep 2  R6_fp16_io/b256               309.9 us     88.236 mJ  284.7 W   758.0 GB/s  
+  rep 3  R2_reg_topk/b256              516.1 us    131.428 mJ  254.7 W   780.2 GB/s  
+  rep 3  R5_group_vec4/b256            506.9 us    129.642 mJ  255.8 W   794.4 GB/s  
+  rep 3  R1_logit_topk/b256            503.0 us    146.079 mJ  290.4 W   800.5 GB/s  
+  rep 3  R6_fp16_io/b256               309.9 us     88.387 mJ  285.2 W   758.0 GB/s  
+  rep 3  R4_group_row/b256             500.6 us    132.045 mJ  263.8 W   804.4 GB/s  
+  rep 4  R5_group_vec4/b256            501.2 us    127.329 mJ  254.0 W   803.3 GB/s  
+  rep 4  R2_reg_topk/b256              515.8 us    130.913 mJ  253.8 W   780.7 GB/s  
+  rep 4  R4_group_row/b256             500.7 us    131.701 mJ  263.0 W   804.1 GB/s  
+  rep 4  R1_logit_topk/b256            502.7 us    145.965 mJ  290.4 W   801.0 GB/s  
+  rep 4  R6_fp16_io/b256               309.9 us     88.381 mJ  285.2 W   758.0 GB/s  
+
+##### SM clock locked at 750 MHz, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 70 -> 72 C in 42 s (levelled off)
+  rep 0  R4_group_row/b256             499.6 us    131.037 mJ  262.3 W   805.9 GB/s  
+  rep 0  R2_reg_topk/b256              517.0 us    130.109 mJ  251.6 W   778.8 GB/s  
+  rep 0  R5_group_vec4/b256            516.4 us    129.554 mJ  250.9 W   779.8 GB/s  
+  rep 0  R6_fp16_io/b256               365.8 us     95.308 mJ  260.5 W   642.0 GB/s  
+  rep 0  R1_logit_topk/b256            529.1 us    148.250 mJ  280.2 W   761.0 GB/s  
+  rep 1  R6_fp16_io/b256               365.9 us     94.743 mJ  258.9 W   642.0 GB/s  
+  rep 1  R4_group_row/b256             499.7 us    130.591 mJ  261.3 W   805.8 GB/s  
+  rep 1  R1_logit_topk/b256            529.1 us    148.602 mJ  280.9 W   761.1 GB/s  
+  rep 1  R5_group_vec4/b256            516.9 us    127.591 mJ  246.8 W   779.0 GB/s  
+  rep 1  R2_reg_topk/b256              517.3 us    130.477 mJ  252.2 W   778.4 GB/s  
+  rep 2  R4_group_row/b256             499.7 us    129.940 mJ  260.0 W   805.8 GB/s  
+  rep 2  R5_group_vec4/b256            516.9 us    129.773 mJ  251.0 W   778.9 GB/s  
+  rep 2  R1_logit_topk/b256            529.1 us    148.366 mJ  280.4 W   761.1 GB/s  
+  rep 2  R6_fp16_io/b256               365.8 us     95.667 mJ  261.5 W   642.0 GB/s  
+  rep 2  R2_reg_topk/b256              517.1 us    130.582 mJ  252.5 W   778.6 GB/s  
+  rep 3  R4_group_row/b256             499.8 us    129.943 mJ  260.0 W   805.7 GB/s  
+  rep 3  R5_group_vec4/b256            517.1 us    127.214 mJ  246.0 W   778.6 GB/s  
+  rep 3  R1_logit_topk/b256            529.1 us    148.336 mJ  280.4 W   761.1 GB/s  
+  rep 3  R2_reg_topk/b256              517.1 us    131.518 mJ  254.4 W   778.7 GB/s  
+  rep 3  R6_fp16_io/b256               365.9 us     94.783 mJ  259.0 W   642.0 GB/s  
+  rep 4  R4_group_row/b256             499.8 us    129.856 mJ  259.8 W   805.7 GB/s  
+  rep 4  R5_group_vec4/b256            515.6 us    129.842 mJ  251.8 W   781.0 GB/s  
+  rep 4  R1_logit_topk/b256            529.1 us    148.282 mJ  280.3 W   761.1 GB/s  
+  rep 4  R2_reg_topk/b256              517.1 us    131.464 mJ  254.2 W   778.7 GB/s  
+  rep 4  R6_fp16_io/b256               365.9 us     94.743 mJ  258.9 W   642.0 GB/s  
+
+##### SM clock locked at 600 MHz, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 68 -> 68 C in 31 s (levelled off)
+  rep 0  R1_logit_topk/b256            657.8 us    163.917 mJ  249.2 W   612.1 GB/s  
+  rep 0  R4_group_row/b256             501.8 us    129.881 mJ  258.9 W   802.5 GB/s  
+  rep 0  R5_group_vec4/b256            501.5 us    126.231 mJ  251.7 W   803.0 GB/s  
+  rep 0  R6_fp16_io/b256               454.1 us    106.554 mJ  234.7 W   517.3 GB/s  
+  rep 0  R2_reg_topk/b256              533.6 us    131.342 mJ  246.1 W   754.6 GB/s  
+  rep 1  R4_group_row/b256             501.8 us    129.569 mJ  258.2 W   802.4 GB/s  
+  rep 1  R6_fp16_io/b256               454.1 us    106.466 mJ  234.5 W   517.2 GB/s  
+  rep 1  R5_group_vec4/b256            496.1 us    126.463 mJ  254.9 W   811.7 GB/s  
+  rep 1  R1_logit_topk/b256            657.8 us    163.617 mJ  248.7 W   612.1 GB/s  
+  rep 1  R2_reg_topk/b256              533.6 us    131.136 mJ  245.8 W   754.6 GB/s  
+  rep 2  R6_fp16_io/b256               454.1 us    106.281 mJ  234.0 W   517.2 GB/s  
+  rep 2  R4_group_row/b256             502.0 us    129.393 mJ  257.8 W   802.1 GB/s  
+  rep 2  R2_reg_topk/b256              533.6 us    131.045 mJ  245.6 W   754.6 GB/s  
+  rep 2  R5_group_vec4/b256            496.1 us    123.806 mJ  249.5 W   811.6 GB/s  
+  rep 2  R1_logit_topk/b256            657.8 us    163.475 mJ  248.5 W   612.2 GB/s  
+  rep 3  R6_fp16_io/b256               454.1 us    106.174 mJ  233.8 W   517.2 GB/s  
+  rep 3  R1_logit_topk/b256            657.8 us    163.059 mJ  247.9 W   612.2 GB/s  
+  rep 3  R2_reg_topk/b256              533.6 us    130.888 mJ  245.3 W   754.6 GB/s  
+  rep 3  R5_group_vec4/b256            495.9 us    123.648 mJ  249.3 W   812.0 GB/s  
+  rep 3  R4_group_row/b256             501.8 us    129.335 mJ  257.8 W   802.5 GB/s  
+  rep 4  R4_group_row/b256             501.8 us    129.420 mJ  257.9 W   802.4 GB/s  
+  rep 4  R2_reg_topk/b256              533.6 us    131.116 mJ  245.7 W   754.6 GB/s  
+  rep 4  R6_fp16_io/b256               454.1 us    106.140 mJ  233.7 W   517.2 GB/s  
+  rep 4  R1_logit_topk/b256            657.8 us    162.998 mJ  247.8 W   612.1 GB/s  
+  rep 4  R5_group_vec4/b256            496.1 us    126.118 mJ  254.2 W   811.7 GB/s  
+
+##### SM clock locked at 450 MHz, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 63 -> 62 C in 31 s (levelled off)
+  rep 0  R5_group_vec4/b256            590.7 us    134.138 mJ  227.1 W   681.6 GB/s  
+  rep 0  R6_fp16_io/b256               602.7 us    121.804 mJ  202.1 W   389.7 GB/s  
+  rep 0  R1_logit_topk/b256            874.9 us    184.948 mJ  211.4 W   460.2 GB/s  
+  rep 0  R4_group_row/b256             638.5 us    143.271 mJ  224.4 W   630.6 GB/s  
+  rep 0  R2_reg_topk/b256              708.9 us    149.155 mJ  210.4 W   568.0 GB/s  
+  rep 1  R2_reg_topk/b256              708.9 us    148.992 mJ  210.2 W   568.0 GB/s  
+  rep 1  R1_logit_topk/b256            874.9 us    184.226 mJ  210.6 W   460.2 GB/s  
+  rep 1  R5_group_vec4/b256            590.7 us    133.393 mJ  225.8 W   681.6 GB/s  
+  rep 1  R6_fp16_io/b256               602.7 us    121.114 mJ  201.0 W   389.7 GB/s  
+  rep 1  R4_group_row/b256             638.5 us    142.823 mJ  223.7 W   630.6 GB/s  
+  rep 2  R4_group_row/b256             638.5 us    142.879 mJ  223.8 W   630.6 GB/s  
+  rep 2  R1_logit_topk/b256            874.9 us    184.042 mJ  210.4 W   460.2 GB/s  
+  rep 2  R5_group_vec4/b256            590.7 us    133.164 mJ  225.4 W   681.6 GB/s  
+  rep 2  R6_fp16_io/b256               602.7 us    121.024 mJ  200.8 W   389.7 GB/s  
+  rep 2  R2_reg_topk/b256              708.9 us    148.200 mJ  209.1 W   568.0 GB/s  
+  rep 3  R2_reg_topk/b256              708.9 us    148.241 mJ  209.1 W   568.0 GB/s  
+  rep 3  R6_fp16_io/b256               602.7 us    120.656 mJ  200.2 W   389.7 GB/s  
+  rep 3  R5_group_vec4/b256            590.7 us    132.552 mJ  224.4 W   681.6 GB/s  
+  rep 3  R1_logit_topk/b256            874.9 us    183.423 mJ  209.6 W   460.2 GB/s  
+  rep 3  R4_group_row/b256             638.5 us    142.111 mJ  222.6 W   630.6 GB/s  
+  rep 4  R4_group_row/b256             638.5 us    142.286 mJ  222.8 W   630.6 GB/s  
+  rep 4  R1_logit_topk/b256            874.9 us    183.393 mJ  209.6 W   460.2 GB/s  
+  rep 4  R2_reg_topk/b256              708.9 us    147.914 mJ  208.7 W   568.0 GB/s  
+  rep 4  R6_fp16_io/b256               602.7 us    120.438 mJ  199.8 W   389.7 GB/s  
+  rep 4  R5_group_vec4/b256            590.7 us    132.429 mJ  224.2 W   681.6 GB/s  
+
+##### SM clock locked at 300 MHz, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 55 -> 54 C in 31 s (levelled off)
+  rep 0  R1_logit_topk/b256           1309.9 us    225.830 mJ  172.4 W   307.4 GB/s  
+  rep 0  R2_reg_topk/b256             1061.8 us    186.287 mJ  175.4 W   379.2 GB/s  
+  rep 0  R5_group_vec4/b256            880.3 us    164.708 mJ  187.1 W   457.4 GB/s  
+  rep 0  R4_group_row/b256             958.4 us    176.856 mJ  184.5 W   420.1 GB/s  
+  rep 0  R6_fp16_io/b256               901.0 us    150.384 mJ  166.9 W   260.7 GB/s  
+  rep 1  R5_group_vec4/b256            880.3 us    164.496 mJ  186.9 W   457.4 GB/s  
+  rep 1  R4_group_row/b256             958.4 us    176.675 mJ  184.3 W   420.1 GB/s  
+  rep 1  R2_reg_topk/b256             1061.8 us    182.260 mJ  171.7 W   379.2 GB/s  
+  rep 1  R1_logit_topk/b256           1309.9 us    224.833 mJ  171.6 W   307.4 GB/s  
+  rep 1  R6_fp16_io/b256               901.0 us    150.020 mJ  166.5 W   260.7 GB/s  
+  rep 2  R2_reg_topk/b256             1061.8 us    181.879 mJ  171.3 W   379.2 GB/s  
+  rep 2  R1_logit_topk/b256           1309.9 us    224.248 mJ  171.2 W   307.4 GB/s  
+  rep 2  R6_fp16_io/b256               901.0 us    149.876 mJ  166.3 W   260.7 GB/s  
+  rep 2  R4_group_row/b256             958.4 us    175.975 mJ  183.6 W   420.1 GB/s  
+  rep 2  R5_group_vec4/b256            880.3 us    163.852 mJ  186.1 W   457.4 GB/s  
+  rep 3  R6_fp16_io/b256               901.0 us    149.901 mJ  166.4 W   260.7 GB/s  
+  rep 3  R2_reg_topk/b256             1061.8 us    181.527 mJ  171.0 W   379.2 GB/s  
+  rep 3  R5_group_vec4/b256            880.3 us    163.880 mJ  186.2 W   457.4 GB/s  
+  rep 3  R1_logit_topk/b256           1309.9 us    228.724 mJ  174.6 W   307.4 GB/s  
+  rep 3  R4_group_row/b256             958.4 us    176.009 mJ  183.6 W   420.1 GB/s  
+  rep 4  R1_logit_topk/b256           1309.9 us    224.297 mJ  171.2 W   307.4 GB/s  
+  rep 4  R5_group_vec4/b256            880.3 us    164.007 mJ  186.3 W   457.4 GB/s  
+  rep 4  R6_fp16_io/b256               901.0 us    149.914 mJ  166.4 W   260.7 GB/s  
+  rep 4  R2_reg_topk/b256             1061.8 us    181.818 mJ  171.2 W   379.2 GB/s  
+  rep 4  R4_group_row/b256             958.4 us    176.033 mJ  183.7 W   420.1 GB/s  
+
+##### SM clock locked at 210 MHz, default power limit
+
+=== moe M=8388608 N=8 ===
+  5 variants passed the correctness check; calibrating
+  heat soak: 48 -> 48 C in 31 s (levelled off)
+  rep 0  R5_group_vec4/b256           1257.0 us    203.453 mJ  161.8 W   320.3 GB/s  
+  rep 0  R4_group_row/b256            1369.2 us    218.301 mJ  159.4 W   294.1 GB/s  
+  rep 0  R2_reg_topk/b256             1516.5 us    224.930 mJ  148.3 W   265.5 GB/s  
+  rep 0  R1_logit_topk/b256           1869.8 us    276.349 mJ  147.8 W   215.3 GB/s  
+  rep 0  R6_fp16_io/b256              1285.6 us    186.545 mJ  145.1 W   182.7 GB/s  
+  rep 1  R2_reg_topk/b256             1516.4 us    228.857 mJ  150.9 W   265.5 GB/s  
+  rep 1  R4_group_row/b256            1369.2 us    217.729 mJ  159.0 W   294.1 GB/s  
+  rep 1  R1_logit_topk/b256           1869.8 us    275.758 mJ  147.5 W   215.3 GB/s  
+  rep 1  R6_fp16_io/b256              1285.6 us    186.183 mJ  144.8 W   182.7 GB/s  
+  rep 1  R5_group_vec4/b256           1257.1 us    203.124 mJ  161.6 W   320.3 GB/s  
+  rep 2  R6_fp16_io/b256              1285.6 us    186.122 mJ  144.8 W   182.7 GB/s  
+  rep 2  R4_group_row/b256            1369.2 us    217.549 mJ  158.9 W   294.1 GB/s  
+  rep 2  R2_reg_topk/b256             1516.5 us    224.034 mJ  147.7 W   265.5 GB/s  
+  rep 2  R5_group_vec4/b256           1257.1 us    202.930 mJ  161.4 W   320.3 GB/s  
+  rep 2  R1_logit_topk/b256           1869.8 us    275.463 mJ  147.3 W   215.3 GB/s  
+  rep 3  R6_fp16_io/b256              1285.6 us    186.050 mJ  144.7 W   182.7 GB/s  
+  rep 3  R1_logit_topk/b256           1869.8 us    274.876 mJ  147.0 W   215.3 GB/s  
+  rep 3  R2_reg_topk/b256             1516.4 us    223.638 mJ  147.5 W   265.5 GB/s  
+  rep 3  R4_group_row/b256            1369.2 us    217.013 mJ  158.5 W   294.1 GB/s  
+  rep 3  R5_group_vec4/b256           1257.0 us    202.675 mJ  161.2 W   320.3 GB/s  
+  rep 4  R2_reg_topk/b256             1516.4 us    223.463 mJ  147.4 W   265.5 GB/s  
+  rep 4  R1_logit_topk/b256           1869.8 us    280.262 mJ  149.9 W   215.3 GB/s  
+  rep 4  R4_group_row/b256            1369.2 us    216.825 mJ  158.4 W   294.1 GB/s  
+  rep 4  R6_fp16_io/b256              1285.6 us    185.773 mJ  144.5 W   182.7 GB/s  
+  rep 4  R5_group_vec4/b256           1257.0 us    206.281 mJ  164.1 W   320.3 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R6_fp16_io/b256               307.2      107.384      349.5   764.5  SwPowerCap, sm_clock_drift
+8388608x8     R5_group_vec4/b256            501.1      174.830      348.9   803.6  SwPowerCap
+8388608x8     R1_logit_topk/b256            501.2      175.349      349.8   803.3  SwPowerCap, sm_clock_drift
+8388608x8     R4_group_row/b256             501.9      176.425      351.5   802.3  SwPowerCap
+8388608x8     R2_reg_topk/b256              502.9      175.747      349.5   800.7  SwPowerCap
+
+
+##### SM clock locked at 210 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R5_group_vec4/b256           1257.0      203.124      161.6   320.3  
+8388608x8     R6_fp16_io/b256              1285.6      186.122      144.8   182.7  
+8388608x8     R4_group_row/b256            1369.2      217.549      158.9   294.1  
+8388608x8     R2_reg_topk/b256             1516.4      224.034      147.7   265.5  
+8388608x8     R1_logit_topk/b256           1869.8      275.758      147.5   215.3  
+
+
+##### SM clock locked at 300 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R5_group_vec4/b256            880.3      164.007      186.3   457.4  
+8388608x8     R6_fp16_io/b256               901.0      149.914      166.4   260.7  
+8388608x8     R4_group_row/b256             958.4      176.033      183.7   420.1  
+8388608x8     R2_reg_topk/b256             1061.8      181.879      171.3   379.2  
+8388608x8     R1_logit_topk/b256           1309.9      224.833      171.6   307.4  
+
+
+##### SM clock locked at 450 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R5_group_vec4/b256            590.7      133.164      225.4   681.6  
+8388608x8     R6_fp16_io/b256               602.7      121.024      200.8   389.7  
+8388608x8     R4_group_row/b256             638.5      142.823      223.7   630.6  
+8388608x8     R2_reg_topk/b256              708.9      148.241      209.1   568.0  
+8388608x8     R1_logit_topk/b256            874.9      184.042      210.4   460.2  
+
+
+##### SM clock locked at 600 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R6_fp16_io/b256               454.1      106.281      234.0   517.2  
+8388608x8     R5_group_vec4/b256            496.1      126.118      251.7   811.7  
+8388608x8     R4_group_row/b256             501.8      129.420      257.9   802.4  
+8388608x8     R2_reg_topk/b256              533.6      131.116      245.7   754.6  
+8388608x8     R1_logit_topk/b256            657.8      163.475      248.5   612.1  
+
+
+##### SM clock locked at 750 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R6_fp16_io/b256               365.9       94.783      259.0   642.0  
+8388608x8     R4_group_row/b256             499.7      129.943      260.0   805.8  
+8388608x8     R5_group_vec4/b256            516.9      129.554      250.9   779.0  
+8388608x8     R2_reg_topk/b256              517.1      130.582      252.5   778.7  
+8388608x8     R1_logit_topk/b256            529.1      148.336      280.4   761.1  
+
+
+##### SM clock locked at 900 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+8388608x8     R6_fp16_io/b256               309.9       88.381      285.2   758.0  
+8388608x8     R4_group_row/b256             500.6      131.916      263.5   804.3  
+8388608x8     R5_group_vec4/b256            501.3      129.283      256.2   803.3  
+8388608x8     R1_logit_topk/b256            503.0      145.965      290.4   800.5  
+8388608x8     R2_reg_topk/b256              516.0      131.428      254.7   780.3  
+
+Saved 175 rows to results/NVIDIA_L40S/moe_clocks_e8_low.partial.csv
+
+All done. Now: python -m scripts.report
+
+######## decode_clocks_low: run.py decode_gqa --shapes 16x16384 --variants D4_gq[a],D6_unroll[2],torch_sdpa_fp16 --sm-clocks default,900,750,600,450,300,210 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: 09d7a1c   power limit: 350 W
+3 variants x 1 shapes x 3 repeats x 7 GPU settings -> at most ~14.3 min (less if some variants are skipped)
+Writing results/NVIDIA_L40S/decode_clocks_low.partial.csv
+
+##### SM clock unlocked, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 55 -> 71 C in 61 s (time limit reached)
+  rep 0  D4_gqa                       1283.7 us    441.747 mJ  344.1 W   836.4 GB/s  
+  rep 0  torch_sdpa_fp16              1281.8 us    433.014 mJ  337.8 W   837.7 GB/s  
+  rep 0  D6_unroll2                   1284.6 us    449.387 mJ  349.8 W   835.9 GB/s  SwPowerCap
+  rep 1  D6_unroll2                   1284.6 us    449.255 mJ  349.7 W   835.9 GB/s  SwPowerCap
+  rep 1  torch_sdpa_fp16              1281.8 us    440.836 mJ  343.9 W   837.7 GB/s  
+  rep 1  D4_gqa                       1283.8 us    448.538 mJ  349.4 W   836.4 GB/s  SwPowerCap
+  rep 2  D6_unroll2                   1284.6 us    449.372 mJ  349.8 W   835.9 GB/s  SwPowerCap
+  rep 2  torch_sdpa_fp16              1281.8 us    444.465 mJ  346.7 W   837.7 GB/s  
+  rep 2  D4_gqa                       1283.8 us    448.561 mJ  349.4 W   836.3 GB/s  SwPowerCap
+
+##### SM clock locked at 900 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 67 -> 67 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1310.0 us    337.660 mJ  257.7 W   819.6 GB/s  
+  rep 0  torch_sdpa_fp16              1315.6 us    330.552 mJ  251.2 W   816.1 GB/s  
+  rep 0  D4_gqa                       1345.2 us    340.774 mJ  253.3 W   798.2 GB/s  
+  rep 1  D4_gqa                       1345.2 us    340.898 mJ  253.4 W   798.2 GB/s  
+  rep 1  D6_unroll2                   1310.1 us    337.952 mJ  257.9 W   819.6 GB/s  
+  rep 1  torch_sdpa_fp16              1316.0 us    330.508 mJ  251.1 W   815.9 GB/s  
+  rep 2  D4_gqa                       1345.2 us    340.909 mJ  253.4 W   798.2 GB/s  
+  rep 2  torch_sdpa_fp16              1315.8 us    330.401 mJ  251.1 W   816.0 GB/s  
+  rep 2  D6_unroll2                   1310.1 us    338.105 mJ  258.1 W   819.6 GB/s  
+
+##### SM clock locked at 750 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 66 -> 65 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1337.7 us    337.383 mJ  252.2 W   802.7 GB/s  
+  rep 0  torch_sdpa_fp16              1315.6 us    325.276 mJ  247.2 W   816.2 GB/s  
+  rep 0  D4_gqa                       1484.2 us    358.536 mJ  241.6 W   723.5 GB/s  
+  rep 1  D4_gqa                       1484.2 us    358.057 mJ  241.2 W   723.5 GB/s  
+  rep 1  torch_sdpa_fp16              1315.6 us    318.669 mJ  242.2 W   816.2 GB/s  
+  rep 1  D6_unroll2                   1337.7 us    337.181 mJ  252.0 W   802.7 GB/s  
+  rep 2  D6_unroll2                   1337.7 us    337.664 mJ  252.4 W   802.7 GB/s  
+  rep 2  torch_sdpa_fp16              1315.4 us    325.453 mJ  247.4 W   816.3 GB/s  
+  rep 2  D4_gqa                       1484.2 us    358.832 mJ  241.8 W   723.5 GB/s  
+
+##### SM clock locked at 600 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 63 -> 63 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1564.0 us    364.059 mJ  232.8 W   686.5 GB/s  
+  rep 0  torch_sdpa_fp16              1303.9 us    311.308 mJ  238.8 W   823.5 GB/s  
+  rep 0  D4_gqa                       1778.9 us    390.363 mJ  219.4 W   603.6 GB/s  
+  rep 1  D6_unroll2                   1564.0 us    363.786 mJ  232.6 W   686.5 GB/s  
+  rep 1  D4_gqa                       1778.9 us    389.714 mJ  219.1 W   603.6 GB/s  
+  rep 1  torch_sdpa_fp16              1303.9 us    317.140 mJ  243.2 W   823.5 GB/s  
+  rep 2  D4_gqa                       1778.9 us    389.426 mJ  218.9 W   603.6 GB/s  
+  rep 2  D6_unroll2                   1563.9 us    363.685 mJ  232.5 W   686.6 GB/s  
+  rep 2  torch_sdpa_fp16              1303.9 us    316.978 mJ  243.1 W   823.5 GB/s  
+
+##### SM clock locked at 450 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 60 -> 58 C in 38 s (levelled off)
+  rep 0  torch_sdpa_fp16              1545.5 us    336.060 mJ  217.4 W   694.7 GB/s  
+  rep 0  D6_unroll2                   2038.4 us    413.078 mJ  202.6 W   526.8 GB/s  
+  rep 0  D4_gqa                       2304.8 us    441.811 mJ  191.7 W   465.9 GB/s  
+  rep 1  D4_gqa                       2304.8 us    441.583 mJ  191.6 W   465.9 GB/s  
+  rep 1  D6_unroll2                   2038.4 us    411.325 mJ  201.8 W   526.8 GB/s  
+  rep 1  torch_sdpa_fp16              1545.5 us    335.691 mJ  217.2 W   694.7 GB/s  
+  rep 2  torch_sdpa_fp16              1545.5 us    335.994 mJ  217.4 W   694.7 GB/s  
+  rep 2  D4_gqa                       2304.7 us    441.999 mJ  191.8 W   465.9 GB/s  
+  rep 2  D6_unroll2                   2038.4 us    411.561 mJ  201.9 W   526.8 GB/s  
+
+##### SM clock locked at 300 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 55 -> 53 C in 40 s (levelled off)
+  rep 0  D4_gqa                       3364.6 us    543.954 mJ  161.7 W   319.1 GB/s  
+  rep 0  D6_unroll2                   3009.5 us    507.602 mJ  168.7 W   356.8 GB/s  
+  rep 0  torch_sdpa_fp16              2313.3 us    396.829 mJ  171.5 W   464.2 GB/s  
+  rep 1  D4_gqa                       3364.5 us    542.750 mJ  161.3 W   319.1 GB/s  
+  rep 1  D6_unroll2                   3009.5 us    506.708 mJ  168.4 W   356.8 GB/s  
+  rep 1  torch_sdpa_fp16              2313.3 us    396.095 mJ  171.2 W   464.2 GB/s  
+  rep 2  D6_unroll2                   3009.5 us    506.621 mJ  168.3 W   356.8 GB/s  
+  rep 2  D4_gqa                       3364.5 us    541.283 mJ  160.9 W   319.1 GB/s  
+  rep 2  torch_sdpa_fp16              2313.3 us    395.266 mJ  170.9 W   464.2 GB/s  
+
+##### SM clock locked at 210 MHz, default power limit
+
+=== decode_gqa M=16 N=16384 ===
+  3 variants passed the correctness check; calibrating
+  heat soak: 49 -> 48 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   4263.6 us    616.734 mJ  144.7 W   251.8 GB/s  
+  rep 0  D4_gqa                       4732.8 us    658.720 mJ  139.2 W   226.9 GB/s  
+  rep 0  torch_sdpa_fp16              3303.0 us    470.817 mJ  142.5 W   325.1 GB/s  
+  rep 1  D6_unroll2                   4263.7 us    614.736 mJ  144.2 W   251.8 GB/s  
+  rep 1  torch_sdpa_fp16              3303.0 us    470.245 mJ  142.4 W   325.1 GB/s  
+  rep 1  D4_gqa                       4732.9 us    655.458 mJ  138.5 W   226.9 GB/s  
+  rep 2  torch_sdpa_fp16              3303.0 us    469.094 mJ  142.0 W   325.1 GB/s  
+  rep 2  D4_gqa                       4733.0 us    654.770 mJ  138.3 W   226.9 GB/s  
+  rep 2  D6_unroll2                   4263.5 us    612.317 mJ  143.6 W   251.8 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 torch_sdpa_fp16              1281.8      440.836      343.9   837.7  
+    16x16384 D4_gqa                       1283.8      448.538      349.4   836.4  SwPowerCap
+    16x16384 D6_unroll2                   1284.6      449.372      349.8   835.9  SwPowerCap
+
+
+##### SM clock locked at 210 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 torch_sdpa_fp16              3303.0      470.245      142.4   325.1  
+    16x16384 D6_unroll2                   4263.6      614.736      144.2   251.8  
+    16x16384 D4_gqa                       4732.9      655.458      138.5   226.9  
+
+
+##### SM clock locked at 300 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 torch_sdpa_fp16              2313.3      396.095      171.2   464.2  
+    16x16384 D6_unroll2                   3009.5      506.708      168.4   356.8  
+    16x16384 D4_gqa                       3364.5      542.750      161.3   319.1  
+
+
+##### SM clock locked at 450 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 torch_sdpa_fp16              1545.5      335.994      217.4   694.7  
+    16x16384 D6_unroll2                   2038.4      411.561      201.9   526.8  
+    16x16384 D4_gqa                       2304.8      441.811      191.7   465.9  
+
+
+##### SM clock locked at 600 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 torch_sdpa_fp16              1303.9      316.978      243.1   823.5  
+    16x16384 D6_unroll2                   1564.0      363.786      232.6   686.5  
+    16x16384 D4_gqa                       1778.9      389.714      219.1   603.6  
+
+
+##### SM clock locked at 750 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 torch_sdpa_fp16              1315.6      325.276      247.2   816.2  
+    16x16384 D6_unroll2                   1337.7      337.383      252.2   802.7  
+    16x16384 D4_gqa                       1484.2      358.536      241.6   723.5  
+
+
+##### SM clock locked at 900 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x16384 D6_unroll2                   1310.1      337.952      257.9   819.6  
+    16x16384 torch_sdpa_fp16              1315.8      330.508      251.1   816.0  
+    16x16384 D4_gqa                       1345.2      340.898      253.4   798.2  
+
+Saved 63 rows to results/NVIDIA_L40S/decode_clocks_low.partial.csv
+
+######## layer_decode_clocks_low: run.py layer_decode --no-graph --variants D4_gqa,D6_unroll2 --sm-clocks default,1200,900,750,600,450,300,210 --window 5 --soak 60
+GPU: NVIDIA L40S (00000000:B1:00.0)   code: 09d7a1c   power limit: 350 W
+2 variants x 1 shapes x 3 repeats x 8 GPU settings -> at most ~13.6 min (less if some variants are skipped)
+Writing results/NVIDIA_L40S/layer_decode_clocks_low.partial.csv
+
+##### SM clock unlocked, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 52 -> 64 C in 61 s (time limit reached)
+  rep 0  D4_gqa                       1731.3 us    514.591 mJ  297.2 W     0.0 GB/s  
+  rep 0  D6_unroll2                   1730.0 us    501.453 mJ  289.9 W     0.0 GB/s  
+  rep 1  D4_gqa                       1731.3 us    509.632 mJ  294.4 W     0.0 GB/s  
+  rep 1  D6_unroll2                   1730.0 us    506.697 mJ  292.9 W     0.0 GB/s  
+  rep 2  D6_unroll2                   1730.0 us    508.898 mJ  294.2 W     0.0 GB/s  
+  rep 2  D4_gqa                       1731.3 us    517.409 mJ  298.9 W     0.0 GB/s  
+
+##### SM clock locked at 1200 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 64 -> 63 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1802.4 us    389.979 mJ  216.4 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       1804.5 us    394.918 mJ  218.8 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1804.5 us    394.254 mJ  218.5 W     0.0 GB/s  launch_bound
+  rep 1  D6_unroll2                   1802.5 us    388.460 mJ  215.5 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1804.5 us    393.890 mJ  218.3 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   1802.4 us    387.705 mJ  215.1 W     0.0 GB/s  launch_bound
+
+##### SM clock locked at 900 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 60 -> 60 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1854.0 us    385.838 mJ  208.1 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       1857.2 us    391.164 mJ  210.6 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1857.3 us    390.637 mJ  210.3 W     0.0 GB/s  launch_bound
+  rep 1  D6_unroll2                   1854.0 us    385.121 mJ  207.7 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   1853.9 us    392.239 mJ  211.6 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1857.2 us    390.207 mJ  210.1 W     0.0 GB/s  launch_bound
+
+##### SM clock locked at 750 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 58 -> 58 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   1912.9 us    386.147 mJ  201.9 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       1917.8 us    391.510 mJ  204.1 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       1917.8 us    391.675 mJ  204.2 W     0.0 GB/s  launch_bound
+  rep 1  D6_unroll2                   1912.9 us    385.737 mJ  201.7 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       1917.8 us    391.447 mJ  204.1 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   1912.8 us    385.984 mJ  201.8 W     0.0 GB/s  launch_bound
+
+##### SM clock locked at 600 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 56 -> 56 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   2038.9 us    396.825 mJ  194.6 W     0.0 GB/s  launch_bound
+  rep 0  D4_gqa                       2052.7 us    403.202 mJ  196.4 W     0.0 GB/s  launch_bound
+  rep 1  D6_unroll2                   2038.8 us    396.746 mJ  194.6 W     0.0 GB/s  launch_bound
+  rep 1  D4_gqa                       2052.6 us    403.384 mJ  196.5 W     0.0 GB/s  launch_bound
+  rep 2  D4_gqa                       2052.7 us    403.462 mJ  196.6 W     0.0 GB/s  launch_bound
+  rep 2  D6_unroll2                   2038.9 us    396.651 mJ  194.5 W     0.0 GB/s  launch_bound
+
+##### SM clock locked at 450 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 55 -> 55 C in 31 s (levelled off)
+  rep 0  D4_gqa                       2303.6 us    428.294 mJ  185.9 W     0.0 GB/s  
+  rep 0  D6_unroll2                   2256.3 us    415.100 mJ  184.0 W     0.0 GB/s  
+  rep 1  D4_gqa                       2303.6 us    428.031 mJ  185.8 W     0.0 GB/s  
+  rep 1  D6_unroll2                   2256.2 us    414.758 mJ  183.8 W     0.0 GB/s  
+  rep 2  D6_unroll2                   2256.2 us    414.449 mJ  183.7 W     0.0 GB/s  
+  rep 2  D4_gqa                       2303.4 us    428.149 mJ  185.9 W     0.0 GB/s  
+
+##### SM clock locked at 300 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 53 -> 52 C in 31 s (levelled off)
+  rep 0  D6_unroll2                   2745.2 us    457.231 mJ  166.6 W     0.0 GB/s  
+  rep 0  D4_gqa                       3095.1 us    508.657 mJ  164.3 W     0.0 GB/s  
+  rep 1  D6_unroll2                   2745.5 us    456.176 mJ  166.2 W     0.0 GB/s  
+  rep 1  D4_gqa                       3095.0 us    508.134 mJ  164.2 W     0.0 GB/s  
+  rep 2  D6_unroll2                   2745.3 us    455.599 mJ  166.0 W     0.0 GB/s  
+  rep 2  D4_gqa                       3095.0 us    508.394 mJ  164.3 W     0.0 GB/s  
+
+##### SM clock locked at 210 MHz, default power limit
+
+=== layer_decode M=16 N=4096 ===
+  2 variants passed the correctness check; calibrating
+  heat soak: 49 -> 48 C in 31 s (levelled off)
+  rep 0  D4_gqa                       4286.6 us    623.392 mJ  145.4 W     0.0 GB/s  
+  rep 0  D6_unroll2                   3828.5 us    565.893 mJ  147.8 W     0.0 GB/s  
+  rep 1  D6_unroll2                   3829.0 us    564.974 mJ  147.5 W     0.0 GB/s  
+  rep 1  D4_gqa                       4286.5 us    622.419 mJ  145.2 W     0.0 GB/s  
+  rep 2  D6_unroll2                   3829.3 us    564.574 mJ  147.4 W     0.0 GB/s  
+  rep 2  D4_gqa                       4286.7 us    621.163 mJ  144.9 W     0.0 GB/s  
+
+GPU restored to defaults (clocks unlocked, power limit 350 W)
+
+##### SM clock unlocked, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   1730.0      506.697      292.9     0.0  
+    16x4096  D4_gqa                       1731.3      514.591      297.2     0.0  
+
+
+##### SM clock locked at 210 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   3829.0      564.974      147.5     0.0  
+    16x4096  D4_gqa                       4286.6      622.419      145.2     0.0  
+
+
+##### SM clock locked at 300 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   2745.3      456.176      166.2     0.0  
+    16x4096  D4_gqa                       3095.0      508.394      164.3     0.0  
+
+
+##### SM clock locked at 450 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   2256.2      414.758      183.8     0.0  
+    16x4096  D4_gqa                       2303.6      428.149      185.9     0.0  
+
+
+##### SM clock locked at 600 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   2038.9      396.746      194.6     0.0  launch_bound
+    16x4096  D4_gqa                       2052.7      403.384      196.5     0.0  launch_bound
+
+
+##### SM clock locked at 750 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   1912.9      385.984      201.8     0.0  launch_bound
+    16x4096  D4_gqa                       1917.8      391.510      204.1     0.0  launch_bound
+
+
+##### SM clock locked at 900 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   1854.0      385.838      208.1     0.0  launch_bound
+    16x4096  D4_gqa                       1857.2      390.637      210.3     0.0  launch_bound
+
+
+##### SM clock locked at 1200 MHz, power limit 350 W
+
+       shape variant                   time (us)  energy (mJ)  power (W)    GB/s  flags
+    16x4096  D6_unroll2                   1802.4      388.460      215.5     0.0  launch_bound
+    16x4096  D4_gqa                       1804.5      394.254      218.5     0.0  launch_bound
+
+Saved 48 rows to results/NVIDIA_L40S/layer_decode_clocks_low.partial.csv
+
+
+=================== results/NVIDIA_L40S/decode_clocks_low.csv
+
+decode_gqa 16x16384 D4_gqa
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  3    448.538   +31.6%     1283.8    -4.6%    349.4    2505     9001  SwPowerCapx2
+    900 MHz  3    340.898    +0.0%     1345.2    +0.0%    253.4     900     9001     <- cheapest lock
+    750 MHz  3    358.536    +5.2%     1484.2   +10.3%    241.6     750     9001  
+    600 MHz  3    389.714   +14.3%     1778.9   +32.2%    219.1     600     9001  
+    450 MHz  3    441.811   +29.6%     2304.8   +71.3%    191.7     450     9001  
+    300 MHz  3    542.750   +59.2%     3364.5  +150.1%    161.3     300     9001  
+    210 MHz  3    655.458   +92.3%     4732.9  +251.8%    138.5     210     9001  
+  energy vs the earlier sweep (experiments/final_results/l40s_keb/decode_clk_1_decode_clk.csv): default +0.1%, 900 MHz +5.1%
+
+decode_gqa 16x16384 D6_unroll2
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  3    449.372   +33.0%     1284.6    -1.9%    349.8    2487     9001  SwPowerCapx3
+    900 MHz  3    337.952    +0.0%     1310.1    +0.0%    257.9     900     9001  
+    750 MHz  3    337.383    -0.2%     1337.7    +2.1%    252.2     750     9001     <- cheapest lock
+    600 MHz  3    363.786    +7.6%     1564.0   +19.4%    232.6     600     9001  
+    450 MHz  3    411.561   +21.8%     2038.4   +55.6%    201.9     450     9001  
+    300 MHz  3    506.708   +49.9%     3009.5  +129.7%    168.4     300     9001  
+    210 MHz  3    614.736   +81.9%     4263.6  +225.4%    144.2     210     9001  
+  energy vs the earlier sweep (experiments/final_results/l40s_keb/decode_clk_1_decode_clk.csv): default +0.1%, 900 MHz +4.9%
+
+decode_gqa 16x16384 torch_sdpa_fp16
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  3    440.836   +33.4%     1281.8    -2.6%    343.9    2520     9001  
+    900 MHz  3    330.508    +0.0%     1315.8    +0.0%    251.1     900     9001  
+    750 MHz  3    325.276    -1.6%     1315.6    -0.0%    247.2     750     9001  
+    600 MHz  3    316.978    -4.1%     1303.9    -0.9%    243.1     600     9001     <- cheapest lock
+    450 MHz  3    335.994    +1.7%     1545.5   +17.5%    217.4     450     9001  
+    300 MHz  3    396.095   +19.8%     2313.3   +75.8%    171.2     300     9001  
+    210 MHz  3    470.245   +42.3%     3303.0  +151.0%    142.4     210     9001  
+  energy vs the earlier sweep (experiments/final_results/l40s_keb/decode_clk_1_decode_clk.csv): default -0.2%, 900 MHz +5.1%
+
+  cheapest lock per kernel (decode_clocks_low), vs 900 MHz in this session:
+    decode_gqa   D4_gqa                    900 MHz   energy   +0.0%   time   +0.0%
+    decode_gqa   D6_unroll2                750 MHz   energy   -0.2%   time   +2.1%
+    decode_gqa   torch_sdpa_fp16           600 MHz   energy   -4.1%   time   -0.9%
+
+=================== results/NVIDIA_L40S/layer_decode_clocks_low.csv
+
+layer_decode 16x4096 D4_gqa
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  3    514.591   +31.7%     1731.3    -6.8%    297.2    2520     9001  
+   1200 MHz  3    394.254    +0.9%     1804.5    -2.8%    218.5    1200     9001  launch_boundx3
+    900 MHz  3    390.637    +0.0%     1857.2    +0.0%    210.3     900     9001  launch_boundx3   <- cheapest lock
+    750 MHz  3    391.510    +0.2%     1917.8    +3.3%    204.1     750     9001  launch_boundx3
+    600 MHz  3    403.384    +3.3%     2052.7   +10.5%    196.5     600     9001  launch_boundx3
+    450 MHz  3    428.149    +9.6%     2303.6   +24.0%    185.9     450     9001  
+    300 MHz  3    508.394   +30.1%     3095.0   +66.6%    164.3     300     9001  
+    210 MHz  3    622.419   +59.3%     4286.6  +130.8%    145.2     210     9001  
+  energy vs the earlier sweep (experiments/final_results/l40s_keb/layer_clk_1_layer_clk.csv): default +6.0%, 1200 MHz +1.3%
+
+layer_decode 16x4096 D6_unroll2
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  3    506.697   +31.3%     1730.0    -6.7%    292.9    2520     9001  
+   1200 MHz  3    388.460    +0.7%     1802.4    -2.8%    215.5    1200     9001  launch_boundx3
+    900 MHz  3    385.838    +0.0%     1854.0    +0.0%    208.1     900     9001  launch_boundx3   <- cheapest lock
+    750 MHz  3    385.984    +0.0%     1912.9    +3.2%    201.8     750     9001  launch_boundx3
+    600 MHz  3    396.746    +2.8%     2038.9   +10.0%    194.6     600     9001  launch_boundx3
+    450 MHz  3    414.758    +7.5%     2256.2   +21.7%    183.8     450     9001  
+    300 MHz  3    456.176   +18.2%     2745.3   +48.1%    166.2     300     9001  
+    210 MHz  3    564.974   +46.4%     3829.0  +106.5%    147.5     210     9001  
+  energy vs the earlier sweep (experiments/final_results/l40s_keb/layer_clk_1_layer_clk.csv): default +6.9%, 1200 MHz +1.3%
+
+  cheapest lock per kernel (layer_decode_clocks_low), vs 900 MHz in this session:
+    layer_decode D4_gqa                    900 MHz   energy   +0.0%   time   +0.0%
+    layer_decode D6_unroll2                900 MHz   energy   +0.0%   time   +0.0%
+
+=================== results/NVIDIA_L40S/layernorm_clocks_low.csv
+
+layernorm 16384x4096 L1_block_smem/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    230.830   +36.1%      689.7    -0.1%    334.6    2520     9001  
+    900 MHz  5    169.637    +0.0%      690.6    +0.0%    245.6     900     9001  
+    750 MHz  5    166.018    -2.1%      689.0    -0.2%    241.0     750     9001  
+    600 MHz  5    163.019    -3.9%      687.1    -0.5%    237.3     600     9001     <- cheapest lock
+    450 MHz  5    164.552    -3.0%      715.1    +3.6%    230.1     450     9001  
+    300 MHz  5    189.268   +11.6%      909.5   +31.7%    208.1     300     9001  
+    210 MHz  5    222.993   +31.5%     1231.2   +78.3%    181.1     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/layernorm_clocks.csv): default +3.2%, 900 MHz +6.7%
+
+layernorm 16384x4096 L2_block_shfl/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    228.088   +35.4%      689.5    -0.6%    330.8    2520     9001  
+    900 MHz  5    168.427    +0.0%      693.7    +0.0%    242.6     900     9001  
+    750 MHz  5    165.130    -2.0%      693.8    +0.0%    238.0     750     9001  
+    600 MHz  5    161.593    -4.1%      686.7    -1.0%    235.3     600     9001  
+    450 MHz  5    160.019    -5.0%      692.8    -0.1%    231.0     450     9001     <- cheapest lock
+    300 MHz  5    180.360    +7.1%      851.6   +22.8%    211.8     300     9001  
+    210 MHz  5    210.391   +24.9%     1135.4   +63.7%    185.3     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/layernorm_clocks.csv): default +2.8%, 900 MHz +6.4%
+
+layernorm 16384x4096 L3_block_vec4/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    214.612   +35.1%      683.2    -0.1%    314.1    2520     9001  
+    900 MHz  5    158.823    +0.0%      684.2    +0.0%    229.8     900     9001  
+    750 MHz  5    154.877    -2.5%      684.7    +0.1%    226.2     750     9001  
+    600 MHz  5    153.083    -3.6%      687.6    +0.5%    221.3     600     9001  
+    450 MHz  5    151.288    -4.7%      692.2    +1.2%    218.5     450     9001  
+    300 MHz  5    149.033    -6.2%      690.6    +0.9%    215.7     300     9001     <- cheapest lock
+    210 MHz  5    168.675    +6.2%      872.9   +27.6%    193.2     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/layernorm_clocks.csv): default +3.0%, 900 MHz +7.2%
+
+layernorm 16384x4096 torch
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    233.226   +36.6%      706.5    -0.5%    330.1    2520     9001  
+    900 MHz  5    170.702    +0.0%      710.3    +0.0%    240.3     900     9001  
+    750 MHz  5    167.467    -1.9%      712.4    +0.3%    235.1     750     9001  
+    600 MHz  5    164.860    -3.4%      713.7    +0.5%    231.0     600     9001  
+    450 MHz  5    165.764    -2.9%      720.0    +1.4%    230.2     450     9001  
+    300 MHz  5    163.315    -4.3%      734.9    +3.5%    222.2     300     9001     <- cheapest lock
+    210 MHz  5    181.186    +6.1%      913.3   +28.6%    198.4     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/layernorm_clocks.csv): default +3.1%, 900 MHz +6.5%
+
+layernorm 16384x4096 torch_fp16
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    121.262   +32.4%      346.0    -0.8%    350.5    2456     9001  SwPowerCapx5
+    900 MHz  5     91.586    +0.0%      348.8    +0.0%    263.2     900     9001  
+    750 MHz  5     89.745    -2.0%      349.8    +0.3%    256.5     750     9001  
+    600 MHz  5     88.796    -3.0%      346.6    -0.7%    256.3     600     9001  
+    450 MHz  5     86.884    -5.1%      344.2    -1.3%    252.4     450     9001     <- cheapest lock
+    300 MHz  5    103.898   +13.4%      481.7   +38.1%    215.7     300     9001  
+    210 MHz  5    124.848   +36.3%      682.9   +95.7%    182.8     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/layernorm_clocks.csv): default +0.1%, 900 MHz +6.3%
+
+  cheapest lock per kernel (layernorm_clocks_low), vs 900 MHz in this session:
+    layernorm    L1_block_smem/b256        600 MHz   energy   -3.9%   time   -0.5%
+    layernorm    L2_block_shfl/b256        450 MHz   energy   -5.0%   time   -0.1%
+    layernorm    L3_block_vec4/b256        300 MHz   energy   -6.2%   time   +0.9%
+    layernorm    torch                     300 MHz   energy   -4.3%   time   +3.5%
+    layernorm    torch_fp16                450 MHz   energy   -5.1%   time   -1.3%
+
+=================== results/NVIDIA_L40S/softmax_clocks_low.csv
+
+softmax 16384x4096 S2_block_smem/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    242.196   +31.4%      692.6    +0.0%    349.7    2476     9001  SwPowerCapx5
+    900 MHz  5    184.361    +0.0%      692.5    +0.0%    266.2     900     9001  
+    750 MHz  5    182.584    -1.0%      691.9    -0.1%    263.9     750     9001  
+    600 MHz  5    182.147    -1.2%      689.9    -0.4%    264.0     600     9001  
+    450 MHz  5    175.540    -4.8%      687.5    -0.7%    255.3     450     9001     <- cheapest lock
+    300 MHz  5    204.231   +10.8%      940.7   +35.8%    217.1     300     9001  
+    210 MHz  5    242.978   +31.8%     1313.4   +89.7%    185.0     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default -0.0%, 900 MHz +4.7%
+
+softmax 16384x4096 S3_block_shfl/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    243.625   +26.7%      693.0    +0.3%    351.5    2414     9001  SwPowerCapx5
+    900 MHz  5    192.285    +0.0%      691.2    +0.0%    278.2     900     9001  
+    750 MHz  5    190.907    -0.7%      690.8    -0.0%    276.3     750     9001  
+    600 MHz  5    190.775    -0.8%      689.4    -0.3%    276.7     600     9001     <- cheapest lock
+    450 MHz  5    191.646    -0.3%      736.7    +6.6%    260.1     450     9001  
+    300 MHz  5    230.167   +19.7%     1078.5   +56.0%    213.4     300     9001  
+    210 MHz  5    275.522   +43.3%     1528.5  +121.2%    180.3     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default +0.6%, 900 MHz +4.7%
+
+softmax 16384x4096 S4_block_vec4/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    239.520   +26.7%      691.7    +0.2%    346.3    2427     9001  SwPowerCapx5
+    900 MHz  5    189.038    +0.0%      690.5    +0.0%    273.8     900     9001  
+    750 MHz  5    187.390    -0.9%      690.4    -0.0%    271.4     750     9001  
+    600 MHz  5    186.149    -1.5%      689.2    -0.2%    270.1     600     9001  
+    450 MHz  5    181.893    -3.8%      702.1    +1.7%    259.1     450     9001     <- cheapest lock
+    300 MHz  5    218.328   +15.5%     1036.7   +50.1%    210.6     300     9001  
+    210 MHz  5    261.254   +38.2%     1474.7  +113.6%    177.2     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default -1.0%, 900 MHz +4.8%
+
+softmax 16384x4096 S5_warp_per_row/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    326.014   +30.6%     1004.6    -5.0%    324.5    2520     9001  
+    900 MHz  5    249.535    +0.0%     1058.0    +0.0%    235.9     900     9001  
+    750 MHz  5    247.133    -1.0%     1063.3    +0.5%    232.4     750     9001  
+    600 MHz  5    246.385    -1.3%     1071.7    +1.3%    229.9     600     9001  
+    450 MHz  5    241.650    -3.2%     1101.9    +4.1%    219.3     450     9001  
+    300 MHz  5    242.813    -2.7%     1193.6   +12.8%    203.4     300     9001  
+    210 MHz  5    241.536    -3.2%     1219.9   +15.3%    198.0     210     9001     <- cheapest lock
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default +4.1%, 900 MHz +5.1%
+
+softmax 16384x4096 S6_smem_cache/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    244.958   +29.9%      700.5    -0.5%    349.7    2453     9001  SwPowerCapx5
+    900 MHz  5    188.632    +0.0%      703.9    +0.0%    268.0     900     9001  
+    750 MHz  5    186.977    -0.9%      704.0    +0.0%    265.6     750     9001  
+    600 MHz  5    186.277    -1.2%      702.5    -0.2%    265.1     600     9001  
+    450 MHz  5    186.091    -1.3%      739.0    +5.0%    251.8     450     9001     <- cheapest lock
+    300 MHz  5    225.104   +19.3%     1085.9   +54.3%    207.3     300     9001  
+    210 MHz  5    271.306   +43.8%     1541.3  +119.0%    176.0     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default +0.1%, 900 MHz +4.6%
+
+softmax 16384x4096 S7_fastmath/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    240.222   +35.6%      688.7    +0.1%    348.8    2510     9001  SwPowerCapx4
+    900 MHz  5    177.148    +0.0%      687.8    +0.0%    257.6     900     9001  
+    750 MHz  5    175.518    -0.9%      687.7    -0.0%    255.2     750     9001  
+    600 MHz  5    174.769    -1.3%      687.6    -0.0%    254.2     600     9001  
+    450 MHz  5    169.673    -4.2%      687.6    -0.0%    246.8     450     9001  
+    300 MHz  5    169.612    -4.3%      722.7    +5.1%    234.7     300     9001     <- cheapest lock
+    210 MHz  5    201.236   +13.6%     1015.1   +47.6%    198.2     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default +2.6%, 900 MHz +4.8%
+
+softmax 16384x4096 S8_fp16_io/b256
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    121.098   +25.1%      346.3    +0.1%    349.4    2399     9001  SwPowerCapx5 sm_clock_driftx1
+    900 MHz  5     96.764    +0.0%      346.0    +0.0%    279.4     900     9001  
+    750 MHz  5     96.044    -0.7%      345.9    -0.0%    277.6     750     9001  
+    600 MHz  5     95.938    -0.9%      346.1    +0.0%    277.2     600     9001     <- cheapest lock
+    450 MHz  5    108.486   +12.1%      457.8   +32.3%    237.0     450     9001  
+    300 MHz  5    132.191   +36.6%      683.1   +97.4%    193.5     300     9001  
+    210 MHz  5    160.523   +65.9%      974.6  +181.7%    164.7     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default +0.1%, 900 MHz +4.5%
+
+softmax 16384x4096 torch
+    setting  n  energy mJ   vs 900    time us   vs 900  power W  SM MHz  mem MHz  flags
+    default  5    246.601   +38.8%      711.9    +2.3%    346.4    2520     9001  
+    900 MHz  5    177.610    +0.0%      696.0    +0.0%    255.1     900     9001     <- cheapest lock
+    750 MHz  5    182.597    +2.8%      726.6    +4.4%    251.3     750     9001  
+    600 MHz  5    202.810   +14.2%      877.2   +26.0%    231.2     600     9001  
+    450 MHz  5    228.866   +28.9%     1144.5   +64.4%    200.0     450     9001  
+    300 MHz  5    280.645   +58.0%     1686.8  +142.3%    166.4     300     9001  
+    210 MHz  5    336.416   +89.4%     2386.6  +242.9%    141.0     210     9001  
+  energy vs the earlier sweep (results/NVIDIA_L40S/softmax_clocks.csv): default +4.7%, 900 MHz +4.7%
+
+  cheapest lock per kernel (softmax_clocks_low), vs 900 MHz in this session:
+    softmax      S2_block_smem/b256        450 MHz   energy   -4.8%   time   -0.7%
+    softmax      S3_block_shfl/b256        600 MHz   energy   -0.8%   time   -0.3%
+    softmax      S4_block_vec4/b256        450 MHz   energy   -3.8%   time   +1.7%
+    softmax      S5_warp_per_row/b256      210 MHz   energy   -3.2%   time  +15.3%
+    softmax      S6_smem_cache/b256        450 MHz   energy   -1.3%   time   +5.0%
+    softmax      S7_fastmath/b256          300 MHz   energy   -4.3%   time   +5.1%
+    softmax      S8_fp16_io/b256           600 MHz   energy   -0.9%   time   +0.0%
+    softmax      torch                     900 MHz   energy   +0.0%   time   +0.0%
+
+14 of 18 kernels are cheapest below 900 MHz
+
+All done. The new csvs are results/NVIDIA_L40S/*_clocks_low.csv and results/NVIDIA_L40S/supported_clocks.txt
