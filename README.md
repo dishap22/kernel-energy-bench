@@ -94,7 +94,7 @@ bash scripts/run_low_clocks.sh          # the run; stop any time, the same comma
 bash scripts/run_low_clocks.sh report   # tables: energy / time vs 900 MHz per lock, cheapest lock, drift vs the earlier sweep
 ```
 
-It writes `results/<gpu>/*_clocks_low.csv` and `results/<gpu>/supported_clocks.txt` (the clocks the board
+It writes `results/<gpu>/*_clocks*_low.csv` and `results/<gpu>/supported_clocks.txt` (the clocks the board
 allows: on the L40S the memory clock is 9001 or 405 MHz only, so there is no memory-clock knob).
 
 ## Checks (run these first on a new machine)

@@ -106,7 +106,7 @@ case "${1:-run}" in
       --sm-clocks "default,1200,${LOW#default,}" --window 5 --soak 60
 
     echo; $PY -m scripts.low_clocks_report
-    echo; echo "All done. The new csvs are $out/*_clocks_low.csv and $out/supported_clocks.txt"
+    echo; echo "All done. The new csvs are $out/*_clocks*_low.csv and $out/supported_clocks.txt"
     ;;
 
   *) echo "usage: bash scripts/run_low_clocks.sh [check|run|report]"; exit 2 ;;

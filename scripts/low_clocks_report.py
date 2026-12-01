@@ -1,6 +1,6 @@
 """tables for the below-900 MHz clock sweep (scripts/run_low_clocks.sh).
 
-    python -m scripts.low_clocks_report                       # results/*/*_clocks_low.csv (and unfinished .partial.csv)
+    python -m scripts.low_clocks_report                       # results/*/*_clocks*_low.csv (and unfinished .partial.csv)
     python -m scripts.low_clocks_report a.csv b.csv           # any keb csvs, e.g. the ones `run_low_clocks.sh check` makes
 
 per kernel and SM clock lock: median energy, time and power over the repeats, % vs this session's 900 MHz rows,
@@ -104,11 +104,11 @@ def report(path):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("csvs", nargs="*", help="keb result csvs (default: results/*/*_clocks_low.csv and .partial.csv)")
-    paths = p.parse_args().csvs or sorted(glob.glob("results/*/*_clocks_low.csv") +
-                                          glob.glob("results/*/*_clocks_low.partial.csv"))
+    p.add_argument("csvs", nargs="*", help="keb result csvs (default: results/*/*_clocks*_low.csv and .partial.csv)")
+    paths = p.parse_args().csvs or sorted(glob.glob("results/*/*_clocks*_low.csv") +
+                                          glob.glob("results/*/*_clocks*_low.partial.csv"))
     if not paths:
-        raise SystemExit("no results/*/*_clocks_low.csv yet (bash scripts/run_low_clocks.sh)")
+        raise SystemExit("no results/*/*_clocks*_low.csv yet (bash scripts/run_low_clocks.sh)")
     summary = [s for path in paths for s in report(path)]
     below = [s for s in summary if s[2] < 900]
     print(f"\n{len(below)} of {len(summary)} kernels are cheapest below 900 MHz")
