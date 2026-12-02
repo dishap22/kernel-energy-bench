@@ -22,7 +22,8 @@ Every claim the kernel-energy-bench study supports, each with the exact result l
 1. **Kernel design is the largest lever.** At B=4, H=32, S=4096, D=64 the attention ladder cuts energy per call 78× (A0 102.20 J → A10d 1.3075 J, keb). At B=16, L=16k the decode ladder cuts it 6.66× (D0 1536.0 mJ → D7 230.5 mJ). → §4
 2. **At a fixed clock, faster almost always means cheaper; across clocks it does not.** The fastest row-op variant was also the cheapest in 83 of 112 (file, shape, clock) groups. For attention, energy rank equals time rank in 7 of 8 keb shapes, and the 8th is a 0.15% tie. But the cheapest softmax configuration overall (S8 at 900 MHz) uses 19.3% less energy than the fastest (torch_fp16 at default clocks) for 4.2% more time. → §5
 3. **For memory-bound kernels, an SM clock lock is a near-free saving, and it beats power limits.**
-   - Locking to 900 MHz cuts DRAM-bound softmax/LayerNorm energy by 23.5–29.2% at −1.5% to +4.9% time, for every non-naive variant except PyTorch's fp16 softmax.
+   - Locking to 900 MHz cuts DRAM-bound softmax/LayerNorm energy by 23.5–29.2% at −1.5% to +4.9% time, for every non-naive variant except PyTorch's fp16 softmax. A hotter re-run measured 20.1–28.0% for the same kernels.
+   - Going below 900 MHz moves the minimum lower for 10 of the 13 DRAM-bound softmax/LayerNorm kernels re-measured, saving a further 1.3–6.2% at 210–600 MHz. fp16 decode (D4) and the decode layer stay cheapest at 900 MHz. At 210 MHz energy is 6–111% above 900 MHz.
    - It cuts fp16 decode energy by 27.6% (448.2 → 324.5 mJ, +4.8% time), and a lock cuts the decode layer by 17–25% for 1–4% more time.
    - On softmax, the best power limit saves 14.1% at +13.4% time, against 19.5% at +1.2% for the 900 MHz lock.
    - The lock does not help L2-resident row ops (2100 MHz is best) or fp8 decode (best at 1800–2100 MHz). → §7, §9
@@ -416,7 +417,7 @@ Command: `python -c "import pandas as pd; R='results/NVIDIA_L40S/'; m=lambda f: 
 
 ### Decode: Fastest vs most energy-efficient; PyTorch SDPA baseline
 
-- **Claim:** At default clocks the fastest decode kernel is also the cheapest: D7 at L=16k takes 658.7 µs and 230.5 mJ. The lowest-energy configuration measured anywhere is D7 locked at 1800 MHz: 214.2 mJ, which is −6.2% vs D7 default for +1.3% time, and −52% vs fp16 D4 at default. For the fp16 cache, the fastest options (D4 and torch SDPA at default) are not the cheapest. Locking to 900 MHz costs 2–5% time and saves about 28%.
+- **Claim:** At default clocks the fastest decode kernel is also the cheapest: D7 at L=16k takes 658.7 µs and 230.5 mJ. The lowest-energy configuration measured anywhere is D7 locked at 1800 MHz: 214.2 mJ, which is −6.2% vs D7 default for +1.3% time, and −52% vs fp16 D4 at default. For the fp16 cache, the fastest options (D4 and torch SDPA at default) are not the cheapest. Locking to 900 MHz costs 2–5% time and saves about 28% (24–25% in the hotter below-900 MHz re-run; *Below-900 MHz sweep: caveats*).
   - Evidence 1 (keb): D7 default `experiments/final_results/l40s_keb/decode.log:50` 658.7 µs / 230.492 mJ is the lowest time and lowest energy among default-clock rows `:50`–`:62`. In the clock sweep, D7@1800 `experiments/final_results/l40s_keb/decode_clk.log:265` 663.7 µs / 214.168 mJ vs D7 default `:209` 655.0 µs / 228.414 mJ, and vs D4 default `:212` 448.195 mJ.
   - Evidence 2 (own Nov agrees): the minimum of the clock sweep is D7@1800, `experiments/final_results/l40s_final/decode_clk/results_decode_clk.csv:16` 213.057 mJ. The other D7 locks: `:8` 215.597 (2100), `:24` 215.373 (1500).
   - Evidence 3 (torch SDPA, GQA): torch is 1.7–4.1% cheaper than our fp16 D4 at the same time.
@@ -535,7 +536,7 @@ k is tied to the expert count in every MoE file (k = 2, 4, 8, 8 for 8, 16, 64, 2
 
 ## 7. SM clock locks
 
-The per-mix serving table for the real MoE models is under *Batch size, request mix and serving*; the last section here compares it with the energy model's prediction.
+The per-mix serving table for the real MoE models is under *Batch size, request mix and serving*; the last two sections compare it with the energy model's prediction and explain why the memory clock was not tested. The Row ops, Decode and Transformer layer sections include the below-900 MHz re-measurement (*Below-900 MHz sweep* in the Appendix).
 
 ### Row ops: SM clock locks
 
@@ -544,6 +545,27 @@ The per-mix serving table for the real MoE models is under *Batch size, request 
   - Evidence 2 (softmax `torch_fp16` 16384×4096, the exception): default `results/NVIDIA_L40S/softmax_clocks.csv:4` 114.8, `:20` 114.7, `:24` 114.7, `:38` 117, `:48` 114.6 (median **114.7 mJ**); 2100 MHz `results/NVIDIA_L40S/softmax_clocks.csv:116` 109.2, `:122` 110.3, `:139` 108.5, `:142` 108.4, `:153` 110.4 (median **109.2 mJ**) (−4.8%); 900 MHz `results/NVIDIA_L40S/softmax_clocks.csv:536` 130.7, `:549` 132.9, `:564` 135.9, `:574` 133.4, `:580` 132.8 (median **132.9 mJ**) (+15.8%). Time default `results/NVIDIA_L40S/softmax_clocks.csv:4` 332.3, `:20` 331.9, `:24` 331.7, `:38` 332, `:48` 331.1 (median **331.9 µs**); 900 MHz `results/NVIDIA_L40S/softmax_clocks.csv:536` 594.2, `:549` 594.2, `:564` 594.2, `:574` 594.2, `:580` 594.2 (median **594.2 µs**) (+79.0%). Why: `torch_fp16` runs 75.2 thread-instructions/element vs S8's 51.8 (`results/NVIDIA_L40S/profile_softmax_main.csv:84` vs `:68`), so it becomes instruction-bound at low clocks.
   - Evidence 3 (full table, every variant × lock, % vs default): `python -c "import pandas as pd; d=pd.read_csv('results/NVIDIA_L40S/softmax_clocks.csv'); d=d[d.status=='ok']; d['lock']=d.sm_lock_mhz.fillna(0); m=d.groupby(['M','N','variant','lock']).energy_per_call_j.median().unstack('lock'); print((100*(m.div(m[0],axis=0)-1)).round(1).to_string())"` (replace `softmax_clocks` with `layernorm_clocks`, and `energy_per_call_j` with `time_per_call_s` for time). Output at 16384×4096, 900 MHz: S2 −27.3, S3 −24.2, S4 −25.4, S5 −24.2, S6 −26.3, S7 −27.7, S8 −23.5, torch −27.9, torch_fp16 +15.8, S0 +0.6, S1 −1.4; LayerNorm L1 −28.9, L2 −28.6, L3 −28.9, torch −29.2, torch_fp16 −28.8, L0 +6.0. Time at 900 MHz for the same non-naive variants: −1.5% (softmax torch) to +4.9% (S5).
   - Evidence 4 (LayerNorm L3 16384×4096): default `results/NVIDIA_L40S/layernorm_clocks.csv:6` 206.9, `:8` 208.3, `:16` 213.6, `:24` 207.7, `:27` 208.7 (median **208.3 mJ**); 900 MHz `results/NVIDIA_L40S/layernorm_clocks.csv:305` 148.2, `:313` 147, `:314` 147, `:323` 148.2, `:331` 148.6 (median **148.2 mJ**) (148.2/208.3 − 1 = −28.9%).
+  - Re-measured anchors (below-900 MHz session): the 900 MHz-vs-default saving there is 20.1–28.0% for softmax and 24.5–26.8% for LayerNorm, 2.4–4.3 points smaller than above for 10 of these 13 kernels. That session's 900 MHz rows ran 6–10 °C hotter (*Below-900 MHz sweep: caveats*, anchor drift). Example, softmax S2: default `results/NVIDIA_L40S/softmax_clocks_low.csv:3`, `:10`, `:22`, `:33`, `:36` → median 242.196 mJ; 900 MHz `:44`, `:50`, `:62`, `:69`, `:78` → median 184.361 mJ. That is −23.9%, against −27.3% in the earlier sweep.
+
+- **Claim:** Below 900 MHz the energy minimum moves lower for 10 of the 13 DRAM-bound softmax and LayerNorm kernels (16384×4096) that were cheapest at 900 MHz. Measured in one session against that session's own 900 MHz rows, they save a further 1.3–6.2% at 210–600 MHz. Two are flat (within 1%), and PyTorch's fp32 softmax is still cheapest at 900 MHz.
+  - **Real gains** (median gain above 1%, and every repeat at the best clock below every repeat at 900 MHz):
+    - softmax: S2 −4.8% at 450 MHz (time −0.7%), S4 −3.8% at 450 MHz (+1.7%), S7 −4.3% at 300 MHz (+5.1%), S6 −1.3% at 450 MHz (+5.0%), S5 −3.2% at 210 MHz (+15.3%);
+    - LayerNorm: L1 −3.9% at 600 MHz (−0.5%), L2 −5.0% at 450 MHz (−0.1%), L3 −6.2% at 300 MHz (+0.9%), torch −4.3% at 300 MHz (+3.5%), torch_fp16 −5.1% at 450 MHz (−1.3%).
+  - **Flat:** softmax S3 −0.8% and S8 −0.9%, both at 600 MHz. The S8 repeats overlap: 96.233–97.401 mJ at 900 MHz (`results/NVIDIA_L40S/softmax_clocks_low.csv:46`, `:52`, `:58`, `:71`, `:80`) against 95.062–96.496 mJ at 600 MHz (`:124`, `:133`, `:145`, `:149`, `:154`).
+  - **Still at 900 MHz:** softmax torch. 750 MHz costs +2.8% energy and +4.4% time as bandwidth falls from 771 to 739 GB/s (900 MHz `results/NVIDIA_L40S/softmax_clocks_low.csv:47`, `:56`, `:65`, `:66`, `:77` → median 177.610 mJ; 750 MHz `:89`, `:96`, `:105`, `:107`, `:119` → median 182.597 mJ).
+  - Evidence 1 (LayerNorm L3, the largest gain):
+    - 900 MHz: `results/NVIDIA_L40S/layernorm_clocks_low.csv:29`, `:33`, `:41`, `:45`, `:51` → median 158.823 mJ, 684.2 µs, 784.7 GB/s.
+    - 300 MHz: `results/NVIDIA_L40S/layernorm_clocks_low.csv:131`, `:136`, `:139`, `:142`, `:149` → median 149.033 mJ (−6.2%), 690.6 µs, 777.4 GB/s.
+    - 210 MHz: `results/NVIDIA_L40S/layernorm_clocks_low.csv:156`, `:160`, `:162`, `:167`, `:175` → median 168.675 mJ (+6.2%), 872.9 µs (+27.6%), 615.1 GB/s.
+  - Evidence 2 (softmax S2):
+    - 900 MHz: 184.361 mJ (rows above), 692.5 µs, 775.3 GB/s.
+    - 450 MHz: `results/NVIDIA_L40S/softmax_clocks_low.csv:162`, `:176`, `:181`, `:188`, `:198` → median 175.540 mJ (−4.8%), 687.5 µs, 780.9 GB/s.
+    - 210 MHz: `results/NVIDIA_L40S/softmax_clocks_low.csv:249`, `:252`, `:261`, `:269`, `:276` → median 242.978 mJ (+31.8%), 1313.4 µs (+89.7%), 408.8 GB/s.
+  - Evidence 3 (command LC1, every re-measured kernel). It prints the cheapest lock; energy and time there vs 900 MHz; whether the repeat ranges separate; GB/s at 900 MHz, the best lock and 210 MHz; energy and time at 210 MHz vs 900 MHz; and median `temp_c_max` at 900 MHz and the best lock: `python -c "import pandas as pd;[print(f[:9],v[:16],(lambda m,b:'best %d dE %+.1f%% dT %+.1f%% %s | GB/s 900 %.0f best %.0f 210 %.0f | 210 dE %+.1f%% dT %+.1f%% | tmax 900 %d best %d'%(b,100*(m.E[b]/m.E[900]-1),100*(m.t[b]/m.t[900]-1),'separate' if g[g.lock==b].energy_per_call_j.max()<g[g.lock==900].energy_per_call_j.min() else 'overlap',m.B[900],m.B[b],m.B[210],100*(m.E[210]/m.E[900]-1),100*(m.t[210]/m.t[900]-1),m.c[900],m.c[b]))(m,m.drop(index=0).E.idxmin())) for f in ['softmax_clocks_low','layernorm_clocks_low','moe_clocks_e8_low','decode_clocks_low','layer_decode_clocks_low'] for d in [pd.read_csv(f'results/NVIDIA_L40S/{f}.csv').assign(lock=lambda x:x.sm_lock_mhz.fillna(0).astype(int))] for v,g in d.groupby('variant',sort=False) for m in [g.groupby('lock').agg(E=('energy_per_call_j','median'),t=('time_per_call_s','median'),B=('achieved_gbps','median'),c=('temp_c_max','median'))]]"`
+  - **Where the minimum sits:** at the lowest clock whose time per call stays within about 2% of 900 MHz, with bandwidth still 765–781 GB/s (S2, S4, L1, L2, L3, LayerNorm torch_fp16). For S6, S7 and LayerNorm torch it is one step below that, at up to +5.1% time and 727–743 GB/s.
+  - **What going lower costs:** below the minimum, time grows faster than power falls. At 210 MHz energy is +6.1% (LayerNorm torch) to +89.4% (softmax torch) above 900 MHz, time +27.6% to +242.9%, and bandwidth drops to 224–615 GB/s.
+  - **S5 is the exception.** It does one warp per row and reaches only 507 GB/s at 900 MHz. Its energy is flat from 450 to 210 MHz (−2.7% to −3.2%) while time grows +4.1% to +15.3%.
+  - Part of each gain is the GPU running cooler at the lower clock (*Below-900 MHz sweep: caveats*).
 
 - **Claim:** For L2-resident shapes (softmax and LayerNorm 128×32768, 16 MB) the energy minimum is at 2100 MHz for every variant (−13.4% to −27.1% vs default, at +8% to +20% time), and 900 MHz always costs more than 2100 MHz because time grows 93–183%.
   - Evidence 1 (LayerNorm L3 128×32768): default `results/NVIDIA_L40S/layernorm_clocks.csv:35` 4.017, `:42` 3.905, `:48` 3.879, `:51` 3.778, `:56` 3.87 (median **3.879 mJ**); 2100 MHz `results/NVIDIA_L40S/layernorm_clocks.csv:96` 2.829, `:98` 2.831, `:106` 2.855, `:114` 2.833, `:118` 2.781 (median **2.831 mJ**) (−27.0%); 900 MHz `results/NVIDIA_L40S/layernorm_clocks.csv:334` 3.37, `:339` 3.288, `:349` 3.253, `:354` 3.25, `:357` 3.241 (median **3.253 mJ**) (−16.1%). Time default `results/NVIDIA_L40S/layernorm_clocks.csv:35` 13.2, `:42` 13.2, `:48` 13.19, `:51` 13.18, `:56` 13.2 (median **13.2 µs**); 2100 MHz `results/NVIDIA_L40S/layernorm_clocks.csv:96` 15.47, `:98` 15.47, `:106` 15.47, `:114` 15.47, `:118` 15.47 (median **15.47 µs**) (+17.2%); 900 MHz `results/NVIDIA_L40S/layernorm_clocks.csv:334` 25.85, `:339` 25.85, `:349` 25.85, `:354` 25.85, `:357` 25.85 (median **25.85 µs**) (+95.8%).
@@ -556,6 +578,15 @@ The per-mix serving table for the real MoE models is under *Batch size, request 
   - Evidence 3 (R6, 256 experts, 262144×256): default `results/NVIDIA_L40S/moe_clocks_e256.csv:11` 139.1, `:23` 136.7, `:29` 136.7, `:37` 139.1, `:51` 136.8 (median **136.8 mJ**); 900 MHz `results/NVIDIA_L40S/moe_clocks_e256.csv:552` 160.1, `:568` 166.9, `:576` 164.4, `:589` 164.9, `:603` 164.9 (median **164.9 mJ**) (+20.5%); time 900 MHz `results/NVIDIA_L40S/moe_clocks_e256.csv:552` 793, `:568` 793, `:576` 793, `:589` 793, `:603` 793 (median **793 µs**) vs default 392.8 µs (+101.9%).
   - Evidence 4 (all MoE sweeps): the clock command above with `moe_clocks`, `moe_clocks_e8`, `moe_clocks_e16`, `moe_clocks_e256`. 8388608×8 at 900: R1 −20.0, R2 −28.1, R4 −27.9, R5 −29.8, R6 −20.7 (R0 +5.6, R3 +27.5); 1048576×64: R3–R6 best lock −0.0 to −1.3 vs default, at 900 +14.0 to +17.5; 262144×256: R3–R6 best lock −0.5 to −1.6 (R5 and R6 cheapest at default), at 900 +14.4 to +20.5.
   - Why: at 64 experts R5 is instruction-heavy (143.7 thread-instructions/element vs 44.4 at 8 experts, `results/NVIDIA_L40S/profile_moe_main.csv:42` vs `:49`) and at default it runs power-capped at a mean SM clock of `results/NVIDIA_L40S/moe_dram.csv:120` 1435, `:126` 1454, `:142` 1453, `:151` 1458, `:161` 1454 (median **1454 MHz**), achieving `results/NVIDIA_L40S/moe_dram.csv:120` 492.9, `:126` 498.8, `:142` 498.7, `:151` 499.9, `:161` 498.3 (median **498.7 GB/s**) vs `results/NVIDIA_L40S/moe_dram.csv:3` 801.9, `:18` 801.8, `:31` 802.1, `:42` 802.1, `:53` 801.3 (median **801.9 GB/s**) at 8 experts (`achieved_gbps` column).
+
+- **Claim:** At 8 experts (8388608×8), going below 900 MHz helps only the two group kernels, and only slightly: R4 saves 1.9% and R5 2.4%, both at 600 MHz (time +0.2% and −1.0%). R2 is flat (−0.6% at 750 MHz, repeats overlap), and R1 and R6 are cheapest at 900 MHz. All of this is measured in the below-900 MHz session against its own 900 MHz rows.
+  - Evidence 1 (R5): 900 MHz `results/NVIDIA_L40S/moe_clocks_e8_low.csv:28`, `:34`, `:37`, `:43`, `:47` → median 129.283 mJ (repeats 127.329–131.923 mJ, a 3.6% spread); 600 MHz `:79`, `:84`, `:90`, `:95`, `:101` → median 126.118 mJ (123.648–126.463 mJ).
+  - Evidence 2 (R6, fp16 I/O, the steepest rise):
+    - 900 MHz: `results/NVIDIA_L40S/moe_clocks_e8_low.csv:29`, `:33`, `:41`, `:45`, `:51` → median 88.381 mJ, 309.9 µs, 758.0 GB/s.
+    - 750 MHz: `results/NVIDIA_L40S/moe_clocks_e8_low.csv:55`, `:57`, `:65`, `:71`, `:76` → median 94.783 mJ (+7.2%), 365.9 µs (+18.1%), 642.0 GB/s.
+  - Evidence 3 (R1): 900 MHz `results/NVIDIA_L40S/moe_clocks_e8_low.csv:30`, `:36`, `:39`, `:44`, `:50` → median 145.965 mJ; 750 MHz `:56`, `:59`, `:64`, `:69`, `:74` → median 148.336 mJ (+1.6%, time +5.2%).
+  - What going lower costs: at 210 MHz energy is +57.1% (R5) to +110.6% (R6) above 900 MHz, and time +150.8% to +314.9% (command LC1).
+  - Re-measured anchors: in this session 900 MHz saves 16.8–26.1% vs default for these five kernels. That is 2.7–3.7 points less than the 20.0–29.8% above (anchor drift, *Below-900 MHz sweep: caveats*).
 
 - **Claim:** Locked clocks expose instruction savings that the power cap hides at default: at softmax 16384×4096, S7 (fast exp) uses 3.4% less energy than S3 at default but 7.3–8.0% less at every locked clock, at the same time per call.
   - Evidence 1: default S3 `results/NVIDIA_L40S/softmax_clocks.csv:6` 242.3, `:14` 242.2, `:33` 242.2, `:45` 242.4, `:50` 242.3 (median **242.3 mJ**) (all five rows flagged `SwPowerCap`, ~349.6 W) vs S7 `results/NVIDIA_L40S/softmax_clocks.csv:3` 234.2, `:18` 231.1, `:31` 237.5, `:42` 232.2, `:53` 234 (median **234 mJ**); 900 MHz S3 `results/NVIDIA_L40S/softmax_clocks.csv:540` 181.2, `:543` 182.3, `:559` 183.7, `:565` 184.1, `:582` 183.7 (median **183.7 mJ**) vs S7 `results/NVIDIA_L40S/softmax_clocks.csv:542` 167.9, `:545` 168.8, `:562` 169.1, `:572` 170.8, `:577` 170.5 (median **169.1 mJ**) (−7.9%).
@@ -571,7 +602,7 @@ The per-mix serving table for the real MoE models is under *Batch size, request 
 
 ### Decode: SM clock lock (decode)
 
-- **Claim:** For the DRAM-bound fp16 decode kernel, energy falls steadily as the SM clock is lowered. The energy minimum is at the lowest clock tested.
+- **Claim:** For the DRAM-bound fp16 decode kernel, energy falls steadily as the SM clock is lowered from default to 900 MHz, the lowest clock in this sweep. A later sweep below 900 MHz (next claim) puts D4's minimum at 900 MHz itself.
   - keb D4, L=16k: 448.2 mJ at default → 353.8 (2100 MHz, −21.1%, +0.1% time) → 328.9 (1200, −26.6%, +1.3%) → 324.5 mJ (900, −27.6%, +4.8%).
   - Most of the saving comes just from leaving the power-capped default (~2.5 GHz at 349 W) for any lock: bandwidth is unchanged.
   - Evidence 1 (keb medians, `experiments/final_results/l40s_keb/decode_clk.log`):
@@ -594,6 +625,26 @@ The per-mix serving table for the real MoE models is under *Batch size, request 
     - keb ncu at ~2518 MHz: `pct_peak_dram_bw` 96.8, `issue_active_pct` 14.2 (`experiments/final_results/l40s_keb/ncu/profile_decode.csv:6`).
   - Evidence 3 (own harness agrees in direction): `experiments/final_results/l40s_final/decode_clk/results_decode_clk.csv` D4 native gives 335.722 mJ at 2100 (`:2`), 330.091 (`:10`), 323.797 (`:18`), 318.605 (`:26`), and 312.537 mJ at 900 (`:34`). Time is 1286.7 → 1345.48 µs. 2100→900 is −6.9% energy and +4.6% time; keb gives −8.3% and +4.7% for the same step.
     - Own Oct also agrees. D4 L=16k default rows are `experiments/energy_knobs_decode/results/results_decode.csv:16` 434.76, `:87` 434.023, `:38` 433.418, `:109` 434.664 (median 434.34). At 1500 MHz: `:50` 332.167, `:51` 326.866, `:121` 326.341, `:122` 323.92 (median 326.60, −24.8%, +0.8% time). At 900 MHz: `:63` 321.222, `:64` 317.789, `:134` 319.455, `:135` 321.82 (median 320.34, −26.2%, +6.2% time).
+  - Re-measured anchors (below-900 MHz session):
+    - D4: 900 MHz saves 24.0% vs default (default `results/NVIDIA_L40S/decode_clocks_low.csv:2`, `:7`, `:10` → median 448.538 mJ; 900 MHz `:13`, `:14`, `:17` → median 340.898 mJ). That is 3.6 points less than the 27.6% above.
+    - D6 and SDPA: −24.8% and −25.0%, 3.4 and 3.8 points less.
+    - The 900 MHz rows ran 9–10 °C hotter in that session (anchor drift, *Below-900 MHz sweep: caveats*).
+- **Claim:** Below 900 MHz (re-measured at B=16, L=16k, GQA, keb harness, against the same session's 900 MHz rows), the fp16 decode minimum stays at 900 MHz for D4.
+  - D6 (two loads in flight) is flat down to 750 MHz.
+  - PyTorch SDPA, which keeps its bandwidth down to 600 MHz, saves 4.1% there.
+  - Evidence 1 (D4):
+    - 900 MHz: 340.898 mJ, 1345.2 µs, 798.2 GB/s (rows above).
+    - 750 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:22`, `:23`, `:28` → median 358.536 mJ (+5.2%), 1484.2 µs (+10.3%), 723.5 GB/s.
+    - 210 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:57`, `:61`, `:63` → median 655.458 mJ (+92.3%), 4732.9 µs (+251.8%), 226.9 GB/s.
+  - Evidence 2 (D6, flat):
+    - 900 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:11`, `:15`, `:19` → median 337.952 mJ, 819.6 GB/s.
+    - 750 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:20`, `:25`, `:26` → median 337.383 mJ (−0.2%), 1337.7 µs (+2.1%), 802.7 GB/s. The repeats overlap: 337.181–337.664 mJ against 337.660–338.105 mJ at 900 MHz.
+  - Evidence 3 (torch SDPA, real gain):
+    - 900 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:12`, `:16`, `:18` → median 330.508 mJ, 816.0 GB/s.
+    - 600 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:30`, `:34`, `:37` → median 316.978 mJ (−4.1%), 1303.9 µs (−0.9%), 823.5 GB/s.
+    - 450 MHz: `results/NVIDIA_L40S/decode_clocks_low.csv:38`, `:43`, `:44` → median 335.994 mJ (+1.7%), 1545.5 µs (+17.5%), 694.7 GB/s.
+  - What going lower costs: at 210 MHz energy is +42.3% (SDPA) to +92.3% (D4) above 900 MHz, and time +151.0% to +251.8% (command LC1 in *Row ops: SM clock locks*).
+  - Why: this fits the profile counts above. SDPA issues 3.5× fewer warp instructions than D4 (`experiments/final_results/l40s_keb/ncu/profile_decode.csv:14` 74.6 M vs `:6` 258.9 M), and D6 keeps two loads in flight per lane. Both hold DRAM bandwidth at lower SM clocks than D4, whose bandwidth already falls from 798 to 724 GB/s at 750 MHz.
 - **Claim:** The clock-lock saving needs a kernel that already saturates DRAM. The fp8 kernels and the non-GQA D2 lose bandwidth at low clocks, so their energy minimum is at a high clock:
   - D5 is best at 2100 MHz (−7.4%); at 900 MHz it uses +11.7% energy and +82% time.
   - D7 is best at 1800 MHz (−6.2%).
@@ -615,6 +666,30 @@ The per-mix serving table for the real MoE models is under *Batch size, request 
   - Evidence 3 (why decode: the attention kernel keeps its time): `experiments/transformer_layer/results/results_block_kernels.csv:104` attention_D4 default 1274.34 µs, 349.42 mJ, 274.2 W at 2520 MHz vs `:716` at 1200 MHz 1278.35 µs, 261.042 mJ, 204.2 W (-25.3% energy, +0.3% time). Decode layer at default is not power-capped: `experiments/final_results/l40s_final/layer_fused/results_layer_best_d6.csv:8` 295.636 W, 2520 MHz, throttle_mask 0.
   - Evidence 4 (prefill, keb, same session): `experiments/final_results/l40s_keb/layer_clk_2_layer_clk.csv` default median of `:2` 6.81987, `:3` 6.93178, `:4` 7.03552 = 6.93178 J; 1800 MHz median of `:5` 6.88821, `:6` 6.89791, `:7` 7.02076 = 6.89791 J (-0.5%); 1500 MHz median of `:8` 6.99755, `:9` 6.99537, `:10` 6.99202 = 6.99537 J (+0.9%); 1200 MHz median of `:11` 7.11115, `:12` 6.96940, `:13` 6.97187 = 6.97187 J (+0.6%). All locked rows show sm_mhz_mean 1134-1148 MHz and the flag `sm_clock_off_lock` (the cap keeps the clock below the lock).
   - Evidence 5 (prefill, own harness): `experiments/transformer_layer/results/results_block.csv:2` default 6987.84 mJ, 19889 µs vs `:44` 1500 MHz 6817.53 mJ (-2.4%) and `:58` 1200 MHz 6691.67 mJ, 19380 µs (-4.2%, -2.6% time); `:72` 900 MHz 6957.06 mJ but 24757.9 µs (+24.5% time). Direction disagrees with keb (see Caveats).
+
+- **Claim:** Below 900 MHz the decode layer's minimum is at 900 MHz, but energy is flat from 1200 to 750 MHz, within 0.9% of 900 MHz. This was re-measured on the decode layer (16 sequences × KV 4096, keb harness) in one session with default, 1200 and 900 MHz anchors.
+  - Going lower costs energy: 600 MHz is +2.8% to +3.3% for +10.0% to +10.5% time, and 210 MHz is +46.4% to +59.3% for +106.5% to +130.8%.
+  - In this session 900 MHz saves 24.1% (D4) and 23.9% (D6) against default clocks, for 7.2–7.3% more time.
+  - Evidence 1 (D4):
+    - default: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:2`, `:4`, `:7` → median 514.591 mJ, 1731.3 µs;
+    - 1200 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:9`, `:10`, `:12` → median 394.254 mJ (+0.9% vs 900 MHz), 1804.5 µs;
+    - 900 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:15`, `:16`, `:19` → median 390.637 mJ, 1857.2 µs;
+    - 750 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:21`, `:22`, `:24` → median 391.510 mJ (+0.2%), 1917.8 µs (+3.3%);
+    - 600 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:27`, `:29`, `:30` → median 403.384 mJ (+3.3%), 2052.7 µs (+10.5%);
+    - 210 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:44`, `:47`, `:49` → median 622.419 mJ (+59.3%), 4286.6 µs (+130.8%).
+  - Evidence 2 (D6):
+    - default: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:3`, `:5`, `:6` → median 506.697 mJ;
+    - 1200 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:8`, `:11`, `:13` → median 388.460 mJ (+0.7%);
+    - 900 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:14`, `:17`, `:18` → median 385.838 mJ (repeats 385.121–392.239 mJ);
+    - 750 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:20`, `:23`, `:25` → median 385.984 mJ (+0.0%);
+    - 600 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:26`, `:28`, `:31` → median 396.746 mJ (+2.8%);
+    - 210 MHz: `results/NVIDIA_L40S/layer_decode_clocks_low.csv:45`, `:46`, `:48` → median 564.974 mJ (+46.4%).
+  - **One flat bottom from 1200 to 750 MHz.** The 1200-vs-900 MHz difference (+0.7% to +0.9%) is inside the D6 900 MHz repeat spread (1.8%). D4 power falls from 297.2 W at default to 218.5 W at 1200 MHz and 210.3 W at 900 MHz, but below 750 MHz time grows faster than power falls.
+  - **The `launch_bound` flags** on the 600–1200 MHz rows are a probe artefact and do not affect energy or time (*Below-900 MHz sweep: caveats*).
+  - **Default rows drifted up.** This session's default rows are 6.0% (D4) and 6.9% (D6) above the earlier keb sweep's.
+    - Earlier D4 default: `experiments/final_results/l40s_keb/layer_clk_1_layer_clk.csv:2`, `:7`, `:10` → median 0.485482 J. Earlier D6 default: `:4`, `:5`, `:8` → median 0.473816 J.
+    - The decode layer runs below the power cap at default, so its energy moves with temperature (*Temperature and heat soak*).
+    - So this session's 1200 MHz saving vs default is 23.4% (D4: 394.254 vs 514.591 mJ), larger than the earlier sweep's 19.8%.
 
 ### Transformer layer: Per-kernel clock vs one clock for the layer (composed from per-kernel measurements, not run as a layer)
 
@@ -673,6 +748,14 @@ The per-mix serving table for the real MoE models is under *Batch size, request 
     - Measured: Granite prompt −9.4 / −7.2 / −16.1, chat −1.7 / −7.8 / −13.2, gen −6.7 / −12.6 / −16.1; OLMoE prompt −9.4 / −8.5 / −8.5, chat −9.4 / −12.5 / −14.9, gen −7.8 / −11.3 / −14.0.
   - Why: the missed decode slowdown (*Energy model accuracy → End-to-end serving test*) makes low clocks look almost as fast as high ones, so the prediction flattens the energy curve below 1800 MHz.
   - Contrast: on the synthetic transformer layer the same model picked 900 MHz for decode, which was right there. On these models it never picks 900 MHz, but it still lands at 1200–1500 MHz instead of 1800.
+
+### Memory clock
+
+- **Claim:** The memory clock is not a knob on this L40S, so no memory-clock setting was tested. The GPU supports only two memory clocks:
+  - 9001 MHz, with every SM clock from 2520 MHz down to 210 MHz;
+  - 405 MHz, only with SM clocks of 405 MHz and below.
+  - Evidence 1: `results/NVIDIA_L40S/supported_clocks.txt:13` "Memory : 9001 MHz" is followed by SM ("Graphics") clocks from 2520 MHz (`:14`) to 210 MHz (`:168`). `results/NVIDIA_L40S/supported_clocks.txt:169` "Memory : 405 MHz" is followed only by SM clocks from 405 MHz (`:170`) to 210 MHz (`:183`).
+  - Evidence 2: every row of the below-900 MHz sweep ran at 9001 MHz (`mem_mhz_min` = `mem_mhz_max` = 9001 in all 741 rows, command LC0 above).
 
 ## 8. Clock switching cost
 
@@ -1056,7 +1139,8 @@ Every row-op measurement replays the kernel from CUDA graphs; no run with graphs
 ### Row ops: launch overhead
 
 - **Claim:** Launch overhead is negligible: host time per call is at most 0.15% of GPU time per call in all 4970 ok rows, no row is flagged `launch_bound` (or `GpuIdle`, `other_gpu_processes`), and every row was replayed from CUDA graphs (`graph_calls` 1–249). No `--no-graph` run exists, so the graph-vs-no-graph effect is not measured.
-  - Evidence: `python -c "import pandas as pd,glob; fs=sorted(glob.glob('results/NVIDIA_L40S/[slm]*.csv')); d=pd.concat([pd.read_csv(f) for f in fs]); d=d[d.status=='ok']; fl=d['flags'].fillna(''); print(len(d), (d.host_s_per_call/d.time_per_call_s).max(), fl.str.contains('launch_bound').sum(), fl.str.contains('GpuIdle').sum(), fl.str.contains('other_gpu').sum(), d.graph_calls.min(), d.graph_calls.max())"` → `4970 0.001456… 0 0 0 1.0 249.0` (rows, max host/GPU time ratio, launch_bound, GpuIdle, other_gpu_processes, min/max graph_calls); max at `results/NVIDIA_L40S/moe_clocks_e8.csv:388` (torch 524288×8 at 1500 MHz: `results/NVIDIA_L40S/moe_clocks_e8.csv:388` 1334, `:398` 1334, `:415` 1334, `:429` 1334, `:440` 1334 (median **1334 µs**)).
+  - Evidence: `python -c "import pandas as pd,glob; fs=[f for f in sorted(glob.glob('results/NVIDIA_L40S/[slm]*.csv')) if not f.endswith('_low.csv')]; d=pd.concat([pd.read_csv(f) for f in fs]); d=d[d.status=='ok']; fl=d['flags'].fillna(''); print(len(d), (d.host_s_per_call/d.time_per_call_s).max(), fl.str.contains('launch_bound').sum(), fl.str.contains('GpuIdle').sum(), fl.str.contains('other_gpu').sum(), d.graph_calls.min(), d.graph_calls.max())"` → `4970 0.001456… 0 0 0 1.0 249.0` (rows, max host/GPU time ratio, launch_bound, GpuIdle, other_gpu_processes, min/max graph_calls); max at `results/NVIDIA_L40S/moe_clocks_e8.csv:388` (torch 524288×8 at 1500 MHz: `results/NVIDIA_L40S/moe_clocks_e8.csv:388` 1334, `:398` 1334, `:415` 1334, `:429` 1334, `:440` 1334 (median **1334 µs**)).
+  - The below-900 MHz files (`*_low.csv`) are left out of that command and checked on their own. Their 693 row-op and decode rows have a largest host/GPU time ratio of 0.00145 and no `launch_bound` flag: `python -c "import pandas as pd,glob;d=pd.concat([pd.read_csv(f) for f in sorted(glob.glob('results/NVIDIA_L40S/*_low.csv')) if 'layer_decode' not in f]);print(len(d),(d.host_s_per_call/d.time_per_call_s).max(),d['flags'].fillna('').str.contains('launch_bound').sum())"`. The decode-layer file's 24 `launch_bound` rows at 600–1200 MHz are a probe artefact (*Below-900 MHz sweep: caveats*).
 
 ## 17. GPU generation (L40S vs RTX PRO 5000)
 
@@ -1505,13 +1589,30 @@ Setup: the main energy-model fit, which has never seen these models, predicts ev
 - **Claim:** A 300 W limit leaves layer decode almost unchanged: +1.2% energy, +0.1% time (sum of kernels), or +2.9% / +0.05% for the whole layer. Decode draws only about 289 W at 350 W.
   - Evidence: `experiments/transformer_layer/results/results_block_pl350.csv:5` (500.215 mJ, 288.92 W), `experiments/transformer_layer/results/results_block_pl300.csv:5` (514.801 mJ); kernel sums from the power-limit command above.
 
+### Below-900 MHz sweep: little or no effect
+
+- **Claim:** For 4 of the 23 re-measured kernels, going below 900 MHz is flat, within 1% of that session's 900 MHz rows:
+  - softmax S3: −0.8% at 600 MHz;
+  - softmax S8: −0.9% at 600 MHz;
+  - MoE R2: −0.6% at 750 MHz;
+  - decode D6: −0.2% at 750 MHz.
+
+  The decode layer is flat from 1200 to 750 MHz (+0.9% to 0.0% vs 900 MHz).
+  - Evidence: command LC1 (*SM clock locks → Row ops*) and the rows quoted in the Row ops, Decode and Transformer layer clock-lock claims of §7.
+
 ## 21. Caveats
 
 ### Row ops: caveats
 
 - **The power cap confounds default-clock comparisons.** When both kernels are capped, energy ≈ 350 W × time, so instruction savings vanish (S7 vs S3: −3.4% at default vs −7.9% at 900 MHz). MoE rows are capped almost everywhere at default (213/220 DRAM, 190/220 L2), and at 1500–2100 MHz the MoE locks did not hold (`sm_clock_off_lock`, e.g. R5 1048576×64 at "2100 MHz" ran at ~1450 MHz, `results/NVIDIA_L40S/moe_clocks.csv:121`, `:124`, `:142`, `:153`, `:160`). Clock-sweep claims for MoE above 1500 MHz describe a capped GPU, not the nominal clock.
 - **Clock and temperature are confounded.** Locked-clock runs started cooler: median `temp_c_start` 74 °C at default vs 62 °C at 900 MHz (softmax 16384×4096), 69.5 vs 43 °C (softmax 128×32768), 73 vs 57 °C and 64 vs 38 °C (LayerNorm), 75 vs 49–62 °C (MoE) (`python -c "import pandas as pd; d=pd.read_csv('results/NVIDIA_L40S/softmax_clocks.csv'); d=d[d.status=='ok']; d['lock']=d.sm_lock_mhz.fillna(0); print(d.groupby(['M','N','lock']).temp_c_start.median().unstack('lock'))"`, same for the other clock files). At the 0.37%/°C measured at 1500 MHz on one kernel (`results/NVIDIA_L40S/check_temperature.txt:43`), a 12–26 °C difference could account for roughly 4–10 percentage points of the low-clock savings (extrapolation, not measured).
-- **Not measured:** bf16 (only `float32`/`float16` in every CSV); block sizes other than 256 (every custom variant is `/b256`; `profile_*_blocks.csv` has counters only, no energy); power-limit sweeps (`power_limit_w` is 350 or empty in every row); CUDA graphs off.
+- **Not measured:**
+  - bf16: only `float32` and `float16` appear in every CSV.
+  - Block sizes other than 256: every custom variant is `/b256`, and `profile_*_blocks.csv` has counters only, no energy.
+  - Power-limit sweeps: `power_limit_w` is 350 or empty in every row.
+  - CUDA graphs off.
+  - Memory-clock locks: the L40S supports only 9001 and 405 MHz (*Memory clock*).
+  - SM clocks below 900 MHz for any shape other than DRAM-sized softmax/LayerNorm (16384×4096) and MoE at 8 experts (8388608×8). Only the kernels that were cheapest at 900 MHz were re-measured lower (*Below-900 MHz sweep*).
 - **S6 cannot run N ≥ 16384 at block 256**: `results/NVIDIA_L40S/softmax_dram.csv:112`, `:163`; `results/NVIDIA_L40S/softmax_l2.csv:112`, `:163`; `results/NVIDIA_L40S/softmax_clocks.csv:57`, `:163`, `:269`, `:375`, `:481`, `:587` (`skipped`, "kernel can't run N=… with block=256"). No `failed` rows anywhere.
 - **Expert count and top-k are confounded** (k = 2, 4, 8, 8 for 8, 16, 64, 256 experts, `keb/workloads/moe.py` `topk()`), and expert count also changes the token count M at fixed bytes.
 - **Different code/builds across MoE files.** `moe_dram`/`moe_l2`/`moe_clocks` were run at commit 881430c (kernel build 5300969327fe), `moe_clocks_e8/e16/e256` and `moe_fusion` at 6902615 (build 15fa664cf413) (`git`/`kernel_build` columns, e.g. `results/NVIDIA_L40S/moe_dram.csv:2` vs `results/NVIDIA_L40S/moe_fusion.csv:2`); softmax/LayerNorm at dea7fd1. Compare within a file; e.g. R5 8388608×8 is 174.9 mJ in `results/NVIDIA_L40S/moe_dram.csv` and 175.5 mJ in `results/NVIDIA_L40S/moe_fusion.csv`.
@@ -1568,7 +1669,12 @@ Setup: the main energy-model fit, which has never seen these models, predicts ev
   - Oct block-to-block differences (same configuration, two blocks of rows) are up to 3.4%: D4 sms=142 at 900 MHz is 309.781 mJ at `experiments/energy_knobs_decode/results/results_decode.csv:72` vs 320.776 mJ at `:143`.
   - Many keb fp8 rows carry the `sm_clock_drift` flag. No rows failed: all `pass`=1 and all keb `status`=ok.
 - **Unreliable clock readings in the knobs run.** Some power-limit rows report `sm_mhz` of 210, 348 or 516 MHz (`experiments/energy_knobs_decode/results/knobs/rows_pl200.csv:5`, `experiments/energy_knobs_decode/results/knobs/rows_pl150.csv:2`, `:6`) while running at normal bandwidth. These are single NVML samples, so do not quote them.
-- **Not measured.** Decode under power limits, the energy cost of a clock switch, and clock changes by any route other than `nvidia-smi`.
+- **Not measured:**
+  - decode under power limits;
+  - the energy cost of a clock switch;
+  - clock changes by any route other than `nvidia-smi`;
+  - memory-clock locks: the L40S supports only 9001 and 405 MHz (*Memory clock*);
+  - SM clocks below 900 MHz for the fp8 rungs (D5, D7), MHA, other KV lengths and B=1. The below-900 MHz sweep covered D4, D6 and torch SDPA at B=16, L=16k only.
 - **Predictor files present but not used.** `experiments/rigor_checks/rigor/predict_cap.py`, `experiments/rigor_checks/rigor/model_test.py`, `experiments/rigor_checks/rigor/ci.py` and `experiments/rigor_checks/final_figures/model.json` (a fitted power model, e.g. `"model_median_err_pct": 1.056…`). Their figures would be (PREDICTED), and no decode claim above relies on them. `experiments/rigor_checks/rigor/ci.py` prints D7-vs-D4 confidence intervals but saves no output file.
 
 ### Transformer layer: caveats
@@ -1636,6 +1742,30 @@ Setup: the main energy-model fit, which has never seen these models, predicts ev
 - **End-to-end test, what is fitted:** Granite's decode time at default clocks is fitted, not predicted. The CPU term is chosen so that it matches exactly (`experiments/moe_model/results/predict_serve.csv:7`, `:17`, `:27`). Every locked-clock number, every prefill number and every OLMoE number is a prediction.
 - **End-to-end test, prompt-mix noise:** the measured side has 3 rounds per setting, and the prompt mix's decode is the noisiest (see *Serving noise* above). Granite prompt's measured decode step costs 4.0205 J at 1500 MHz and 4.0559 J at 1200 MHz (`experiments/moe_model/results/predict_serve.csv:9`, `:10`), more than the 3.1428 J at 1800 MHz (`:8`) and close to default's 4.1341 J (`:7`). So the prompt-mix regrets (10.5% Granite, 1.0% OLMoE) carry that noise.
 - **End-to-end test, scope:** one decode step is profiled per (model, mix), and a batch is extrapolated as one prefill plus G−1 identical decode steps (`experiments/moe_model/predict_serve.py:148-161`). The clock picks are scored on the five measured settings only (default, 1800, 1500, 1200, 900 MHz).
+
+### Below-900 MHz sweep: caveats
+
+- **Anchor drift between sessions.** The below-900 sweep's 900 MHz anchors are 3.7% to 7.2% above the earlier sweeps' 900 MHz medians for the same 21 kernels.
+  - **Default rows.** 14 of the 21 default rows are within ±1% of the earlier sweep. The other 7 drifted +2.6% to +4.7%: softmax S5, S7 and torch, and LayerNorm L1, L2, L3 and torch. These ran entirely or partly below the power cap at default (0 or 4 of 5 rows flagged `SwPowerCap`). Where default rows sit at the 350 W cap, energy ≈ 350 W × time, so temperature does not move it. MoE R5 and decode SDPA also ran mostly below the cap at default and did not drift.
+  - **Temperature at 900 MHz.** The GPU ran 6–10 °C hotter this time: median `temp_c_max` 66–73 °C against 56–64 °C. In the earlier row-op sweeps the 900 MHz temperature was still rising across the 5 repeats, by 3–8 °C. Now it moves at most 2 °C. Example, LayerNorm L1 at 900 MHz:
+    - earlier: 56, 56, 57, 59 and 59 °C (`results/NVIDIA_L40S/layernorm_clocks.csv:304`, `:309`, `:317`, `:321`, `:329`);
+    - now: 67 °C in all five repeats (`results/NVIDIA_L40S/layernorm_clocks_low.csv:27`, `:32`, `:40`, `:46`, `:49`).
+  - **Effect on the 900-vs-default saving.** It is 2.4–4.3 points smaller in this session for 18 of the 21 kernels. Example, softmax S2: −23.9% now (default `results/NVIDIA_L40S/softmax_clocks_low.csv:3`, `:10`, `:22`, `:33`, `:36` → median 242.196 mJ; 900 MHz `:44`, `:50`, `:62`, `:69`, `:78` → median 184.361 mJ). Before it was −27.3% (default `results/NVIDIA_L40S/softmax_clocks.csv:9`, `:19`, `:25`, `:35`, `:54` → median 242.226 mJ; 900 MHz `:541`, `:547`, `:563`, `:567`, `:586` → median 176.111 mJ). For softmax S5, S7 and torch the saving is within 1.4 points, because their default rows drifted too.
+  - So the 900-vs-default savings quoted from the earlier sweeps in §7 carry a session effect of about 3–4 points.
+  - Evidence (command LC2, every kernel): `python -c "import pandas as pd;[print(n[:9],v[:16],'default %+.1f%% (SwPowerCap %d/%d), 900 %+.1f%% | 900 vs default now %+.1f%% before %+.1f%% | tmax 900 now %d before %d | by repeat now %s before %s'%(100*(e(x,0)/e(y,0)-1),x.get_group(0)['flags'].fillna('').str.contains('SwPowerCap').sum(),len(x.get_group(0)),100*(e(x,900)/e(y,900)-1),100*(e(x,900)/e(x,0)-1),100*(e(y,900)/e(y,0)-1),x.get_group(900).temp_c_max.median(),y.get_group(900).temp_c_max.median(),list(x.get_group(900).sort_values('repeat').temp_c_max.astype(int)),list(y.get_group(900).sort_values('repeat').temp_c_max.astype(int)))) for n,o in [('softmax_clocks_low','results/NVIDIA_L40S/softmax_clocks.csv'),('layernorm_clocks_low','results/NVIDIA_L40S/layernorm_clocks.csv'),('moe_clocks_e8_low','results/NVIDIA_L40S/moe_clocks_e8.csv'),('decode_clocks_low','experiments/final_results/l40s_keb/decode_clk_1_decode_clk.csv')] for a,b in [(pd.read_csv(f'results/NVIDIA_L40S/{n}.csv'),pd.read_csv(o))] for a,b in [(a.assign(lock=a.sm_lock_mhz.fillna(0).astype(int)),b[(b.M==a.M.iloc[0])&(b.N==a.N.iloc[0])&(b.status=='ok')].assign(lock=lambda z:z.sm_lock_mhz.fillna(0).astype(int)))] for e in [lambda g,k:g.get_group(k).energy_per_call_j.median()] for v in a.variant.unique() for x,y in [(a[a.variant==v].groupby('lock'),b[b.variant==v].groupby('lock'))]]"`
+- **Part of the below-900 MHz saving is the GPU running cooler.** At the best clock the median `temp_c_max` was lower than at 900 MHz:
+  - 2–7 °C lower for 11 of the 13 kernels with a real gain. Example, LayerNorm L1: 67 °C at 900 MHz (`results/NVIDIA_L40S/layernorm_clocks_low.csv:27`, `:32`, `:40`, `:46`, `:49`) against 63 °C at 600 MHz (`:78`, `:82`, `:88`, `:96`, `:97`).
+  - 10 °C lower for softmax S7 at 300 MHz and 17 °C lower for S5 at 210 MHz (command LC1, last two columns).
+  - Once the GPU settles, that cooling is real. But the L40S has no fan of its own (`experiments/final_results/l40s_final/probe/nvidia-smi-q.txt:96` Fan Speed N/A) and is cooled by the server's airflow. So the size of the gain depends on the server, and where the minimum lies carries over better than how big it is.
+  - At the +0.37% energy per °C measured at 1500 MHz (*Temperature and heat soak*), 2–7 °C would account for roughly 0.7–2.6 points of the 1.3–6.2% gains (derived, one-kernel extrapolation).
+- **The `launch_bound` flags on the decode layer at 600–1200 MHz are a false alarm.** Energy and time are not affected, and the decode layer should not be described as launch-bound.
+  - All 24 decode-layer rows at 600, 750, 900 and 1200 MHz carry the flag. Their `host_s_per_call` is 1.794 ms at 1200 MHz (`results/NVIDIA_L40S/layer_decode_clocks_low.csv:9`) and grows as the clock falls, to 3.521 ms at 600 MHz (`:27`).
+  - At 450 MHz and below it reads 27–28 µs and the rows are not flagged (`results/NVIDIA_L40S/layer_decode_clocks_low.csv:32` 450 MHz, `:44` 210 MHz). At default it is 1.021 ms (`:2`).
+  - The CPU cost of a launch cannot depend on the GPU's SM clock, so keb's host-time probe is waiting on the GPU in that range.
+  - The earlier layer sweep has the same flag at 1200 MHz (`experiments/final_results/l40s_keb/layer_clk_1_layer_clk.csv:31`, 1.794 ms) and 1500 MHz (`:22`, 1.492 ms), but not at 1800 MHz (`:13`, 1.294 ms).
+  - Energy and time per call change smoothly across the flagged and unflagged clocks: D4 takes 2052.7 µs at 600 MHz (flagged) and 2303.6 µs at 450 MHz (not flagged); see *Transformer layer: One SM clock for the whole layer*.
+  - Evidence (command LC3): `python -c "import pandas as pd;[print(f,d[d.variant.isin(['D4_gqa','D6_unroll2'])].assign(lock=d.sm_lock_mhz.fillna(0).astype(int),lb=d['flags'].fillna('').str.contains('launch_bound')).groupby('lock').agg(host_ms=('host_s_per_call',lambda x:round(x.median()*1e3,3)),gpu_us=('time_per_call_s',lambda x:round(x.median()*1e6,1)),launch_bound=('lb','sum'),rows=('lb','size')).to_string()) for f in ['results/NVIDIA_L40S/layer_decode_clocks_low.csv','experiments/final_results/l40s_keb/layer_clk_1_layer_clk.csv'] for d in [pd.read_csv(f)]]"`
+- **Scope.** Only kernels that were cheapest at 900 MHz were re-measured, all at DRAM-sized shapes, plus the decode layer. Kernels whose earlier minimum was at 1200 MHz or above were not re-measured: L2-resident row ops, MoE at 64 and 256 experts, fp8 decode, attention and the prefill layer. Each kernel's below-900 MHz minimum comes from one session with 3–5 repeats per clock.
 
 ## Appendix: per-area setup and step definitions
 
@@ -1713,4 +1843,17 @@ Conventions
 - In `results/NVIDIA_L40S/energy_model.csv`, the **predicted** columns are `capped_pred, f_pred, time_pred_s, power_pred_w, energy_pred_j` and the derived `energy_err_%`. The **measured** columns are `capped, f_meas, time_s, power_w, energy_j`. Each row is a leave-one-workload-out prediction: the model was fitted without the row's workload (script lines `:583-630`). There are 1,325 rows; data starts at line `:2`, so line = pandas index + 2 (checked: `wc -l` = 1326).
 - In `results/NVIDIA_L40S/clock_prediction_*.csv`, `roofline_opt`, `serial_opt` and `*_time_err_%` are **PREDICTED**. `measured_opt` is measured. `*_regret_%` is the measured energy at the predicted clock against the measured best.
 - Commands run from the repo root with system `python` (pandas 2.2.2). I ran each one and the output matched what is quoted here.
+
+### Below-900 MHz sweep
+
+**Below-900 MHz sweep.** One session (`results/NVIDIA_L40S/low_clocks.log` is the run's output), kernel-energy-bench harness. It re-measured the 21 kernels that were cheapest at 900 MHz in the earlier sweeps:
+- softmax S2–S8 and torch, and LayerNorm L1–L3, torch and torch_fp16, at 16384×4096 (`results/NVIDIA_L40S/softmax_clocks_low.csv`, `results/NVIDIA_L40S/layernorm_clocks_low.csv`);
+- MoE routing R1, R2 and R4–R6 at 8388608×8 (`results/NVIDIA_L40S/moe_clocks_e8_low.csv`);
+- decode D4, D6 and torch SDPA at B=16, L=16k (`results/NVIDIA_L40S/decode_clocks_low.csv`).
+
+It also measured the decode layer (D4 and D6, 16 sequences × KV 4096, `results/NVIDIA_L40S/layer_decode_clocks_low.csv`).
+
+Every kernel ran at default, 900, 750, 600, 450, 300 and 210 MHz; the decode layer also ran at 1200 MHz. Default and 900 MHz are same-session anchors, and new clocks are compared with them. Row ops have 5 repeats per clock; decode and the layer have 3.
+
+All 741 rows are `ok` and no row carries `sm_clock_off_lock`. `mem_mhz_min` and `mem_mhz_max` are 9001 MHz and `power_limit_w` is 350 W in every row (command LC0: `python -c "import pandas as pd,glob;d=pd.concat([pd.read_csv(f) for f in sorted(glob.glob('results/NVIDIA_L40S/*_low.csv'))]);fl=d['flags'].fillna('');print(len(d),(d.status=='ok').sum(),fl.str.contains('sm_clock_off_lock').sum(),d.mem_mhz_min.min(),d.mem_mhz_max.max(),d.power_limit_w.unique())"` → `741 741 0 9001 9001 [350.]`).
 
