@@ -1,0 +1,123 @@
+GPU: NVIDIA RTX PRO 5000 Blackwell (sm_120), L2 = 98304 KB, SMs = 110
+
+=== dist=normal  N=32 C=64 H=56 W=56 K=64  (x 25.7 MB, w 0.15 MB, y 25.7 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  skip cudnn_winograd               block=0    (unsupported for this shape)
+  check C0_naive_direct              block=128  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C0_naive_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=1.884e-06 mean_abs=2.034e-07 max_rel=4.138e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=4.564e-06 mean_abs=2.952e-07 max_rel=1.002e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.348e-06 mean_abs=2.056e-07 max_rel=2.960e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.378e-06 mean_abs=2.052e-07 max_rel=3.026e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=3.644e-05 mean_abs=1.004e-06 max_rel=8.003e-06 tol=1e-03  PASS
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
+  C0_naive_direct              all          256         nan         nan         nan      nan      nan       nan
+  C1_tiled_direct              all          256         nan         nan         nan      nan      nan       nan
+  C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
+  C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
+  C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
+
+=== dist=normal  N=32 C=128 H=28 W=28 K=128  (x 12.8 MB, w 0.59 MB, y 12.8 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  skip cudnn_winograd               block=0    (unsupported for this shape)
+  check C0_naive_direct              block=128  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C0_naive_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=2.009e-06 mean_abs=2.702e-07 max_rel=4.127e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=5.772e-06 mean_abs=4.038e-07 max_rel=1.186e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.451e-06 mean_abs=2.418e-07 max_rel=2.981e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.451e-06 mean_abs=2.418e-07 max_rel=2.981e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.202e-05 mean_abs=1.328e-06 max_rel=8.634e-06 tol=1e-03  PASS
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
+  C0_naive_direct              all          256         nan         nan         nan      nan      nan       nan
+  C1_tiled_direct              all          256         nan         nan         nan      nan      nan       nan
+  C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
+  C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
+  C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
+
+=== dist=normal  N=32 C=256 H=14 W=14 K=256  (x 6.4 MB, w 2.36 MB, y 6.4 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  skip cudnn_winograd               block=0    (unsupported for this shape)
+  check C0_naive_direct              block=128  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C0_naive_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=2.780e-06 mean_abs=3.737e-07 max_rel=6.571e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=9.290e-06 mean_abs=5.512e-07 max_rel=2.195e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=2.129e-06 mean_abs=3.048e-07 max_rel=5.032e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=1.070e-06 mean_abs=1.730e-07 max_rel=2.528e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=4.692e-05 mean_abs=1.849e-06 max_rel=1.109e-05 tol=1e-03  PASS
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
+  C0_naive_direct              all          256         nan         nan         nan      nan      nan       nan
+  C1_tiled_direct              all          256         nan         nan         nan      nan      nan       nan
+  C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
+  C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
+  C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
+
+=== dist=normal  N=32 C=512 H=7 W=7 K=512  (x 3.2 MB, w 9.44 MB, y 3.2 MB in fp32, 7.40 GFLOP) ===
+  skip cudnn_direct                 block=0    (unsupported for this shape)
+  skip cudnn_winograd               block=0    (unsupported for this shape)
+  check C0_naive_direct              block=128  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C0_naive_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C1_tiled_direct              block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C2_im2col_gemm               block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C3_implicit_gemm             block=256  max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check C4_winograd                  block=256  max_abs=3.339e-06 mean_abs=4.714e-07 max_rel=7.546e-07 tol=1e-03  PASS
+  check cudnn_implicit_gemm          block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_implicit_precomp_gemm  block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_gemm                   block=0    max_abs=1.049e-05 mean_abs=6.954e-07 max_rel=2.371e-06 tol=1e-04  PASS
+  check cudnn_fft                    block=0    max_abs=1.127e-06 mean_abs=2.126e-07 max_rel=2.546e-07 tol=1e-03  PASS
+  check cudnn_fft_tiling             block=0    max_abs=8.630e-07 mean_abs=1.298e-07 max_rel=1.950e-07 tol=1e-03  PASS
+  check cudnn_winograd_nonfused      block=0    max_abs=7.416e-05 mean_abs=2.324e-06 max_rel=1.676e-05 tol=1e-03  PASS
+
+  variant                      phase      block     time_us   energy_mJ      net_mJ  power_W  TFLOP/s   pJ/flop
+  C0_naive_direct              all          128         nan         nan         nan      nan      nan       nan
+  C0_naive_direct              all          256         nan         nan         nan      nan      nan       nan
+  C1_tiled_direct              all          256         nan         nan         nan      nan      nan       nan
+  C2_im2col_gemm               all          256         nan         nan         nan      nan      nan       nan
+  C3_implicit_gemm             all          256         nan         nan         nan      nan      nan       nan
+  C4_winograd                  all          256         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_gemm          all            0         nan         nan         nan      nan      nan       nan
+  cudnn_implicit_precomp_gemm  all            0         nan         nan         nan      nan      nan       nan
+  cudnn_gemm                   all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft                    all            0         nan         nan         nan      nan      nan       nan
+  cudnn_fft_tiling             all            0         nan         nan         nan      nan      nan       nan
+  cudnn_winograd_nonfused      all            0         nan         nan         nan      nan      nan       nan
+
+Done. check_gpu.csv
