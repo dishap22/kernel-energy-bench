@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fastest is not always cheapest: Energy of GPU kernels across optimisations and clocks</title>
+<meta name="description" content="Course project page: how kernel optimisations, clock locks, power limits and SM counts change the energy of GPU kernels on an NVIDIA L40S.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,400i,700|Castoro" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#fbf8f1,#141218);--ink:light-dark(#18151d,#f4efe6);--soft:light-dark(#625c68,#b8b0bf);
+--line:light-dark(#e6e0d4,#2e2934);--panel:light-dark(#ffffff,#1d1a22);
+--fd:"Gloock",Georgia,serif;--fb:BradleyLocal,"Patrick Hand","Comic Sans MS",cursive;--fw:400;--grain:0;--hot:light-dark(#c0502e,color-mix(in oklab,#c0502e 62%,white));--cold:light-dark(#3a5a85,color-mix(in oklab,#3a5a85 62%,white));--dec:#86a8d4;--mint:light-dark(#4f8a6b,color-mix(in oklab,#4f8a6b 62%,white));--cover:#000000;--hl:#f1e4cc;--bandA:#24344a;--bandB:#000000;--bw:400;--idle:light-dark(#e9e3d6,#332e38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--bw) 18.5px/1.6 var(--fb);overflow-x:clip}
+h1,h2,.big,.disp{font-family:var(--fd);font-weight:var(--fw);line-height:1.06;text-wrap:balance;margin:0;font-variant-ligatures:no-common-ligatures}
+h1{font-size:clamp(46px,8.6vw,118px);letter-spacing:-.025em}
+h2{font-size:clamp(34px,5.2vw,60px);letter-spacing:-.02em;margin-bottom:20px}
+h3{font:700 21px/1.25 var(--fb);margin:30px 0 8px}
+p{margin:0 0 15px;max-width:66ch}
+a{color:inherit;text-decoration-thickness:2px;text-decoration-color:var(--hot);text-underline-offset:3px}
+b{font-weight:700}
+.wrap{max-width:1180px;margin:0 auto}
+.col{max-width:760px}
+.wrap.col{max-width:1180px}.wrap.col>*{max-width:760px}.wrap.col>table,.wrap.col>pre{max-width:900px}
+.hot{color:var(--hot)}.cold{color:var(--cold)}.soft{color:var(--soft)}
+small,.note{font-size:14px;color:var(--soft)}
+mark{background:var(--hl);color:#18151d;padding:0 .15em}
+/* grain, like a riso print */
+.grain{position:relative;isolation:isolate}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:var(--grain);mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* cover */
+.cover{background:var(--cover);color:#18151d}
+.cover .byline{color:#3b3540}
+.cover a{text-decoration-color:#18151d}
+.kicker{font:700 15px var(--fb);display:inline-block;background:#18151d;color:var(--cover);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+.lede{font-size:clamp(19px,2.2vw,24px);line-height:1.4;max-width:46ch;margin-top:18px}
+.byline{font-size:16px;margin-top:12px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:2px solid #18151d;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;color:#18151d;background:transparent}
+.links a.main{background:#18151d;color:var(--cover)}
+.links a:hover{background:#18151d;color:var(--cover)}
+/* chips */
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:40px}
+@media(max-width:760px){.chips{grid-template-columns:minmax(0,1fr)}}
+.chip h3{margin:0 0 10px;font-size:18px}
+.chip svg{width:100%;height:auto;display:block;overflow:visible}
+.die{fill:#18151d}.pad{fill:#3d3644}.gpc{fill:none;stroke:#5a5262;stroke-width:1}
+.sm{fill:#3a3340;transition:fill .15s}.sm.p{fill:var(--hot)}.sm.d{fill:var(--dec)}.sm.off{fill:url(#hatch)}
+.l2{fill:#2a2430}.l2t,.memt,.gpct{fill:#a59cae;font:600 10px var(--fb);letter-spacing:.04em}
+.mem{fill:#2a2430;transition:fill .15s}.mem.on{fill:var(--dec)}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.meter div{font-size:13px;font-weight:500;color:#3b3540}
+.meter b{display:block;font:var(--fw) clamp(26px,3.4vw,38px)/1 var(--fd);color:#18151d;white-space:nowrap}
+.pw{height:10px;border:2px solid #18151d;border-radius:6px;margin-top:10px;overflow:hidden;position:relative}
+.pw span{position:absolute;inset:0 auto 0 0;background:var(--hot);width:0}
+.pwl{display:flex;justify-content:space-between;font-size:12px;color:#3b3540;margin-top:3px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:28px}
+button{font:700 15px var(--fb);min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--paper)}
+.cover button{border-color:#18151d;color:#18151d}.cover button.on,.cover button.primary{background:#18151d;color:var(--cover)}
+button.primary{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{padding:0 15px;min-width:46px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;font-weight:500}
+.legend span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-1px;background:var(--c)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stats>div{border-top:4px solid var(--ink);padding-top:16px}
+.stats .big{font-size:clamp(54px,7.4vw,96px);letter-spacing:-.01em}
+.stats p{font-size:16.5px;margin-top:10px}
+/* figures */
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.tall{min-height:410px}.fig.short{min-height:300px}
+svg text{font-family:var(--fb);fill:var(--soft);font-size:12.5px}
+svg .lab{fill:var(--ink);font-size:13.5px;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:24px;box-shadow:6px 6px 0 var(--ink)}
+.card .big{font-size:64px;}
+.rows{display:grid;gap:10px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.4em;gap:12px;align-items:center;font-size:15px}
+.row .track{height:18px;position:relative}
+.row .fill{position:absolute;top:0;bottom:0;border-radius:4px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.mid{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);left:50%}
+input[type=range]{width:100%;accent-color:var(--hot);height:46px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+@media(max-width:600px){.read{grid-template-columns:minmax(0,1fr)}}
+.read div{border-top:5px solid var(--c);padding-top:10px;font-size:14px;color:var(--soft)}
+.read b{display:block;font:var(--fw) 38px/1.05 var(--fd);color:var(--ink)}
+.list{display:grid;gap:0;max-width:820px}
+.list div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:18px;padding:16px 0;border-top:2px solid currentColor}
+@media(max-width:600px){.list div{grid-template-columns:minmax(0,1fr);gap:4px}}
+.list b{font:var(--fw) 25px/1.05 var(--fd);font-variant-ligatures:no-common-ligatures}
+.list p{margin:0}
+pre{background:#18151d;color:#f4efe6;padding:18px;border-radius:14px;overflow-x:auto;font-size:14px;line-height:1.55}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+blockquote{margin:24px 0;padding:18px 22px;background:var(--hl);color:#18151d;border-radius:14px;font:var(--fw) clamp(22px,2.6vw,30px)/1.15 var(--fd);max-width:none!important}
+/* full-bleed colour bands */
+.blue{background:var(--bandA);color:#fff}
+.blue .note,.blue small{color:#d6e8ff}.blue a{text-decoration-color:var(--cover)}
+.blue .card{color:var(--ink)}
+.blue .row .v,.blue .row{color:#fff}
+.blue button{border-color:#fff;color:#fff}.blue button.on{background:#fff;color:var(--bandA)}
+.pink{background:var(--bandB);color:#18151d}
+.pink .list div{border-color:#18151d}
+.ink{background:#18151d;color:#f4efe6}.ink .note{color:#b8b0bf}.ink .list div{border-color:#f4efe6}
+section.band:not(.blue):not(.pink)+section.band:not(.blue):not(.pink){border-top:1.5px solid var(--line)}
+footer{padding:44px max(5vw,18px) 64px;color:var(--soft);font-size:15px;border-top:2px solid var(--ink)}
+@media(max-width:600px){body{font-size:17.5px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.9em;font-size:14px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
+
+/* site shell: left sidebar, main column, right fact rail */
+.site{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+@media(min-width:1520px){.site{grid-template-columns:300px minmax(0,1fr) 290px}}
+body{-webkit-text-stroke:.45px currentColor}
+h1,h2,.big,.brand b,.person h3,.facts b,.rail h4{-webkit-text-stroke:0}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 18px 30px;border-right:1px solid var(--line);background:var(--side,#0a0a0c);display:flex;flex-direction:column;gap:6px;z-index:20}
+.brand{display:block;text-decoration:none;padding:4px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.brand b{display:block;font:var(--fw) 27px/1.1 var(--fd);color:var(--ink)}
+.brand span{display:block;font-size:16px;color:var(--soft);margin-top:6px;line-height:1.35}
+.side nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:19px;line-height:1.3}
+.side nav a:hover{color:var(--ink);background:var(--panel)}
+.side nav a.on{color:var(--ink);background:var(--panel);box-shadow:inset 3px 0 0 var(--hot)}
+.side .grp{margin:18px 10px 4px;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);opacity:.8;font-weight:700}
+.side .grp i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;display:block;opacity:.9}
+.sidelinks{margin-top:auto;padding:16px 10px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:17px}
+.sidelinks a{color:var(--soft)}
+.main{min-width:0}
+.rail{display:none}
+@media(min-width:1520px){.rail{display:block;position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 20px;border-left:1px solid var(--line)}}
+.rail .box{border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;margin-bottom:16px;background:var(--panel)}
+.rail h4{margin:0 0 8px;font:var(--fw) 19px/1.2 var(--fd)}
+.rail dl{margin:0;font-size:15px}.rail dt{color:var(--soft);font-size:13px;margin-top:8px}.rail dd{margin:0 0 4px}
+.rail .now{font-size:15px;color:var(--soft)}.rail .now b{display:block;color:var(--ink);font-size:17px;margin-top:2px}
+.topbar{display:none}
+.sidetog{display:none}
+.cover{position:relative}.cover .iiith{position:absolute;top:clamp(18px,2.6vw,34px);right:clamp(18px,3vw,48px);width:clamp(110px,13vw,200px);height:auto;opacity:.9}
+@media(max-width:700px){.cover .iiith{position:static;display:block;width:150px;margin:0 0 18px}}
+.side .hide{min-height:34px;padding:0 12px;font-size:14px;border-width:1px;border-color:var(--line);color:var(--soft);align-self:flex-start;margin-top:4px}
+.side .hide:hover{color:var(--ink);border-color:var(--soft)}
+@media(min-width:1061px){
+ .side{transition:none}
+ .navoff .site{grid-template-columns:minmax(0,1fr)}
+ .navoff .side{display:none}
+ .navoff .sidetog{display:inline-flex;align-items:center;position:fixed;left:14px;top:14px;z-index:30;min-height:40px;padding:0 16px;font-size:15px;background:var(--panel);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.4)}
+}
+@media(min-width:1520px){.navoff .site{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:1060px){.side .hide{display:none}}
+.progress{position:fixed;left:0;top:0;height:3px;width:0;background:var(--hot);z-index:40}
+@media(max-width:1060px){
+ .site{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.6)}
+ .side.open{transform:none}
+ .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:15;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--line)}
+ .topbar b{font:var(--fw) 19px/1 var(--fd)}
+ .topbar button{min-height:42px;padding:0 14px}
+ .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19;display:none}.scrim.on{display:block}
+}
+.band{padding:clamp(40px,5vw,80px) clamp(18px,4vw,60px)}
+/* part dividers + team cards */
+.part{border-top:1px solid var(--line);background:var(--panel)}
+.part .eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700;margin:0 0 10px}
+.part h2{margin-bottom:12px}.part p{max-width:760px}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:900px){.team{grid-template-columns:minmax(0,1fr)}}
+.person{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel);display:flex;flex-direction:column}
+.person h3{margin:0;font:var(--fw) 26px/1.1 var(--fd)}
+.person .role{color:var(--soft);font-size:15px;margin:4px 0 12px}
+.person ul{margin:0 0 14px;padding-left:18px;font-size:16px}.person li{margin:3px 0}
+.person .num{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:15px;color:var(--soft)}
+.person .num b{display:block;font:var(--fw) 30px/1.1 var(--fd);color:var(--ink)}
+.person a.go{font-size:15px;margin-top:10px}
+.row.wide{grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.2em}
+@media(max-width:600px){.row.wide{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5.4em}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0}
+@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts div{border-top:3px solid var(--c,var(--ink));padding-top:10px;font-size:15.5px;color:var(--soft)}
+.facts b{display:block;font:var(--fw) 34px/1.05 var(--fd);color:var(--ink);margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+:root{color-scheme:dark;--hot:#e2724a;--ink:#dcd6cc;--soft:#a7a097;--paper:#0e0e10;--panel:#18181b;--line:#2a2a2e}
+:root[data-theme=light]{color-scheme:dark}
+.cover{color:#dcd6cc}.cover .byline{color:#c9c3ba}.cover a{text-decoration-color:#dcd6cc}
+.kicker{background:transparent;color:#d58e67;border:1px solid #d58e6777}
+.side .grp,.eyebrow{color:#8cc4ba!important}
+:root{--dec:#8cc4ba;--cold:#8cc4ba}
+.blue .note,.blue small{color:#8cc4ba}
+.links a{border-color:#dcd6cc;color:#dcd6cc}.links a.main,.links a:hover{background:#dcd6cc;color:#000}
+.meter b{color:#dcd6cc}.meter div,.pwl{color:#c9c3ba}.pw{border-color:#dcd6cc}
+.cover button{border-color:#dcd6cc;color:#dcd6cc}.cover button.on,.cover button.primary{background:#dcd6cc;color:#000}
+.die{stroke:#45414b;stroke-width:1.5}
+.pink{color:#dcd6cc}.pink .list div{border-color:#dcd6cc}
+mark{background:#c0502e;color:#f2e9e0}
+.blue{color:#dcd6cc}.blue .row .v,.blue .row{color:#dcd6cc}
+blockquote{background:#18181b;color:#dcd6cc;border-left:6px solid #c0502e}
+.card{box-shadow:6px 6px 0 #3a3a40;border-color:#3a3a40}
+.hot,a:hover{color:#f39a74}
+h1,h2,.big{color:#ffffff}
+.cover h1{color:#8cc4ba;font-family:"Bungee",Impact,sans-serif;font-weight:400;letter-spacing:0;line-height:1.05;font-size:clamp(34px,5.6vw,71px)}
+.cover .note,#heroNote{color:#dcd6cc;font-size:15.5px}
+</style>
+<style>
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 22px}
+.flow span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);font-size:15px}
+.flow b{color:var(--hot);font-weight:700}
+.eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+#tldr .stats .big{font-size:clamp(36px,3.8vw,58px);line-height:1.05}
+ol.steps{padding-left:1.3em}ol.steps li{margin:6px 0}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;-webkit-text-stroke:0}
+pre code{background:none;padding:0}
+</style>
+<style id="light">
+:root{color-scheme:light;--ink:#22202a;--soft:#5d5864;--paper:#fbfbfa;--panel:#ffffff;--line:#e3e3e0;--side:#f3f3f1;--hot:#c2552f;--dec:#3d8c80;--cold:#3d8c80;--bandA:#24344a;--bandB:#f0f0ee;--cover:#fbfbfa}
+body{background:#fbfbfa;color:#22202a}
+h1,h2,.big{color:#14131a}
+.cover{color:#22202a}.cover .byline{color:#4a4550}.cover h1{color:#3d8c80}
+.kicker{color:#b2552f;border-color:#b2552f88}
+.side .grp,.eyebrow{color:#3d8c80!important}
+.links a{border-color:#22202a;color:#22202a}.links a.main,.links a:hover{background:#22202a;color:#fbfbfa}
+.meter b{color:#22202a}.meter div,.pwl{color:#4a4550}.pw{border-color:#22202a}
+.cover button{border-color:#22202a;color:#22202a}.cover button.on,.cover button.primary{background:#22202a;color:#fbfbfa}
+.cover .note,#heroNote{color:#3a3640}
+.pink{color:#22202a}.pink .list div{border-color:#22202a}
+.blue{color:#ece7de;--dec:#8cc4ba;--cold:#8cc4ba}.blue h2,.blue h3,.blue .big{color:#ffffff}.blue .row,.blue .row .v{color:#ece7de}.blue .note,.blue small,.blue .eyebrow{color:#9fd3c9!important}
+.blue .stack th,.blue .stack td{color:#ece7de;border-color:#ffffff33}
+blockquote{background:#ffffff;color:#22202a;border-left:6px solid #c2552f}
+.card{box-shadow:6px 6px 0 #dadad6;border-color:#dadad6;background:#ffffff}
+.hot,a:hover{color:#b2552f}
+.flow span,pre{background:#ffffff;color:#22202a}
+.side{background:#f3f3f1}
+.rail .box{background:#ffffff}
+.progress{background:#c2552f}
+.side .grp,.side .grp i{color:#2c6b61!important}
+.memt,.l2t{fill:#cfc8bd!important}
+</style>
+<style id="nerfies">
+:root{--fd:"Google Sans","Noto Sans",system-ui,sans-serif;--fb:"Noto Sans",system-ui,sans-serif;--fw:500;--bw:400;
+ --ink:#363636;--soft:#7a7a7a;--paper:#ffffff;--panel:#ffffff;--line:#e8e8e8;--bandB:#f5f5f5;--cover:#ffffff;--hot:#c2552f;--dec:#3d8c80;--cold:#3d8c80}
+body{background:#fff;color:#4a4a4a;font:400 16px/1.6 "Noto Sans",system-ui,sans-serif;-webkit-text-stroke:0!important}
+*{-webkit-text-stroke:0!important}
+.rail{display:none!important}
+.main{max-width:none}
+.wrap,.wrap.col{max-width:960px!important}.col,.wrap.col>*{max-width:none!important}
+.band{padding:44px 24px!important;background:#fff!important;color:#4a4a4a!important;border:0!important}
+.band.part{padding:56px 24px 8px!important}
+h1,h2,h3,.big,.disp{font-family:"Google Sans","Noto Sans",sans-serif!important;color:#363636!important;letter-spacing:0!important}
+h2{font-size:2rem!important;font-weight:500!important;font-family:"Google Sans",sans-serif!important;text-align:center;margin:0 0 22px!important;line-height:1.2}
+h3{font-size:1.5rem!important;font-weight:500!important;margin:28px 0 10px!important}
+.part h2{font-size:2.4rem!important}
+p{max-width:none!important;text-align:justify;hyphens:auto}
+.eyebrow,.part .eyebrow{display:block;text-align:center;color:#7a7a7a!important;font:500 13px "Google Sans",sans-serif!important;letter-spacing:.12em!important}
+.part>.wrap>p{text-align:center}
+.note,.nf-cap{color:#7a7a7a!important;font-size:14px}
+.big{font-weight:500!important}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)!important}}
+.stats>div{border-top:3px solid #363636!important}.stats p{text-align:left;font-size:15px}
+#tldr .stats .big{font-size:clamp(28px,3vw,38px)!important}
+/* hero, matched to the Nerfies template */
+.nf-hero{padding:48px 24px 12px!important}
+.nf-center{text-align:center}
+.nf-title{font:500 3rem/1.125 "Google Sans",sans-serif!important;color:#363636!important;max-width:960px;margin:0 auto 26px!important;letter-spacing:-.005em!important;text-wrap:balance}
+@media(max-width:768px){.nf-title{font-size:2.1rem!important}}
+.nf-badge{display:inline-block;font:500 1.25rem "Google Sans",sans-serif;color:#363636;border:2px solid #4c5bd4;border-radius:999px;padding:4px 18px;margin-bottom:22px}
+.nf-authors{font:400 1.5rem/1.4 "Google Sans",sans-serif;color:#4a4a4a}
+.nf-authors span{color:hsl(204,86%,53%)}
+.nf-authors sup,.nf-aff sup{font-size:.6em;color:#4a4a4a}
+.nf-aff{font:400 1.5rem "Google Sans",sans-serif;color:#4a4a4a;margin-top:8px}
+.nf-venue{font:400 1.1rem "Google Sans",sans-serif;color:#4a4a4a;margin-top:6px}
+.nf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:24px 0 0}
+.nf-links a{display:inline-flex;align-items:center;gap:9px;background:#363636;color:#fff!important;border-radius:290486px;padding:12px 24px;text-decoration:none;font:400 1.25rem "Noto Sans",sans-serif;line-height:1}
+.nf-links a:hover{background:#2f2f2f}
+.nf-links svg{width:20px;height:20px}
+.nf-soon{text-align:center!important;font-style:italic;color:#7a7a7a!important;margin:22px 0 0!important;font-size:1.1rem}
+.nf-teaser{margin-top:22px}
+.nf-teaser .chips{margin-top:8px;background:#fafafa;border-radius:28px;padding:22px}
+.fig-n{font-family:"Google Sans",sans-serif;font-weight:500;color:#363636}
+.nf-cap,.nf-fig{text-align:justify!important;color:#4a4a4a!important;font-size:1.05rem!important;margin-top:16px}
+.cover h1{color:#363636}
+.nf-abs{text-align:justify;font-size:16.5px}
+/* links + buttons */
+a{text-decoration-color:#3273dc66}
+a:hover{color:#3273dc}
+.cover button,.seg button,button{font-family:"Noto Sans",sans-serif}
+.cover button,.cover button.primary{border-color:#363636!important}
+.cover button.primary,.cover button.on{background:#363636!important;color:#fff!important}
+/* tables Bulma-like */
+.stack{font-size:15px}
+.stack th{color:#363636!important;border-bottom:2px solid #dbdbdb!important}
+.stack td{border-bottom:1px solid #ededed!important;color:#4a4a4a!important}
+.card{box-shadow:0 .5em 1em -.125em rgba(10,10,10,.1),0 0 0 1px rgba(10,10,10,.02)!important;border:0!important;border-radius:6px!important}
+pre{background:#f5f5f5!important;border:0!important;color:#363636!important}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+/* former coloured bands */
+.blue,.pink{background:#fff!important;color:#4a4a4a!important;--dec:#3d8c80!important;--cold:#3d8c80!important}
+.blue h2,.blue h3,.blue .big,.pink h2,.pink h3{color:#363636!important}
+.blue .row,.blue .row .v,.blue .stack th,.blue .stack td{color:#4a4a4a!important;border-color:#e8e8e8!important}
+.blue .note,.blue small,.blue .eyebrow{color:#7a7a7a!important}
+.pink .list div{border-color:#363636!important}
+.grain:before,.grain:after{display:none!important}
+footer{border-top:0!important;text-align:center;color:#7a7a7a;font-size:14px;padding:30px 24px 50px!important}
+footer .wrap{max-width:760px!important}
+hr{border:0;border-top:1px solid #e8e8e8}
+.card p,.list p,.stack p,li p,.stats p{text-align:left;hyphens:manual}
+.pink .list{max-width:none!important}
+/* contrast fixes for the former navy band */
+:root{--c3:#3d8c80;--mint:#3d8c80;--dec:#316eaf!important;--cold:#316eaf!important}
+.blue,.pink{--dec:#316eaf!important;--cold:#316eaf!important}
+.nf-authors span{color:#3479a8!important}
+.blue button{border-color:#363636!important;color:#363636!important;background:#fff!important}
+.blue button.on{background:#363636!important;color:#fff!important}
+.blue a{text-decoration-color:#3273dc66!important}
+.blue .card{color:#4a4a4a!important}
+/* Nerfies template (Bulma 0.9) typography and components */
+body{font:400 16px/1.5 "Noto Sans",sans-serif!important;color:#4a4a4a}
+p,li,td,th,.stack,.card,.note,.nf-cap,.nf-fig,button,.seg button,.meter div,.pwl,.legend,.controls,#heroNote{font-family:"Noto Sans",sans-serif!important}
+p,li,td{font-size:1rem}
+h1,h2,h3,.big,.disp,.read b,.fig-n,.meter b,.chip h3,.nf-title,.cover h1.nf-title,.nf-badge,.nf-authors,.nf-aff,.nf-venue{font-family:"Google Sans",sans-serif!important}
+.nf-title,.cover h1.nf-title{font-size:3rem!important;font-weight:600!important;line-height:1.125!important;color:#363636!important;letter-spacing:0!important;margin:0 auto 1.5rem!important}
+@media(max-width:768px){.nf-title,.cover h1.nf-title{font-size:2rem!important}}
+h2{font-size:2rem!important;font-weight:600!important;line-height:1.125!important;margin:0 0 1.5rem!important}
+h3{font-size:1.5rem!important;font-weight:600!important;line-height:1.125!important;margin:1.5rem 0 .75rem!important}
+.part h2{font-size:2.5rem!important}
+.big,.meter b{font-weight:600!important}
+.chip h3{font-size:1.1rem!important;font-weight:500!important}
+.nf-badge{border:0;padding:0;border-radius:0;font-size:1.25rem;color:#4a4a4a;margin-bottom:.5rem}
+.nf-authors,.nf-aff,.nf-venue{font-size:1.25rem!important;line-height:1.5;margin-top:0}
+.nf-authors span{color:hsl(204,86%,53%)!important}
+.nf-links{gap:0 .5rem;margin:1rem 0 0}
+.nf-links a{font:400 1rem/1.5 "Noto Sans",sans-serif!important;height:2.5em;padding:calc(.5em - 1px) calc(1em + .25em);gap:.5em;margin:5px 0;background:#363636;color:#fff!important;border-radius:9999px}
+.nf-links a:hover{background:#2f2f2f}
+.nf-links svg{width:1.25em;height:1.25em}
+a{color:#3273dc;text-decoration:none}
+a:hover{color:#363636}
+.blue a{text-decoration:none!important}
+code{font-family:monospace!important;font-size:.875em;color:#da1039;background:#f5f5f5;padding:.25em .5em}
+pre{font:.875em/1.5 monospace!important;background:#f5f5f5!important;color:#4a4a4a!important;border-radius:0!important;padding:1.25em 1.5em!important}
+pre code{color:inherit;background:none;padding:0;font-size:1em}
+.stack th,.stack td{border-color:#dbdbdb!important}
+footer{background:#fafafa!important;padding:3rem 1.5rem 6rem!important;font:1rem/1.5 "Noto Sans",sans-serif;color:#4a4a4a}
+/* hero figure: one panel, centred controls, caption underneath */
+.nf-teaser{margin-top:2.5rem!important}
+.nf-panel{background:#f5f5f5;border-radius:12px;padding:1.75rem 1.75rem 1.5rem}
+.nf-teaser .chips{margin:0!important;background:none!important;padding:0!important;border-radius:0!important}
+.chip h3{margin:0 0 .6rem!important;text-align:center}
+.controls{justify-content:center;gap:1rem 2rem;margin-top:1.75rem!important}
+.controls button{min-height:0;height:2.5em;font:500 1rem/1 "Noto Sans",sans-serif!important;border-width:1px}
+#play{display:inline-flex;align-items:center;gap:.5em;padding:0 1.4em;background:#363636!important;color:#fff!important;border-color:#363636!important}
+#play svg{width:1.1em;height:1.1em}
+.mixgrp{display:flex;align-items:center;gap:.75rem}
+.mixlbl{font-size:.9rem;color:#7a7a7a}
+#heroMix{gap:0;flex-wrap:nowrap}
+#heroMix button{border-radius:0;padding:0 1.1em;min-width:0;margin-left:-1px;background:#fff!important;color:#363636!important;border:1px solid #dbdbdb!important}
+#heroMix button:first-child{border-radius:9999px 0 0 9999px;margin-left:0}
+#heroMix button:last-child{border-radius:0 9999px 9999px 0}
+#heroMix button.on{background:#3273dc!important;border-color:#3273dc!important;color:#fff!important;position:relative;z-index:1}
+@media(max-width:600px){.mixgrp{flex-direction:column;gap:.4rem}}
+.nf-panel .legend{justify-content:center;gap:.5rem 1.5rem;margin-top:1.1rem;font-size:.875rem!important;font-weight:400;color:#4a4a4a}
+#heroNote{text-align:center!important;margin:.9rem auto 0!important;font-size:.95rem!important;color:#4a4a4a!important}
+#heroNote b{color:#363636;font-weight:700}
+.nf-teaser .nf-cap{margin-top:1rem!important;font-size:.95rem!important}
+/* separation between sections */
+main>section.band{padding:4rem 1.5rem!important}
+main>section.band::before{content:"";display:block;max-width:960px;margin:-4rem auto 4rem;border-top:1px solid #e3e3e3}
+main>section.band.part{background:#f5f5f5!important;padding:3.5rem 1.5rem!important}
+main>section.band.part::before,main>section.part+section.band::before{display:none}
+h3{margin:2.5rem 0 .75rem!important}
+.card h3{margin:2px 0 8px!important}
+.chip h3{margin:0 0 .6rem!important}
+/* figure captions: separated from the figure, set apart from body text */
+.nf-fig,.nf-cap{margin:1.25rem 0 0!important;font-size:.95rem!important;line-height:1.55;color:#4a4a4a!important}
+.fig-n{font-weight:600!important;color:#363636}
+@media(max-width:600px){p,.nf-cap,.nf-fig,.nf-abs{text-align:left!important}}
+/* left navigation sidebar: plain white, hairline guide, no pills */
+.site{display:grid;grid-template-columns:240px minmax(0,1fr)!important}
+.navoff .site{grid-template-columns:minmax(0,1fr)!important}
+.side{background:#fff!important;border-right:1px solid #f0f0f0;padding:32px 20px 22px 28px;gap:0}
+.brand{padding:0 0 6px;border:0;margin:0}
+.brand b{font:600 1rem/1.3 "Google Sans",sans-serif!important;color:#363636}
+.side .grp{margin:22px 0 6px;font:500 .78rem "Google Sans",sans-serif!important;letter-spacing:0;text-transform:none;color:#9a9a9a!important;opacity:1}
+.side nav a{font:400 .9rem/1.3 "Noto Sans",sans-serif!important;color:#6b6b6b;padding:4px 0 4px 12px;margin-left:0;border-radius:0;border-left:1px solid #ececec;background:none!important;box-shadow:none!important}
+.side nav a:hover{color:#363636}
+.side nav a.on{color:#363636;font-weight:400!important;border-left:2px solid #363636;padding-left:11px}
+.side nav .n{display:inline-block;width:1.2em;color:#b5b5b5;font-variant-numeric:tabular-nums}
+.side nav a.on .n{color:#363636}
+.sidelinks{align-items:center;border-top:0;font:400 .85rem "Noto Sans",sans-serif;gap:4px 16px;padding:16px 0 0}
+.sidelinks a{color:#6b6b6b;text-decoration:none}
+.sidelinks a:hover{color:#363636}
+.side .hide{margin:0 0 0 auto;min-height:0;height:auto;padding:0;font:400 .85rem "Noto Sans",sans-serif!important;border:0;border-radius:0;background:none;color:#9a9a9a}
+.side .hide:hover{color:#363636}
+.sidetog{font:500 .9rem "Noto Sans",sans-serif!important}
+.navoff .sidetog{background:#fff!important;border:1px solid #e3e3e3!important;color:#363636!important;box-shadow:none!important;border-radius:9999px}
+.progress{display:none!important}
+@media(max-width:1060px){
+ .site{grid-template-columns:minmax(0,1fr)!important}
+ .topbar{background:#fff!important;border-bottom:1px solid #ededed;font-family:"Google Sans",sans-serif}
+ .topbar b{font:600 1rem "Google Sans",sans-serif!important;color:#363636}
+ .topbar button{min-height:0;height:34px;font:500 .9rem "Noto Sans",sans-serif!important;border:1px solid #dbdbdb;border-radius:9999px;color:#363636;background:#fff}
+ .side{box-shadow:0 0 30px rgba(0,0,0,.2)}
+}
+/* measurement pipeline */
+.mflow{display:flex;align-items:stretch;gap:0;margin:1.75rem 0 1.5rem;max-width:none!important}
+.mf-s{flex:1 1 0;position:relative;background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 28%,#fff);border-top:4px solid var(--c);border-radius:10px;padding:.9rem .85rem .85rem;display:flex;flex-direction:column;gap:.25rem}
+.mf-s i{font:600 .72rem/1 "Google Sans",sans-serif;font-style:normal;color:#fff;background:var(--c);width:1.45rem;height:1.45rem;border-radius:50%;display:grid;place-items:center;margin-bottom:.35rem}
+.mf-s b{font:600 1rem/1.25 "Google Sans",sans-serif;color:color-mix(in srgb,var(--c) 75%,#000)}
+.mf-s span{font:400 .8rem/1.4 "Noto Sans",sans-serif;color:#5a5a5a}
+.mf-end{background:var(--c);border-color:var(--c)}
+.mf-end i{background:#fff;color:var(--c)}
+.mf-end b{color:#fff;font-size:1.15rem}
+.mf-end span{color:#fff;opacity:.92}
+.mf-a{flex:0 0 1.6rem;display:grid;place-items:center;color:#b5b5b5}
+.mf-a svg{width:1.1rem;height:1.1rem}
+@media(max-width:760px){.mflow{flex-direction:column}.mf-a{flex-basis:1.6rem}.mf-a svg{transform:rotate(90deg)}}
+/* result 2 cards */
+.bcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:1.5rem}
+.bc{border:1px solid #ececec;border-top:4px solid var(--c);border-radius:10px;padding:1.1rem 1.25rem 1.2rem;background:#fff}
+.bn{font:600 1.75rem/1.1 "Google Sans",sans-serif;color:var(--c);margin-bottom:.35rem}
+.bc b{display:block;font:600 1.05rem/1.35 "Google Sans",sans-serif;color:#363636;margin-bottom:.45rem}
+.bc p{margin:0;font-size:.93rem!important;line-height:1.55;text-align:left!important;hyphens:manual}
+@media(max-width:760px){.bcards{grid-template-columns:1fr}}
+/* co-location figure (moved out of the hero) */
+.coloc-fig{margin:1.75rem 0 2rem!important}
+.coloc-fig .nf-panel{background:#fff;border:1px solid #e6e6e6}
+.coloc-fig button{border-color:#363636!important;color:#363636}
+.coloc-fig button.primary,.coloc-fig button.on{background:#363636!important;color:#fff!important}
+/* teaser chart */
+.teaser-fc{max-width:960px}
+.teaser-fc .nf-panel{background:#fff;border:1px solid #e6e6e6}
+.fc-svg{display:block;width:100%;height:340px}
+.fc-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem 1.5rem;margin-top:1rem}
+.fc-legend div{border-left:4px solid var(--c);padding-left:.65rem;font-size:.9rem;line-height:1.45;color:#4a4a4a;text-align:left}
+.fc-legend b{display:block;color:var(--c);font:600 .95rem/1.3 "Google Sans",sans-serif;margin-bottom:.15rem}
+@media(max-width:760px){.fc-svg{height:270px}.fc-legend{grid-template-columns:1fr}}
+/* slides dropdown */
+.nf-drop{position:relative;display:inline-flex}
+.nf-dbtn{min-height:0!important;display:inline-flex;align-items:center;gap:.5em;margin:5px 0;height:2.5em;padding:calc(.5em - 1px) calc(1em + .25em);background:#363636!important;color:#fff!important;border:0!important;border-radius:9999px;font:400 1rem/1.5 "Noto Sans",sans-serif!important;cursor:pointer}
+.nf-dbtn:hover,.nf-drop.open .nf-dbtn{background:#2f2f2f!important}
+.nf-dbtn svg{width:1.25em;height:1.25em}
+.nf-dbtn .nf-caret{width:1em;height:1em;margin-left:-.15em;transition:transform .15s}
+.nf-drop.open .nf-caret{transform:rotate(180deg)}
+.nf-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:20;min-width:11rem;padding:6px;margin-top:2px;background:#fff;border:1px solid #e3e3e3;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:none;flex-direction:column}
+.nf-menu::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+.nf-drop.open .nf-menu{display:flex}
+@media(hover:hover){.nf-drop:hover .nf-menu{display:flex}.nf-drop:hover .nf-caret{transform:rotate(180deg)}}
+.nf-links .nf-menu a{display:block;height:auto;margin:0;padding:.55em 1em;background:none;color:#363636!important;border-radius:8px;font-size:.95rem!important;text-align:left;white-space:nowrap}
+.nf-links .nf-menu a:hover,.nf-links .nf-menu a:focus{background:#f2f2f2}
+.sl-slides{color:#6b6b6b}
+.sl-slides a{margin-left:.35em}
+/* background definitions */
+.list.defs{max-width:none!important}
+.list.defs div{grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:1.5rem;padding:.8rem 0;border-top:1px solid #ededed!important}
+.list.defs div:first-child{border-top:0!important}
+.list.defs b{font:600 1rem/1.5 "Google Sans",sans-serif!important;color:#363636}
+.list.defs p{text-align:left}
+@media(max-width:600px){.list.defs div{grid-template-columns:1fr;gap:.2rem}}
+/* merged subsections */
+.list.compact{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.25rem;max-width:none!important}
+.list.compact div{display:block;padding:.75rem 0 0;border-top:3px solid #363636!important}
+.list.compact b{display:block;font:600 1.05rem/1.3 "Google Sans",sans-serif!important;color:#363636;margin-bottom:.35rem}
+.list.compact p{font-size:.9rem!important;text-align:left}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:.5rem}
+.duo p{text-align:left}
+@media(max-width:760px){.duo{grid-template-columns:1fr;gap:0}}
+</style>
+<style>
+/* optimise-your-kernel guide */
+#optimise .lead{margin-bottom:1.5rem}
+.opt-diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0 0 2rem;max-width:none!important}
+.opt-diag div{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:0 8px 8px 0;padding:.8rem 1rem}
+.opt-diag b{display:block;color:var(--c);font:600 1rem/1.3 "Google Sans",sans-serif;margin-bottom:.3rem}
+.opt-diag p{margin:0;font-size:.9rem!important;line-height:1.5;text-align:left!important}
+.opt-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start;max-width:none!important}
+.opt-card{border:1px solid #e6e6e6;border-top:4px solid var(--c);border-radius:10px;background:#fff;padding:1.2rem 1.35rem 1rem}
+.opt-card h3{margin:0!important;color:var(--c);font-size:1.2rem!important}
+.opt-card .opt-sub{margin:.2rem 0 .9rem!important;color:#7a7a7a!important;font-size:.88rem!important}
+.opt-card ol{list-style:none;counter-reset:st;margin:0;padding:0}
+.opt-card li{counter-increment:st;position:relative;padding-left:2.1rem;margin:0 0 .9rem;font-size:.93rem;line-height:1.55;text-align:left!important;hyphens:manual!important}
+.opt-card li::before{content:counter(st);position:absolute;left:0;top:.05rem;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--c);color:#fff;font:600 .75rem/1.45rem "Google Sans",sans-serif;text-align:center}
+.opt-card li b{display:block;color:#363636}
+#optimise .opt-foot{margin-top:1.25rem}
+@media(max-width:860px){.opt-diag,.opt-cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="topbar"><button id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button><b>Fastest ≠ cheapest</b></div>
+<div class="scrim" id="scrim"></div>
+<div class="site">
+<button class="sidetog" id="sideOpen" aria-controls="side">☰ Contents</button>
+<aside class="side" id="side" aria-label="Site navigation">
+<a class="brand" href="#top"><b>Fastest is not always cheapest</b></a>
+<nav>
+<p class="grp">Overview</p>
+<a href="#top">Home</a><a href="#tldr">Abstract</a><a href="#problem">The problem</a><a href="#background">Background</a>
+<p class="grp">Approach</p>
+<a href="#ladders">Optimisation ladders</a><a href="#measure">Measuring energy</a>
+<p class="grp">Results</p>
+<a href="#design"><span class="n">1</span>Kernel design</a><a href="#bytes"><span class="n">2</span>Bytes, not FLOPs</a><a href="#powercap"><span class="n">3</span>The power cap</a><a href="#clocks"><span class="n">4</span>The clock</a><a href="#pareto"><span class="n">5</span>Fast vs cheap</a><a href="#knobs"><span class="n">6</span>Fewer SMs</a><a href="#coloc"><span class="n">7</span>Sharing the GPU</a><a href="#emodel"><span class="n">8</span>Energy model</a>
+<p class="grp">Conclusion</p>
+<a href="#takeaways">Takeaways</a><a href="#optimise">Optimise your kernel</a><a href="#try">Try it yourself</a>
+</nav>
+<div class="sidelinks"><span class="sl-slides">Slides <a href="https://github.com/dishap22/kernel-energy-bench/blob/main/docs/slides/Eval%201.pdf" title="Eval 1 slides">1</a> <a href="https://github.com/dishap22/kernel-energy-bench/blob/main/docs/slides/Eval%202.pdf" title="Eval 2 slides">2</a> <a href="https://github.com/dishap22/kernel-energy-bench/blob/main/docs/slides/Eval%203.pdf" title="Eval 3 slides">3</a></span><a href="https://github.com/dishap22/kernel-energy-bench">Code</a><button class="hide" id="sideHide" aria-controls="side" title="Hide the sidebar">Hide</button></div>
+</aside>
+<main class="main" id="top">
+<header class="band cover nf-hero">
+<div class="wrap nf-center">
+<h1 class="nf-title">Fastest is not always cheapest: Energy of GPU kernels across optimisations and clocks</h1>
+<div class="nf-badge">Programming AI Accelerators · Course Project 2026</div>
+<div class="nf-authors"><span>Disha Pant</span><sup>1</sup>, <span>Pragnya T</span><sup>1</sup>, <span>Sachi Thonse Rao</span><sup>1</sup></div>
+<div class="nf-aff"><sup>1</sup>International Institute of Information Technology, Hyderabad</div>
+<div class="nf-venue">Team 03</div>
+<div class="nf-links">
+<div class="nf-drop"><button type="button" class="nf-dbtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6zM14 3.5V8h4.5M8.5 13h2a1.5 1.5 0 010 3h-1v2h-1zm1 1v1h1a.5.5 0 000-1zM13 13h1.5a2.5 2.5 0 010 5H13zm1 1v3h.5a1.5 1.5 0 000-3z"/></svg><span>Slides</span><svg class="nf-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nf-menu" role="menu"><a href="https://github.com/dishap22/kernel-energy-bench/blob/main/docs/slides/Eval%201.pdf" role="menuitem">Eval 1 slides</a><a href="https://github.com/dishap22/kernel-energy-bench/blob/main/docs/slides/Eval%202.pdf" role="menuitem">Eval 2 slides</a><a href="https://github.com/dishap22/kernel-energy-bench/blob/main/docs/slides/Eval%203.pdf" role="menuitem">Eval 3 slides</a></div></div>
+<a href="https://drive.google.com/file/d/1aijSQbgrCR1VatJTVa0qK1E-Nx-JOaIZ/view?usp=sharing"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h13v14H3zM17 9.5l4-2.5v10l-4-2.5z"/></svg><span>Video</span></a>
+<a href="https://github.com/dishap22/kernel-energy-bench"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"/></svg><span>Code</span></a>
+<a href="https://github.com/dishap22/kernel-energy-bench/tree/main/dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg><span>Dashboard</span></a>
+</div>
+</div>
+<div class="wrap nf-teaser teaser-fc">
+<div class="nf-panel">
+<svg id="fcSvg" class="fc-svg" role="img" aria-label="energy against run time for softmax, decode and attention as the clock is lowered"></svg>
+<div class="fc-legend">
+<div style="--c:var(--c3)"><b>Softmax</b>Cheapest at 600 MHz: 24% less energy at the same speed.</div>
+<div style="--c:var(--dec)"><b>Decode</b>Cheapest at 900 MHz: 28% less energy for 5% more time.</div>
+<div style="--c:var(--hot)"><b>Attention</b>Already held back by the power cap, so the default clock is the cheapest and every lower clock costs more.</div>
+</div>
+</div>
+<p class="nf-cap"><span class="fig-n">Figure 1.</span> Energy and run time of three kernels on the NVIDIA L40S as the SM clock is locked lower, both relative to the default clock. Each line starts at the default clock, the fastest setting, and steps down through lower clocks. Ringed points mark each kernel's cheapest clock.</p>
+</div>
+</header>
+
+
+
+<section class="band" id="tldr" style="padding-bottom:20px"><div class="wrap">
+<h2 class="nf-h">Abstract</h2>
+<p class="col nf-abs">We rewrote six GPU kernels one optimisation at a time, 48 versions in all, and measured the energy of every step. At a fixed clock, the fastest kernel is nearly always the cheapest. Once the clock can change, it is not: memory-bound kernels use about a quarter less energy at a lower clock and run almost as fast.</p>
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+<div><div class="big">5–40×</div><p>less energy than PyTorch's MoE routing. Our best attention kernel comes within 3 to 27% of cuDNN.</p></div>
+<div><div class="big"><span class="hot">−24 to −29%</span></div><p>energy when softmax and LayerNorm run with the SM clock locked at 900 MHz, for a −2% to +5% change in time.</p></div>
+<div><div class="big">350 W</div><p>is the L40S power cap. A kernel that hits it spends 350 W × its run time, and a lower clock only adds energy.</p></div>
+<div><div class="big">−6 to −17%</div><p>energy and −15 to −23% time when prefill and decode run at the same time on separate SMs, though each decode step gets slower (Result 7).</p></div>
+</div>
+</div></section>
+
+<section class="band" id="problem"><div class="wrap col">
+<h2>The problem</h2>
+<p>GPU kernels are usually tuned for speed. But power and cooling increasingly limit how many GPUs a data centre can run, so the cost that matters is often joules per call, not milliseconds.</p>
+<p>Performance work often assumes that a faster kernel is also a cheaper one, because it finishes sooner. That holds only if power stays constant, and power changes. An optimisation can make a kernel faster but raise its power draw, or leave its speed alone and lower its power draw. GPUs also expose other knobs, such as the SM clock, the power limit and the number of SMs a kernel receives, that do not depend on code-level changes.</p>
+<p>We asked two questions:</p>
+<ol class="steps">
+<li>What does each standard kernel optimisation do to <b>energy</b>, not only to time?</li>
+<li>Is the fastest kernel also the cheapest? If not, what decides which one is?</li>
+</ol>
+</div></section>
+
+<section class="band" id="background"><div class="wrap col">
+<h2>Background</h2>
+<div class="list defs">
+<div><b>Kernel</b><p>A function that runs on the GPU, such as a softmax or a matrix multiply. A neural network runs as a long sequence of kernel calls.</p></div>
+<div><b>SMs</b><p>The GPU's processing cores. The L40S has 142 streaming multiprocessors (SMs), and a kernel spreads its work across them in blocks of threads.</p></div>
+<div><b>DRAM and L2</b><p>DRAM is the GPU's 48 GB main memory. L2 is a 96 MB cache on the chip, between DRAM and the SMs. Reading a byte from DRAM costs about 7× the energy of reading it from L2.</p></div>
+<div><b>Memory-bound and compute-bound</b><p>A memory-bound kernel waits on DRAM, so its SMs sit partly idle. A compute-bound kernel keeps the SMs busy. Softmax, LayerNorm and decode are memory-bound; attention prefill and convolution are compute-bound.</p></div>
+<div><b>SM clock</b><p>The clock sets how fast the SMs run, about 2.5 GHz by default. We can lock it lower. A lower clock draws less power, but compute-bound work then takes longer.</p></div>
+<div><b>Power cap</b><p>The L40S may draw at most 350 W. When a kernel would draw more, the GPU lowers its own clock until the power fits. A capped kernel pays 350 W for every second it runs, so its energy is 350 W × time.</p></div>
+<div><b>Prefill and decode</b><p>An LLM answers a prompt in two phases. Prefill reads the whole prompt at once and is compute-bound. Decode then writes one token at a time and is memory-bound, because each step rereads the stored keys and values of every earlier token (the KV cache).</p></div>
+</div>
+</div></section>
+
+<section class="band part" id="approach"><div class="wrap">
+<p class="eyebrow">Approach</p>
+<h2>One change at a time, one counter per change</h2>
+<p>We change a kernel one step at a time, measure the energy and time of each step, and find the profiler counter that explains the difference. Before we measure a version, we check its output against a float64 reference.</p>
+</div></section>
+
+<section class="band" id="ladders"><div class="wrap">
+<div class="col"><h2>Six optimisation ladders</h2>
+<p>Each ladder starts from a naive kernel and adds one optimisation per step, or rung, until it reaches a fast version. The six kernels cover the main building blocks of a transformer or a CNN, from row operations like softmax, which wait on DRAM, to attention, which keeps the tensor cores busy. We compare every ladder against PyTorch's own implementation.</p></div>
+<table class="stack ladders"><thead><tr><th>kernel</th><th>what it does</th><th>what the steps change</th></tr></thead><tbody>
+<tr><td><b>Softmax</b><br>S0–S8</td><td>Turns a row of scores into probabilities that sum to 1. Attention runs it on every row. Memory-bound.</td><td>Three passes over each row become two, then a whole thread block works on one row, sums happen inside a warp, loads get wider, the row stays in fast shared memory, a faster exp replaces the exact one, and the output is stored in half-size fp16.</td></tr>
+<tr><td><b>LayerNorm</b><br>L0–L3</td><td>Rescales each row of activations to zero mean and unit variance. Every transformer block uses it. Memory-bound.</td><td>One thread per row becomes a whole block per row, then sums happen inside a warp, then loads and stores get wider.</td></tr>
+<tr><td><b>MoE routing</b><br>R0–R6</td><td>In a mixture-of-experts (MoE) model, each token uses only a few of many expert sub-networks. Routing scores the experts and picks the top few for each token. Limited by memory and by instruction count.</td><td>Pick the top experts from the raw scores instead of a full softmax, keep the running top few in registers, give each token a warp or a smaller group of threads, widen the loads, switch to fp16, and test fusing the steps.</td></tr>
+<tr><td><b>Convolution</b><br>C0–C4</td><td>Slides small filters across an image; the core of a CNN. Compute-bound, and fast only when it reuses data.</td><td>Plain loops, then tiles in shared memory, then im2col (copy image patches into one big matrix and run a standard matrix multiply), then implicit GEMM (the same multiply without the copy), then Winograd, which needs fewer multiplications but a large workspace.</td></tr>
+<tr><td><b>Attention prefill</b><br>A0–A9, A10a–e</td><td>Compares every token of the prompt with every other token. Limited by the tensor cores and the 350 W cap.</td><td>Write the full score matrix to DRAM, then tile and fuse the steps until the matrix is never stored (FlashAttention), move the maths onto tensor cores with results kept in registers (FlashAttention-2), and finally tune copies, the exp function and tile size.</td></tr>
+<tr><td><b>Decode attention</b><br>D0–D7</td><td>Produces one new token by reading the stored keys and values (the KV cache) of every earlier token. Memory-bound.</td><td>Three kernels become one, loads get wider, long caches are split across thread blocks (Flash-Decoding), query heads that share a KV head read it once (GQA), and an fp8 cache halves the bytes.</td></tr>
+</tbody></table>
+<p class="col" style="margin-top:18px">Each version is named by its ladder's letter and step: S0 is the first, naive softmax and S8 the last; A10a to A10e are five variants of the final attention step.</p>
+<p class="col" style="margin-top:18px">We then combined the best kernels into a <b>Llama-2-7B-sized transformer layer</b> for prefill and decode, and placed the routing kernel inside <b>two real MoE models</b>, Granite-3.0-1B-A400M and OLMoE-1B-7B.</p>
+<div class="col"><h3 id="knoblist">Knobs that need no code changes</h3>
+<div class="list compact">
+<div><b>SM clock</b><p>Locked anywhere from 210 MHz, the L40S minimum, up to the default boost clock.</p></div>
+<div><b>Power limit</b><p>Set below the 350 W default.</p></div>
+<div><b>SM count</b><p>A kernel gets only part of the GPU, through CUDA green contexts or a persistent launch with one block per SM.</p></div>
+<div><b>Precision</b><p>fp32 versus fp16 input and output, and an fp8 KV cache.</p></div>
+<div><b>Co-location</b><p>Prefill and decode run at the same time on separate groups of SMs instead of taking turns.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap col">
+<h2>Measuring the energy of one kernel call</h2>
+<p>A kernel call lasts microseconds, but the GPU's energy counter (NVML) updates only about every 100 ms. So we record the kernel in a CUDA graph, replay it back to back for several seconds, read the counter before and after, and divide by the number of calls.</p>
+<div class="mflow" role="img" aria-label="measurement pipeline: kernel, CUDA graph of N calls, replay for seconds, NVML counter before and after, energy divided by N"><div class="mf-s" style="--c:#316eaf"><i>1</i><b>Kernel</b><span>the code under test</span></div><div class="mf-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mf-s" style="--c:#2a8c9c"><i>2</i><b>CUDA graph</b><span>N calls, no launch gaps</span></div><div class="mf-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mf-s" style="--c:#3d8c5c"><i>3</i><b>Replay</b><span>several seconds, far longer than the 100 ms counter tick</span></div><div class="mf-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mf-s" style="--c:#c9862a"><i>4</i><b>NVML counter</b><span>total board energy, read before and after</span></div><div class="mf-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mf-s mf-end" style="--c:#c2552f"><i>5</i><b>ΔE ÷ N</b><span>joules per call</span></div></div>
+<p>We tested the method before trusting any number:</p>
+<ul>
+<li>The energy of <i>n</i> calls is half the energy of 2<i>n</i> calls (measured ratio 1.997 to 2.000).</li>
+<li>The counter agrees with sampled power under load, to within about 1%.</li>
+<li>Sampling power while the kernel runs does not change the result.</li>
+<li>Temperature matters: the same work costs about 7% more energy for every 20 °C the GPU warms up, so we heat-soak the GPU before measuring each configuration.</li>
+</ul>
+<h3>How large is the noise?</h3>
+<p>Every number on this page is the median of repeated runs: 5 for the row operations, and 3 for attention, decode, the layer and co-location. Across 381 row-op configurations, repeats of the same run differ by a median of 1.8% in energy (90th percentile 5.9%). A difference of a few percent counts as a finding only when the ranges of the repeats do not overlap.</p>
+<div class="duo">
+<div><h3 id="hardware">Hardware</h3>
+<p>The main GPU is an <b>NVIDIA L40S</b> (Ada, 142 SMs, 96 MB L2, 350 W limit). To check that the findings hold on a newer generation, we repeated the softmax, MoE and convolution ladders, attention A0–A9 and decode D0–D4 on an <b>RTX PRO 5000 Blackwell</b> (110 SMs, 300 W limit).</p>
+</div>
+<div><h3 id="explain">Explaining every step</h3>
+<p>For each step, we find the Nsight Compute counter that moved with the energy: DRAM, L2 or shared-memory bytes, instructions per pipe, tensor FLOPs, occupancy or stall reasons. From those counters we built an energy model. Given one profile, it predicts a kernel's time, power, real clock (including throttling at the power cap) and energy at any clock setting.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band part" id="results"><div class="wrap">
+<p class="eyebrow">Results</p>
+<h2>Eight findings</h2>
+</div></section>
+
+<section class="band" id="design"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 1</p><h2>Kernel design is the biggest lever</h2>
+<p>Our best kernels use 1.8× to <span id="sx">78×</span> less energy than our naive ones. The naive kernels are deliberately simple (A0, for example, writes the whole S×S score matrix to DRAM), so PyTorch makes a fairer comparison. Attention has the widest range, from 102 J down to 1.31 J per call. Every attention rung runs in fp16, so none of that gain comes from lower precision. Step through the attention ladder below.</p></div>
+<div class="seg" id="rungs" style="margin:18px 0"></div>
+<div class="two">
+<div class="fig tall"><svg id="ladderSvg" role="img" aria-label="energy per call for each rung, log scale"></svg></div>
+<div class="card" id="rungCard" aria-live="polite"></div>
+</div>
+<p class="note nf-fig"><span class="fig-n">Figure 2.</span> Attention prefill, B=4, H=32, S=4096, D=64, L40S at default clocks. Medians of 3 runs. Dashed lines: PyTorch flash and cuDNN.</p>
+<div class="col" style="margin-top:30px">
+<p><b>Precision is a separate lever.</b> Switching to fp16 input and output, or to an fp8 KV cache, changes the stored numbers as well as the kernel. fp16 I/O cuts the energy of memory-bound kernels by 46 to 55%. An fp8 KV cache cuts decode energy by 46 to 49%, but its output error is 140 to 165× that of the fp16 cache.</p>
+<p><b>Some steps backfire.</b> Fusing attention without tiling costs 8% more energy. Giving each token a whole warp in MoE routing costs 440% more at 8 experts but saves 60% at 256.</p>
+<p><b>Against PyTorch.</b> Our kernels win clearly where PyTorch chains several generic kernels together: MoE routing uses 5 to 40× less energy. They tie on row operations and fp16 decode. In attention, they beat PyTorch's flash path by 3 to 10% at D=128 with a causal mask but stay 3 to 27% behind cuDNN.</p>
+<h3>MoE routing: the same change, opposite effects</h3>
+<p>One warp per token (R3) leaves most of the warp's 32 lanes idle at 8 experts, but at 256 experts it fixes reads that were scattered across memory. Pick a number of experts to compare.</p></div>
+<div class="seg" id="moePick" style="margin:16px 0"></div>
+<div class="two">
+<div><div class="rows" id="moeRows"></div><p class="note" style="margin-top:10px">Energy per call, log scale, about 256 MB of logits (DRAM-bound), default clocks, medians of 5. PyTorch = Hugging Face Mixtral routing.</p></div>
+<div class="card" id="moeCard" aria-live="polite"></div>
+</div>
+<div class="col" style="margin-top:30px"><h3>Decode ladder</h3>
+<p>Decode is limited by memory, so its energy follows the bytes it reads from the KV cache. Two steps mattered most. In D4, query heads that share a key-value head read it once between them, which let the kernel use 97% of the memory bandwidth instead of 79%. In D7, the cache is stored in fp8, which halves the bytes.</p></div>
+<div class="rows" id="decRows" style="max-width:900px;margin-top:18px"></div>
+<p class="note">Batch 16, KV length 16384, 32 query heads and 8 KV heads, default clocks, medians of 3.</p>
+</div></section>
+
+<section class="band" id="bytes"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 2</p><h2>Bytes, not FLOPs, set the energy</h2>
+<p>Moving data costs more energy than computing with it. Reading a byte from the GPU's main memory (DRAM) costs about 7× as much as reading it from the on-chip L2 cache. So the steps that saved the most energy were the ones that moved less data through DRAM, even when they did the same arithmetic. The one step that cut arithmetic but moved more data lost.</p></div>
+<div class="bcards">
+<div class="bc" style="--c:#316eaf"><div class="bn">−24%</div><b>Keep the data on chip</b>
+<p>In softmax, larger thread blocks meant fewer rows were in flight at once. The rows then fit in L2, and each one came from DRAM once instead of several times.</p></div>
+<div class="bc" style="--c:#3d8c5c"><div class="bn">2.73× less</div><b>Skip the copy</b>
+<p>One convolution first copies the image into a large temporary matrix and then multiplies; another reads the image directly. Both do the same arithmetic in the same time, but skipping the copy uses 2.73× less energy.</p></div>
+<div class="bc" style="--c:#c2552f"><div class="bn">Loses</div><b>Less maths, more memory</b>
+<p>Winograd convolution does about half the arithmetic, but its scratch space is too big for L2 and spills into DRAM. On large images it uses more energy, not less. On small images the scratch space fits in L2, and Winograd wins.</p></div>
+<div class="bc" style="--c:#c9862a"><div class="bn">−6.9%</div><b>Merge small steps</b>
+<p>In the transformer layer, four small kernels each read the data from DRAM and wrote it back. Merging them into their neighbours removed those round trips. (Part of this gain came from a different matrix-multiply algorithm being picked.)</p></div>
+</div>
+</div></section>
+
+<section class="band" id="powercap"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 3</p><h2>At the power cap, cheaper cycles win</h2>
+<p>Every fused tensor-core kernel hits the 350 W cap and runs well below the 2520 MHz maximum clock. The cap sets the clock, and the clock it allows depends on how much power each cycle draws:</p>
+<blockquote><b>energy ≈ cycles the kernel needs × energy per cycle</b></blockquote>
+<p>Our final attention kernel (A10) needs about 2% more cycles than the step before it (A9) but half the L2 traffic. Each cycle costs less power, so the capped clock rises from 1185 to 1440 MHz and energy falls 10 to 19%.</p>
+<p>Points on the same grey curve use equal energy. Select a kernel to see its numbers.</p></div>
+<div class="seg" id="pcPick" style="margin:18px 0"></div>
+<div class="two">
+<div class="fig"><svg id="pcSvg" role="img" aria-label="cycles needed against energy per cycle"></svg></div>
+<div class="card" id="pcCard" aria-live="polite"></div>
+</div>
+<div class="col" style="margin-top:30px"><h3>Why 128-row tiles halve L2 traffic</h3>
+<p>In A10 each thread block handles 128 query rows instead of 64, so every K/V tile it fetches from L2 serves twice as many rows. Switch between the two layouts below.</p></div>
+<div class="seg" id="tilePick" style="margin:14px 0"></div>
+<div class="two">
+<div class="fig short"><svg id="tileSvg" role="img" aria-label="query blocks reading K and V from L2"></svg></div>
+<div class="card"><div class="rows" id="tileRows"></div>
+<p class="note" style="margin-top:14px">Our final attention kernel relative to the step before it, measured in the same session.</p></div>
+</div>
+<div class="col" style="margin-top:30px"><p>Lowering the power limit makes things worse. Every limit we tried raised the total energy of attention: +6% at 300 W, +23% at 200 W and +43% at 150 W. The kernel runs longer, so it pays the 70 to 90 W of static power for longer.</p>
+</div>
+<p class="col note" style="margin-top:18px">To apply this to your own kernel, see <a href="#optimise">Optimise your own kernel</a>.</p>
+</div></section>
+
+<section class="band" id="clocks"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 4</p><h2>The clock: three regimes, three answers</h2>
+<p>Move the slider to change the locked SM clock.</p></div>
+<input type="range" id="clk" min="0" max="10" step="1" value="5" aria-label="locked SM clock">
+<div class="read" id="clkRead"></div>
+<div class="fig" style="margin-top:18px"><svg id="clkSvg" role="img" aria-label="energy relative to default clock"></svg></div>
+<p class="note nf-fig"><span class="fig-n">Figure 3.</span> Energy relative to the default clock (about 2.5 GHz). Points below 900 MHz come from a later session and are scaled to match at 900 MHz. We did not sweep prefill attention below 1200 MHz.</p>
+<div class="list" style="margin-top:22px">
+<div><b>Memory-bound</b><p>These kernels spend their time waiting on memory, so a fast clock only burns power. Locking the clock at 900 MHz cuts their energy by about a quarter (24 to 29%) with almost no change in speed. Going much lower stops helping: the board's fixed power draw is then paid over a longer run.</p></div>
+<div><b>At the cap</b><p>Attention, convolution, the prefill layer and MoE routing with many experts are already held back by the 350 W cap. Lowering the clock further first saves nothing and then costs 10 to 16% more energy.</p></div>
+<div><b>In between</b><p>Kernels that read from L2, or that run on only a few SMs, need a high clock to keep enough memory requests going. Their best clock is 1800 to 2100 MHz, close to the default.</p></div>
+</div>
+<p class="col note" style="margin-top:18px">To apply this to your own kernel, see <a href="#optimise">Optimise your own kernel</a>.</p>
+</div></section>
+
+<section class="band" id="pareto"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 5</p><h2>Saving energy rarely costs time</h2>
+<p>Across every kernel and clock we tried, the cheapest setting is usually almost as fast as the fastest one: in 7 of 10 workloads it runs within 5% of the fastest time. So there is rarely a real choice to make between saving energy and saving time. A trade-off appears only when a lower clock changes what limits the kernel, for example softmax with its data in L2 (30% less energy for 22% more time) or a real model serving requests.</p>
+</div>
+<div class="col" style="margin-top:22px"><h3>How much of the energy is static power?</h3>
+<p>All energies on this page are total board energy, and part of that is static. With a CUDA context open, the idle board draws about 75 W (65 to 105 W measured), and it pays that power every microsecond whatever the clock. The table splits a few kernels into the static part (75 W × time) and the rest.</p></div>
+<table class="stack" style="max-width:860px"><thead><tr><th>kernel</th><th>energy / time</th><th>static share</th><th>what the clock can change</th></tr></thead><tbody>
+<tr><td>Softmax S8, default clock</td><td>121 mJ / 347 µs</td><td>21%</td><td rowspan="2">At 900 MHz the time is the same, so static stays at 26 mJ while the rest falls from 95 to 67 mJ (−30%).</td></tr>
+<tr><td>Softmax S8, 900 MHz</td><td>92.6 mJ / 346 µs</td><td>28%</td></tr>
+<tr><td>LayerNorm L3, default / 900 MHz</td><td>208 / 148 mJ, 0.68 ms</td><td>24% / 34%</td><td>Same pattern: the whole saving is dynamic power.</td></tr>
+<tr><td>Attention A10d, at the 350 W cap</td><td>1.31 J / 3.7 ms</td><td>21%</td><td>A lower clock stretches the time, so static grows faster than dynamic falls.</td></tr>
+</tbody></table>
+<p class="col note" style="margin-top:8px">The energy model uses a higher static term (108 W), because leakage current grows with voltage and temperature under load. With 108 W, the static shares rise to about 30 to 50%. Race to idle depends heavily on which idle power you assume.</p>
+<div class="col"><h3>Race to idle</h3>
+<p>Race to idle means finishing fast and letting the GPU rest. We compared a slow run against a fast run that then idles at 75 W until the slow run finishes.</p></div>
+<table class="stack"><thead><tr><th>kernel</th><th>slow clock</th><th>slow vs fast (energy / time)</th><th>slow vs fast + idle</th></tr></thead><tbody>
+<tr><td>Softmax S8, 256 MB</td><td>600 MHz</td><td>−24% / +0%</td><td>−24%</td></tr>
+<tr><td>Softmax S8, 256 MB</td><td>210 MHz</td><td>+27% / +181%</td><td>−9%</td></tr>
+<tr><td>Softmax S8, in L2</td><td>900 MHz</td><td>−11% / +123%</td><td>−32%</td></tr>
+<tr><td>Decode D7, fp8 KV</td><td>900 MHz</td><td>+8% / +63%</td><td>−5%</td></tr>
+<tr><td>Conv C3, 56×56 (vs 2100 MHz)</td><td>900 MHz</td><td>+15% / +106%</td><td>−7%</td></tr>
+<tr><td>Attention A10d</td><td>1200 MHz</td><td>+10% / +42%</td><td>+1%</td></tr>
+<tr><td>MoE R5, 64 experts</td><td>900 MHz</td><td>+16% / +61%</td><td>+2%</td></tr>
+<tr><td>OLMoE serving, chat</td><td>900 MHz</td><td>−3% / +58%</td><td>−17%</td></tr>
+</tbody></table>
+<p class="col" style="margin-top:18px">With a fixed deadline, running slower beats racing and idling in almost every case. Racing wins only for kernels held at the 350 W cap, and only by about 2% (6% if idle were 50 W). That margin sits within the run-to-run spread, so we call it a tie. The GPU's deepest idle state (33 to 35 W) takes about 4 s to reach, far too long to help between kernels.</p>
+</div></section>
+
+<section class="band" id="knobs"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 6</p><h2>Fewer SMs and power limits</h2>
+<p>We measured both knobs on the memory-bound row operations (fp16, 16384 × 4096) on the L40S.</p></div>
+<table class="stack"><thead><tr><th>launch setting</th><th>softmax</th><th>LayerNorm</th></tr></thead><tbody>
+<tr><td>default clock, native launch (142 SMs)</td><td>135.5 mJ / 422 µs</td><td>129.8 mJ / 401 µs</td></tr>
+<tr><td>default clock, persistent on 32 SMs</td><td>117.6 mJ (−13%) / 338 µs (−20%)</td><td>116.9 mJ (−10%) / 344 µs (−14%)</td></tr>
+<tr><td>900 MHz lock, native launch</td><td>98.6 mJ (−27%*) / 428 µs</td><td>93.1 mJ (−28%*) / 406 µs</td></tr>
+<tr><td>900 MHz lock, persistent on 64 SMs</td><td>86.4 mJ (−36%) / 351 µs (−17%)</td><td>85.8 mJ (−34%) / 349 µs (−13%)</td></tr>
+</tbody></table>
+<p class="col note" style="margin-top:8px">* The SM-count study used fp16 kernels with one warp per row, not S8, so their 900 MHz saving differs from S8's −23.5% in Result 4.</p>
+<div class="col" style="margin-top:18px">
+<p><b>Fewer SMs is the only setting that improves both energy and time.</b> A persistent launch puts one long-running block on each of 32 SMs instead of spreading the work over all 142. On softmax it uses 13% less energy <i>and</i> 20% less time. On 64 SMs with the 900 MHz lock, it uses 36% less energy and 17% less time.</p>
+<p>The saving does not come from lower power; the board draws slightly more on 32 SMs. It comes from faster memory: on fewer SMs the same kernel reads data 20 to 25% faster. We did not profile why. Our guess is that a few long-running blocks read memory in a more orderly way than thousands of short ones, so DRAM wastes less effort jumping between locations. Unlike a clock lock, this change needs no root access. It does not help everywhere, though: decode on its own was cheapest on all 142 SMs.</p>
+<p><b>A clock lock beats a power cap.</b> Most people reach for <code>nvidia-smi -pl</code> first, but on softmax it is the weaker tool. A 250 W cap saves 6% at the same speed, and 200 W saves 14% but takes 13% longer. In the same session, a 900 MHz clock lock saved 19.5% for 1% more time. A power cap slows the whole board until it meets a number; a clock lock removes only the power the kernel was wasting.</p>
+</div>
+</div></section>
+
+<section class="band blue grain" id="coloc"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 7</p><h2>Sharing the GPU: prefill and decode at the same time</h2>
+<p>An LLM server alternates between <b>prefill</b>, which is compute-bound and runs at the power cap, and <b>decode</b>, which is DRAM-bound and needs few SMs. Usually the two take turns on the whole GPU. We instead used CUDA green contexts to give decode 32 SMs and prefill the other 110, and ran both at once. Others have split the two phases for throughput: NanoFlow and POD-Attention overlap them on one GPU, and Splitwise and DistServe put them on different GPUs. We measure what the split does to energy.</p></div>
+<div class="nf-teaser coloc-fig">
+<div class="nf-panel">
+<div class="chips">
+<div class="chip"><h3>Taking turns: prefill, then decode, each on all 142 SMs</h3><svg id="chipS" viewBox="0 0 520 330" role="img" aria-label="GPU floorplan, taking turns"></svg>
+<div class="meter"><div>time<b id="tS">0.00 s</b></div><div>energy<b id="eS">0 J</b></div><div>layers done<b id="lS">0</b></div></div>
+<div class="pw"><span id="wS"></span></div><div class="pwl"><span>board power</span><span id="wSl">0 W</span><span>350 W cap</span></div></div>
+<div class="chip"><h3>Co-located: prefill on 110 SMs, decode on 32, at once</h3><svg id="chipC" viewBox="0 0 520 330" role="img" aria-label="GPU floorplan, co-located"></svg>
+<div class="meter"><div>time<b id="tC">0.00 s</b></div><div>energy<b id="eC">0 J</b></div><div>layers done<b id="lC">0</b></div></div>
+<div class="pw"><span id="wC"></span></div><div class="pwl"><span>board power</span><span id="wCl">0 W</span><span>350 W cap</span></div></div>
+</div>
+<div class="controls">
+<button class="primary" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span>Play the run</span></button>
+<div class="mixgrp"><span class="mixlbl">Prefill share of the work</span><div class="seg" id="heroMix" role="group" aria-label="prefill share"></div></div>
+</div>
+<div class="legend"><span style="--c:var(--hot)">prefill (compute-bound)</span><span style="--c:var(--dec)">decode (memory-bound)</span><span style="--c:#3a3340">idle SM</span></div>
+<p class="note" id="heroNote"></p>
+</div>
+<p class="nf-cap"><span class="fig-n">Figure 4.</span> One transformer layer's prefill and decode work on the NVIDIA L40S, replayed from measurements at default clocks and slowed down 3&times;. On the left, the two phases take turns on all 142 SMs, as they usually do. On the right, they run at the same time on separate SMs: 110 for prefill and 32 for decode. The die has 144 SM slots, 2 of them disabled at the factory (hatched). The exact SMs shown for decode are illustrative.</p>
+</div>
+<table class="stack" style="max-width:760px"><thead><tr><th>setup (vs taking turns, 50% prefill)</th><th>energy</th><th>time</th></tr></thead><tbody>
+<tr><td>L40S</td><td>−6.4 to −17.2%</td><td>−15.1 to −22.7%</td></tr>
+<tr><td>RTX PRO 5000</td><td>−25%</td><td>−26%</td></tr>
+</tbody></table>
+<div class="col" style="margin-top:26px"><h3>Removing SMs barely slows either phase</h3></div>
+<div class="two" style="margin-top:12px">
+<div><p class="note" style="margin:0 0 6px">Prefill throughput vs all 142 SMs, with the clock the cap allows</p><div class="rows" id="fewP"></div></div>
+<div><p class="note" style="margin:0 0 6px">Decode throughput vs all 142 SMs</p><div class="rows" id="fewD"></div></div>
+</div>
+<div class="col" style="margin-top:22px"><p>The 350 W cap, not the SM count, limits prefill. On 110 SMs the cap allows a higher clock (1154 → 1433 MHz), so prefill runs within 1% of full speed. Decode's DRAM traffic fills the bandwidth that prefill leaves idle, and the job pays its roughly 108 W of static power over a shorter total time.</p>
+<h3>Limits</h3>
+<ul>
+<li>Each decode step is slower while it shares.</li>
+<li>The gain shrinks away from a 50% mix. Even with the best SM split, it falls to −2.7% at 10% prefill and −4.4% at 90%.</li>
+<li>On top of the faster kernels, co-location saves only another 3 to 6% at 50% and 25% prefill, and costs 4% at 75%.</li>
+</ul>
+<h3>What it costs per token</h3>
+<p>Total energy hides a cost to each request. For the 50% mix (75 prefill layers, 864 decode layer steps, D6 decode kernel):</p></div>
+<table class="stack" style="max-width:860px"><thead><tr><th></th><th>taking turns</th><th>co-located (110 / 32 SMs)</th></tr></thead><tbody>
+<tr><td>time per decode layer step</td><td>1.73 ms</td><td>2.49 ms (+44%)</td></tr>
+<tr><td>decode throughput vs alone on the GPU</td><td>100%</td><td>69% (59% with the D4 kernel)</td></tr>
+<tr><td>last decode step done</td><td>3.00 s</td><td>2.15 s (−28%)</td></tr>
+<tr><td>whole job, energy per decode step (prefill included)</td><td>1.13 J</td><td>0.94 J (−17%)</td></tr>
+</tbody></table>
+<p class="col" style="margin-top:12px">Co-location saves energy and finishes the batch sooner, because decode no longer waits for prefill. But a request that decodes while a prefill runs gets each token 44% later.</p>
+</div></section>
+
+<section class="band" id="emodel"><div class="wrap">
+<div class="col"><p class="eyebrow" style="margin:0 0 8px">Result 8</p><h2>An energy model, and what happens in a real model</h2>
+<p><b>The model.</b> From a single profiler run, the model predicts a kernel's time, power and energy at any clock. It estimates power from how much of each kind of work the kernel does (memory reads, instructions, tensor-core maths), and lowers the clock when that power would pass the 350 W cap. It picks the right clock for memory-bound kernels in 32 of 33 cases. It misses kernels that are slow because they wait rather than because they work: those look idle to the profiler but still slow down at low clocks.</p></div>
+<div class="two">
+<div><div class="rows" id="emRows"></div><p class="note" style="margin-top:10px">Median absolute energy error, leave-one-workload-out, over 1,325 kernel × clock rows; row counts on the right.</p></div>
+<div class="card"><div class="big" id="emAll">7.7%</div><p class="note" style="margin:4px 0 14px">median error over all held-out rows</p>
+<p>The model under-predicts power-capped tensor-core kernels by 12.5 to 15.8%, the same cap effect as in Result 3.</p></div>
+</div>
+<div class="facts" style="margin-top:30px">
+<div style="--c:var(--cold)"><b>&lt; 1%</b>of an MoE model's energy goes to routing. Inside the model our routing kernels are 3 to 5.6× cheaper than PyTorch's, yet they save only 0.64% of a forward pass.</div>
+<div style="--c:var(--hot)"><b>−13 to −16%</b>energy from an 1800 MHz lock while serving, in 5 of 6 request mixes, for 7 to 16% more latency. A 900 MHz lock saves nothing.</div>
+<div style="--c:var(--mint)"><b>−9 to −12%</b>routing energy on real router logits, because their low mantissa bits are zero in bf16. Random logits rounded to bf16 save the same.</div>
+</div>
+<div class="col"><p><b>A kernel win is not a model win.</b> Inside a real model, the clock matters more than any one kernel. A real decode step slows down far more at a low clock than the isolated kernels suggest. The energy model misses this, so the clocks it picks cost a median 6.8% more energy than the best one. Real Llama-2-7B weights change layer energy by at most 3%.</p></div>
+</div></section>
+
+<section class="band pink grain" id="takeaways"><div class="wrap">
+<h2>Takeaways</h2>
+<div class="list">
+<div><b>Fastest vs cheapest</b><p>At a fixed clock, the fastest kernel is usually the cheapest: in 83 of 112 row-op groups and 7 of 8 attention shapes. Once the clock can change, it is not: a 900 MHz lock removes 24 to 29% of the energy of memory-bound kernels at almost the same speed.</p></div>
+<div><b>Design matters most</b><p>Against PyTorch, better kernel design saves 5 to 40× on MoE routing, ties on row operations, and comes within 3 to 27% of cuDNN on attention. Lower precision (fp16, fp8) saves energy separately, at a cost in accuracy.</p></div>
+<div><b>Bytes, not FLOPs</b><p>A byte from DRAM costs about 7× a byte from L2. Lower precision, tiling and keeping rows in L2 all save energy; Winograd cuts FLOPs but spills bytes to DRAM, and loses.</p></div>
+<div><b>The cap decides</b><p>At 350 W, energy ≈ 350 W × time. Only fewer cycles or cheaper cycles help; lower clocks and lower power limits add energy.</p></div>
+<div><b>Slow beats racing</b><p>With a deadline, running slower won in almost every case we measured. Racing wins only at the cap, by about 2%, which is within noise.</p></div>
+<div><b>Fewer SMs, lock the clock</b><p>A persistent launch on 32 to 64 of the 142 SMs competes less for DRAM and saves 10 to 36% energy and 13 to 20% time, without root access. On softmax, a 900 MHz lock saved 19.5% for 1% more time, while a 200 W cap saved 14% for 13% more time.</p></div>
+<div><b>Share the GPU</b><p>Capped prefill runs just as fast on 110 of 142 SMs, and decode fills the DRAM bandwidth that prefill leaves idle. Together they use 6 to 17% less energy on the L40S (25% on the RTX PRO 5000), but each decode step takes 44% longer.</p></div>
+</div>
+<div class="col" style="margin-top:30px"><h3 id="limits">Limits and next steps</h3>
+<div class="list compact">
+<div><b>Latency-aware model</b><p>To predict latency-bound kernels, and so pick clocks for real serving, the energy model needs stall counts like those CRISP uses.</p></div>
+<div><b>Per-phase clocks</b><p>Changing the clock takes 50 to 85 ms, which is fine once per phase (prefill or decode) but too slow for every kernel.</p></div>
+<div><b>fp8 KV quality</b><p>We measured the fp8 error on synthetic data only, not as perplexity on a real model.</p></div>
+<div><b>Clocks on the RTX</b><p>We had no root access on the RTX PRO 5000, so it ran at default clocks only.</p></div>
+<div><b>Scope</b><p>Single kernels and one transformer layer on two GPUs, not a production serving stack.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="optimise"><div class="wrap col">
+<h2>Optimise your own kernel</h2>
+<p class="lead">Most of our results come down to one question: what is holding your kernel back? If it is waiting on memory, a lower clock saves energy almost for free. If it is held back by the power cap, a lower clock only costs energy, and the savings have to come from changing the kernel itself.</p>
+<p>So first find out which kind of kernel you have. Run it and watch the GPU's power draw and clock in <code>nvidia-smi</code>, or profile it with Nsight Compute.</p>
+<div class="opt-diag">
+<div style="--c:#c2552f"><b>Held at the power cap</b><p>The GPU draws its full 350 W, and the clock drops well below its 2520 MHz maximum to stay under that limit.</p></div>
+<div style="--c:#316eaf"><b>Memory-bound</b><p>Memory is busy most of the time, while the compute cores mostly sit waiting for data.</p></div>
+<div style="--c:#3d8c80"><b>In between</b><p>The data fits in the on-chip L2 cache, or the kernel uses only a few SMs. Leave the clock near its default: these kernels are cheapest at 1800 to 2100 MHz.</p></div>
+</div>
+<div class="opt-cols">
+<div class="opt-card" style="--c:#316eaf">
+<h3>Memory-bound</h3>
+<p class="opt-sub">softmax, LayerNorm, decode</p>
+<ol>
+<li><b>Lower the clock.</b>These kernels wait on memory, so a fast clock only burns power. Locking the clock at 900 MHz cut their energy by 24 to 29% with almost no slowdown.</li>
+<li><b>Find the best clock for your kernel.</b>Measure the energy at a few locked clocks between 900 and 1500 MHz and keep the cheapest. Our energy model can also predict it from a single profile; it chose the right clock in 32 of 33 cases.</li>
+<li><b>Try using fewer SMs.</b>Launch one long-running block on each of, say, 32 SMs instead of spreading the work over all 142. On softmax this used 13% less energy and ran 20% faster. Test it on your kernel, though: decode still did best on all 142.</li>
+<li><b>Move fewer bytes.</b>Store inputs and outputs in fp16 instead of fp32 (46 to 55% less energy), and read each piece of data from memory once rather than several times.</li>
+</ol>
+</div>
+<div class="opt-card" style="--c:#c2552f">
+<h3>At the power cap</h3>
+<p class="opt-sub">prefill attention, convolution, large matrix multiplies</p>
+<ol>
+<li><b>Don't lower the clock or the power limit.</b>The kernel is already at the limit, so running it slower only means paying the GPU's fixed power for longer. On attention, a lower clock cost up to 16% more energy and a lower power limit up to 43% more.</li>
+<li><b>Do less work.</b>Use the tensor cores, and merge small kernels into bigger ones. Merging kernels in the prefill layer saved 6.9%.</li>
+<li><b>Move less data for the same work.</b>Each step then draws less power, so the cap lets the GPU run at a higher clock. Our final attention kernel reuses each block of data it loads twice as often: it did 2% more work but moved half as much data, and used 10 to 19% less energy. Keep temporary buffers small enough to fit in the 96 MB L2 cache.</li>
+<li><b>Compare with the library.</b>NVIDIA's cuDNN attention still used 3 to 27% less energy than ours. For convolution, the algorithm PyTorch picks for speed is not always the cheapest, so compare by energy.</li>
+<li><b>Share the GPU.</b>A capped kernel runs almost as fast on fewer SMs, so a memory-bound job such as decode can run on the rest at the same time (Result 7).</li>
+</ol>
+</div>
+</div>
+<p class="note opt-foot">For both: locking the clock needs admin rights (<code>sudo nvidia-smi -lgc</code>), applies to the whole GPU, and takes 50 to 85 ms to change. Set one clock per phase of your workload, such as prefill or decode, not one per kernel. And check the result with a real measurement: inside a full model, a decode step slowed down far more at low clocks than the kernel did on its own.</p>
+</div></section>
+
+<section class="band" id="try"><div class="wrap col">
+<h2>Try it yourself</h2>
+<p>Our harness, <a href="https://github.com/dishap22/kernel-energy-bench"><code>kernel-energy-bench</code></a>, measures the energy of any kernel you can call from Python. It needs an NVIDIA GPU with a CUDA 13+ driver, <a href="https://docs.astral.sh/uv/">uv</a>, and <code>nvcc</code> to build the CUDA kernels.</p>
+<pre><code># set up and build the CUDA kernels for your GPU
+git clone https://github.com/dishap22/kernel-energy-bench && cd kernel-energy-bench
+uv sync
+uv run python -m scripts.build_kernels
+
+# sanity-check the energy counter and every kernel
+uv run python -m scripts.check_energy
+uv run python -m scripts.check_kernels
+
+# a quick softmax sweep (~5 min); add --sm-clocks default,1500,900 to sweep clocks
+uv run python -m scripts.run softmax --window 2 --repeats 1</code></pre>
+<p>Adding a kernel takes a CUDA file and a Python workload class of about 20 lines (see <a href="https://github.com/dishap22/kernel-energy-bench#adding-a-workload">Adding a workload</a>).</p>
+<ul>
+<li><a href="https://github.com/dishap22/kernel-energy-bench/tree/main/experiments"><code>experiments/</code></a> holds the attention, decode, convolution, layer and MoE-model studies.</li>
+<li><a href="https://github.com/dishap22/kernel-energy-bench/tree/main/dashboard"><code>dashboard/</code></a> is an interactive page of every result.</li>
+</ul>
+</div></section>
+
+<footer><div class="wrap">Team 03 · Disha Pant, Pragnya T, Sachi Thonse Rao · Programming AI Accelerators, IIIT Hyderabad, 2026.<br>Page layout adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page template, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</div></footer>
+</main>
+<aside class="rail" aria-label="Fact sheet">
+<div class="box"><h4>The GPUs</h4><dl>
+<dt>Main</dt><dd>NVIDIA L40S (Ada): 142 SMs, 96 MB L2, 48 GB GDDR6, 350 W cap</dd>
+<dt>Second</dt><dd>RTX PRO 5000 (Blackwell): 110 SMs, 300 W cap, no clock locks</dd></dl></div>
+<div class="box"><h4>How energy is measured</h4><dl>
+<dt>Counter</dt><dd>NVML total board energy, not idle-subtracted</dd>
+<dt>Window</dt><dd>hundreds of calls in a CUDA graph, 5 to 10 s, after heat soak</dd>
+<dt>Repeats</dt><dd>median of 3 (attention, decode, layer) or 5 (row ops)</dd>
+<dt>Checks</dt><dd>counter vs power within ~1%, 2× calls = 1.997 to 2.000× energy, every output vs float64</dd></dl></div>
+<div class="box"><h4>You are reading</h4><p class="now" id="nowSec">Home<b id="nowWho">Overview</b></p></div>
+</aside>
+</div>
+
+<script>
+{
+const D = {"ladder":{"A0_naive_unfused":{"J":102.1961,"ms":357.264},"A10a_async_half":{"J":1.5651,"ms":4.465},"A10b_ldsm_x4":{"J":1.475,"ms":4.208},"A10c_br128":{"J":1.3686,"ms":3.898},"A10d_br128_x4":{"J":1.3075,"ms":3.718},"A10e_all":{"J":1.3259,"ms":3.797},"A1_tiled_gemm":{"J":38.1172,"ms":113.012},"A2_unfused_best":{"J":14.3937,"ms":42.078},"A3_fused_row":{"J":15.7956,"ms":45.278},"A4_fused_tiled":{"J":6.3385,"ms":18.761},"A5_wmma":{"J":2.837,"ms":8.158},"A6_mma_regs":{"J":1.6992,"ms":4.878},"A7_cp_async":{"J":1.833,"ms":5.258},"A8_exp2":{"J":1.6654,"ms":4.74},"A9_exp2_sync":{"J":1.5173,"ms":4.354},"torch_cudnn_fp16":{"J":1.0449,"ms":2.984},"torch_flash_fp16":{"J":1.2284,"ms":3.503}},"powercap":{"A9":{"cycles_M":5.242,"mJ":1546.7,"MHz":1185,"W":356.7,"us":4314.8,"l2_GB":8.72},"A10c":{"cycles_M":5.35,"mJ":1249.1,"MHz":1440,"W":338.3,"us":3662.4,"l2_GB":4.49},"A10e":{"cycles_M":5.095,"mJ":1313.1,"MHz":1310,"W":345.9,"us":3780.5,"l2_GB":null},"flash":{"cycles_M":4.699,"mJ":1221.3,"MHz":1330,"W":347.0,"us":3503.2,"l2_GB":6.08}},"clocks":{"softmax":{"0":[1.0,1.0],"2100":[0.822,0.997],"1800":[0.811,0.997],"1500":[0.788,0.996],"1200":[0.774,0.998],"900":[0.765,0.998],"750":[0.759,0.998],"600":[0.758,0.998],"450":[0.858,1.32],"300":[1.045,1.97],"210":[1.269,2.811]},"decode":{"0":[1.0,1.0],"2100":[0.789,1.001],"1800":[0.782,1.004],"1500":[0.757,1.008],"1200":[0.734,1.013],"900":[0.724,1.048],"750":[0.761,1.157],"600":[0.828,1.386],"450":[0.938,1.796],"300":[1.153,2.622],"210":[1.392,3.688]},"prefill":{"0":[1.0,1.0],"2100":[1.017,1.004],"1800":[1.009,1.003],"1500":[1.039,1.145],"1200":[1.101,1.424]}},"decode":{"D0_unfused":1536.0,"D1_fused_warp":653.6,"D2_fused_vec":572.1,"D3_split_kv":571.9,"D4_gqa":448.6,"D4_gqa/sms32":532.8,"D5_fp8_kv":237.8,"D5_fp8_kv/sms32":461.7,"D6_unroll2":449.1,"D6_unroll2/sms32":484.7,"D7_fp8_unroll2":230.5,"D7_fp8_unroll2/sms32":411.3,"torch_sdpa_fp16":441.0},"coloc":{"0.25":{"serial":{"t":2.983,"J":939.8,"W":315.0,"pdone":0.737,"ddone":2.983,"pl":38,"dl":1296,"mhz":2161},"both_shared":{"t":2.928,"J":931.0,"W":317.9,"pdone":0.815,"ddone":2.928,"pl":38,"dl":1296,"mhz":2144},"split_d32":{"t":2.643,"J":840.9,"W":318.1,"pdone":1.212,"ddone":2.643,"pl":38,"dl":1296,"mhz":1943}},"0.5":{"serial":{"t":3.001,"J":980.1,"W":326.6,"pdone":1.503,"ddone":3.001,"pl":75,"dl":864,"mhz":1794},"both_shared":{"t":2.884,"J":949.5,"W":329.2,"pdone":1.647,"ddone":2.884,"pl":75,"dl":864,"mhz":1747},"split_d32":{"t":2.318,"J":811.4,"W":350.0,"pdone":2.318,"ddone":2.149,"pl":75,"dl":864,"mhz":1288}},"0.75":{"serial":{"t":3.026,"J":1023.1,"W":338.1,"pdone":2.276,"ddone":3.026,"pl":113,"dl":432,"mhz":1445},"both_shared":{"t":2.863,"J":981.8,"W":342.9,"pdone":2.506,"ddone":2.863,"pl":113,"dl":432,"mhz":1303},"split_d32":{"t":2.688,"J":936.3,"W":348.3,"pdone":2.688,"ddone":1.064,"pl":113,"dl":432,"mhz":1408}}},"fewer_sms":{"prefill":[[142,100.0,1154],[118,98.9,1345],[110,98.8,1433],[94,98.3,1651]],"decode":[[142,100.0],[48,99.1],[32,98.1],[24,94.4]]},"mix":{"10":{"split":[-2.7,-4.0,"64"],"clock":[-16.9,1200],"shared":-1.1},"25":{"split":[-9.4,-10.3,"48"],"clock":[-14.2,1200],"shared":-1.0},"50":{"split":[-15.1,-22.3,"32"],"clock":[-7.1,1500],"shared":-1.8},"75":{"split":[-11.2,-14.1,"24"],"clock":[-5.3,1200],"shared":-4.5},"90":{"split":[-4.4,-6.9,"24"],"clock":[0.0,0],"shared":-2.3}},"team":{"moe":{"dram":{"8":{"R0_naive":191.053,"R1_logit_topk":175.236,"R2_reg_topk":176.238,"R3_warp_row":952.62,"R4_group_row":175.823,"R5_group_vec4":174.865,"R6_fp16_io":107.156,"torch":5008.886,"torch_fp16":4946.583,"torch_logit_topk":4657.577,"torch_logit_topk_fp16":4323.492},"16":{"R0_naive":429.835,"R1_logit_topk":338.078,"R2_reg_topk":178.006,"R3_warp_row":818.792,"R4_group_row":179.043,"R5_group_vec4":174.764,"R6_fp16_io":117.458,"torch":2820.373,"torch_fp16":2782.385,"torch_logit_topk":2543.666,"torch_logit_topk_fp16":2356.682},"64":{"R0_naive":2515.571,"R1_logit_topk":2333.535,"R2_reg_topk":231.523,"R3_warp_row":406.32,"R4_group_row":248.14,"R5_group_vec4":236.532,"R6_fp16_io":203.649,"torch":1329.203,"torch_fp16":1286.685,"torch_logit_topk":1098.372,"torch_logit_topk_fp16":1004.839},"256":{"R0_naive":4143.663,"R1_logit_topk":3530.775,"R2_reg_topk":412.994,"R3_warp_row":164.998,"R4_group_row":167.255,"R5_group_vec4":161.757,"R6_fp16_io":138.155,"torch":1162.483,"torch_fp16":1118.096,"torch_logit_topk":957.314,"torch_logit_topk_fp16":847.037}},"l2":{"8":{"R0_naive":7.995,"R1_logit_topk":5.601,"R2_reg_topk":3.917,"R3_warp_row":50.922,"R4_group_row":3.671,"R5_group_vec4":3.558,"R6_fp16_io":3.24,"torch":293.526,"torch_fp16":293.383,"torch_logit_topk":282.332,"torch_logit_topk_fp16":264.166},"16":{"R0_naive":23.543,"R1_logit_topk":19.266,"R2_reg_topk":6.181,"R3_warp_row":41.195,"R4_group_row":5.852,"R5_group_vec4":5.544,"R6_fp16_io":5.191,"torch":163.273,"torch_fp16":164.071,"torch_logit_topk":154.392,"torch_logit_topk_fp16":146.502},"64":{"R0_naive":76.424,"R1_logit_topk":58.451,"R2_reg_topk":9.936,"R3_warp_row":19.879,"R4_group_row":10.958,"R5_group_vec4":10.869,"R6_fp16_io":10.552,"torch":76.892,"torch_fp16":77.854,"torch_logit_topk":71.948,"torch_logit_topk_fp16":66.885},"256":{"R0_naive":115.652,"R1_logit_topk":86.22,"R2_reg_topk":11.271,"R3_warp_row":7.915,"R4_group_row":7.875,"R5_group_vec4":7.892,"R6_fp16_io":7.599,"torch":60.285,"torch_fp16":61.458,"torch_logit_topk":58.051,"torch_logit_topk_fp16":51.755}}},"ln":{"dram":{"2048x32768":{"L0_naive":3145.231,"L1_block_smem":288.065,"L2_block_shfl":286.643,"L3_block_vec4":277.627,"torch":294.966,"torch_fp16":149.703},"4096x16384":{"L0_naive":1826.071,"L1_block_smem":260.681,"L2_block_shfl":258.932,"L3_block_vec4":246.557,"torch":293.852,"torch_fp16":135.742},"16384x4096":{"L0_naive":929.747,"L1_block_smem":224.807,"L2_block_shfl":220.568,"L3_block_vec4":208.798,"torch":225.7,"torch_fp16":121.026},"65536x1024":{"L0_naive":1238.967,"L1_block_smem":238.909,"L2_block_shfl":229.845,"L3_block_vec4":220.641,"torch":244.275,"torch_fp16":123.749}},"l2":{"128x32768":{"L0_naive":904.691,"L1_block_smem":7.3,"L2_block_shfl":7.219,"L3_block_vec4":3.769,"torch":5.922,"torch_fp16":4.471},"256x16384":{"L0_naive":982.075,"L1_block_smem":5.84,"L2_block_shfl":5.748,"L3_block_vec4":3.763,"torch":5.178,"torch_fp16":3.648},"1024x4096":{"L0_naive":254.263,"L1_block_smem":5.523,"L2_block_shfl":5.233,"L3_block_vec4":3.557,"torch":4.334,"torch_fp16":2.868},"4096x1024":{"L0_naive":73.211,"L1_block_smem":5.992,"L2_block_shfl":4.603,"L3_block_vec4":3.203,"torch":4.282,"torch_fp16":3.25}}},"conv":{"56":{"rows":{"C0_naive_direct":[584.16,2732.7],"C1_tiled_direct":[176.66,941.0],"C2_im2col_gemm":[266.89,909.5],"C3_implicit_gemm":[97.61,407.8],"C4_winograd":[153.78,590.6],"cudnn_implicit_gemm":[148.21,540.5],"cudnn_implicit_precomp_gemm":[88.52,354.6],"cudnn_gemm":[319.94,1151.8],"cudnn_fft":[138.46,470.1],"cudnn_fft_tiling":[62.7,218.8],"cudnn_winograd":[62.64,249.8],"cudnn_winograd_nonfused":[99.06,363.4],"torch_cudnn_fp32":[67.3,230.9],"torch_cudnn_fp32_nhwc":[90.59,311.1],"torch_cudnn_tf32":[49.2,158.9],"torch_unfold_gemm_fp32":[282.68,1019.3]},"best_cudnn":"cudnn_winograd","C":64},"28":{"rows":{"C0_naive_direct":[567.7,2770.4],"C1_tiled_direct":[235.79,1229.4],"C2_im2col_gemm":[189.55,631.2],"C3_implicit_gemm":[97.88,397.2],"C4_winograd":[93.01,328.2],"cudnn_implicit_gemm":[123.14,495.3],"cudnn_implicit_precomp_gemm":[90.84,362.0],"cudnn_gemm":[178.38,630.8],"cudnn_fft":[73.78,253.2],"cudnn_fft_tiling":[72.68,247.3],"cudnn_winograd":[68.99,266.2],"cudnn_winograd_nonfused":[39.36,143.4],"torch_cudnn_fp32":[76.96,266.4],"torch_cudnn_fp32_nhwc":[81.56,278.4],"torch_cudnn_tf32":[36.8,131.1],"torch_unfold_gemm_fp32":[173.86,636.8]},"best_cudnn":"cudnn_winograd_nonfused","C":128},"14":{"rows":{"C0_naive_direct":[543.48,2799.7],"C1_tiled_direct":[233.29,1317.9],"C2_im2col_gemm":[137.07,604.7],"C3_implicit_gemm":[102.37,526.1],"C4_winograd":[65.42,231.8],"cudnn_implicit_gemm":[127.97,655.5],"cudnn_implicit_precomp_gemm":[85.21,405.4],"cudnn_gemm":[134.7,653.6],"cudnn_fft":[71.45,269.7],"cudnn_fft_tiling":[275.01,986.0],"cudnn_winograd":[73.21,275.0],"cudnn_winograd_nonfused":[39.15,168.2],"torch_cudnn_fp32":[68.49,255.2],"torch_cudnn_fp32_nhwc":[72.07,275.4],"torch_cudnn_tf32":[33.45,145.3],"torch_unfold_gemm_fp32":[141.49,608.0]},"best_cudnn":"cudnn_winograd_nonfused","C":256},"7":{"rows":{"C0_naive_direct":[517.36,2931.9],"C1_tiled_direct":[225.66,1341.6],"C2_im2col_gemm":[124.47,723.1],"C3_implicit_gemm":[115.32,702.8],"C4_winograd":[70.54,277.8],"cudnn_implicit_gemm":[153.96,596.7],"cudnn_implicit_precomp_gemm":[102.72,616.4],"cudnn_gemm":[132.99,794.6],"cudnn_fft":[308.88,1175.9],"cudnn_fft_tiling":[1007.7,3537.4],"cudnn_winograd":[70.58,267.9],"cudnn_winograd_nonfused":[43.85,218.6],"torch_cudnn_fp32":[72.47,268.1],"torch_cudnn_fp32_nhwc":[78.16,295.9],"torch_cudnn_tf32":[39.35,154.8],"torch_unfold_gemm_fp32":[215.63,987.4]},"best_cudnn":"cudnn_winograd_nonfused","C":512}},"model":{"by":{"attention":[12.1,183],"conv":[9.3,50],"decode":[8.2,67],"layer":[11.9,148],"layernorm":[8.1,108],"moe":[6.4,560],"softmax":[4.5,209]},"all":[7.7,1325]}}};
+const $ = id => document.getElementById(id);
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtJ = j => j >= 10 ? j.toFixed(0) + ' J' : j.toFixed(2) + ' J';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const observe = (el, fn) => { const ro = new ResizeObserver(fn); ro.observe(el); return ro; };
+
+/* ---------- hero: the L40S die, 12 GPCs x 12 SM slots, 2 fused off ---------- */
+function buildChip(svg) {
+  let g = `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#2a2430"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6b6274" stroke-width="2"/></pattern></defs>`;
+  g += `<rect class="die" x="0" y="0" width="520" height="330" rx="16"/>`;
+  for (let i = 0; i < 26; i++) { g += `<rect class="pad" x="${22 + i * 18.6}" y="4" width="9" height="4" rx="1"/><rect class="pad" x="${22 + i * 18.6}" y="322" width="9" height="4" rx="1"/>`; }
+  ['L', 'R'].forEach((s, k) => { const x = k ? 492 : 12; for (let j = 0; j < 6; j++) g += `<rect class="mem" data-mem="1" x="${x}" y="${28 + j * 46}" width="16" height="38" rx="3"/>`; });
+  g += `<text class="memt" x="20" y="22" text-anchor="middle">MEM</text><text class="memt" x="500" y="22" text-anchor="middle">MEM</text>`;
+  g += `<rect class="l2" x="40" y="152" width="440" height="26" rx="5"/><text class="l2t" x="260" y="169" text-anchor="middle">L2 CACHE · 96 MB</text>`;
+  let n = 0;
+  const off = new Set([71, 143]);
+  for (let row = 0; row < 2; row++) for (let c = 0; c < 6; c++) {
+    const gx = 40 + c * 74, gy = row ? 186 : 16, w = 66, h = 128;
+    g += `<rect class="gpc" x="${gx}" y="${gy}" width="${w}" height="${h}" rx="6"/>`;
+    for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) {
+      const id = n++;
+      g += `<rect class="sm${off.has(id) ? ' off' : ''}" data-i="${id}" x="${gx + 6 + q * 19}" y="${gy + 6 + r * 30.5}" width="16" height="26" rx="2.5"/>`;
+    }
+  }
+  svg.innerHTML = g;
+  const sms = [...svg.querySelectorAll('.sm')].filter(e => !e.classList.contains('off'));
+  return {sms, mem: [...svg.querySelectorAll('.mem')]};
+}
+const chS = buildChip($('chipS')), chC = buildChip($('chipC'));
+/* decode gets the last 32 working SMs: the two right-hand bottom GPCs plus part of the next */
+const N = chS.sms.length; // 142
+let share = '0.5', t0 = null, raf = null;
+const shares = Object.keys(D.coloc);
+$('heroMix').innerHTML = shares.map(s => `<button data-s="${s}" class="${s === share ? 'on' : ''}">${Math.round(s * 100)}%</button>`).join('');
+function setSM(list, fn) { list.forEach((e, i) => { const c = fn(i); e.classList.toggle('p', c === 'p'); e.classList.toggle('d', c === 'd'); }); }
+function paint(t) {
+  const m = D.coloc[share], s = m.serial, c = m.split_d32;
+  const sp = t < s.pdone ? 'p' : (t < s.t ? 'd' : '');
+  setSM(chS.sms, () => sp);
+  setSM(chC.sms, i => i >= N - 32 ? (t < c.ddone ? 'd' : '') : (t < c.pdone ? 'p' : ''));
+  chS.mem.forEach(e => e.classList.toggle('on', sp === 'd'));
+  chC.mem.forEach(e => e.classList.toggle('on', t < c.ddone));
+  const ts = Math.min(t, s.t), tc = Math.min(t, c.t);
+  $('tS').textContent = ts.toFixed(2) + ' s'; $('tC').textContent = tc.toFixed(2) + ' s';
+  $('eS').textContent = Math.round(s.J * ts / s.t) + ' J'; $('eC').textContent = Math.round(c.J * tc / c.t) + ' J';
+  const lS = Math.round(s.pl * Math.min(ts / s.pdone, 1) + s.dl * Math.max(0, Math.min((ts - s.pdone) / (s.t - s.pdone), 1)));
+  const lC = Math.round(c.pl * Math.min(tc / c.pdone, 1) + c.dl * Math.min(tc / c.ddone, 1));
+  $('lS').textContent = lS; $('lC').textContent = lC;
+  const wS = t < s.t && t > 0 ? s.W : 0, wC = t < c.t && t > 0 ? c.W : 0;
+  $('wS').style.width = wS / 350 * 100 + '%'; $('wC').style.width = Math.min(100, wC / 350 * 100) + '%';
+  $('wSl').textContent = wS ? 'average ' + Math.round(wS) + ' W' : 'idle'; $('wCl').textContent = wC ? 'average ' + Math.round(wC) + ' W' : (t > 0 ? 'done' : 'idle');
+  if (t >= s.t) $('wSl').textContent = 'done';
+}
+function note() {
+  const m = D.coloc[share], s = m.serial, c = m.split_d32;
+  const f = v => Math.abs(v).toFixed(1) + '% ' + (v < 0 ? 'less' : 'more');
+  $('heroNote').innerHTML = `Both runs do the same work, ${s.pl} prefill and ${s.dl} decode layers. ` +
+    `Running them side by side uses <b>${f((c.J / s.J - 1) * 100)} energy</b> and <b>${f((c.t / s.t - 1) * 100)} time</b>.`;
+}
+function play() {
+  cancelAnimationFrame(raf);
+  const T = D.coloc[share].serial.t, slow = 3;
+  if (reduce) { paint(T); return; }
+  t0 = performance.now(); $('play').lastChild.textContent = 'Playing…';
+  const step = now => { const t = (now - t0) / 1000 / slow; paint(Math.min(t, T)); if (t < T) raf = requestAnimationFrame(step); else $('play').lastChild.textContent = 'Play again'; };
+  raf = requestAnimationFrame(step);
+}
+$('play').addEventListener('click', play);
+$('heroMix').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  share = b.dataset.s; [...$('heroMix').children].forEach(x => x.classList.toggle('on', x === b)); note(); play(); });
+note(); paint(0);
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { play(); io.disconnect(); } }, {threshold: .35}); io.observe($('chipC')); }
+/* ---------- ladder ---------- */
+const R = [
+ ['A0_naive_unfused','A0','Naive, three kernels','Scores, softmax and output as three separate kernels. The full S×S score matrix goes to DRAM and back.','The starting point. 102 J for one call.'],
+ ['A1_tiled_gemm','A1','Tiled GEMMs','Both matmuls tiled through shared memory with register blocking.','DRAM traffic unchanged, but 3.1× fewer warp instructions. Pure compute efficiency.'],
+ ['A2_unfused_best','A2','Warp-shuffle softmax','The softmax pass becomes the online, warp-shuffle softmax from the first ladder.','The best an unfused version can do. The softmax pass is pure bandwidth.'],
+ ['A3_fused_row','A3','Fused, no reuse','One kernel, one thread per query row, reading K and V straight from memory.','70× fewer DRAM bytes, yet energy went up: every thread re-reads K/V through L2 and instructions rose 36%.'],
+ ['A4_fused_tiled','A4','K/V tiles in shared memory','FlashAttention-1 style: 32-key tiles of K and V shared by every query row in the block.','Same DRAM bytes as A3, but instructions halved. Now compute-bound on CUDA cores.'],
+ ['A5_wmma','A5','Tensor cores (WMMA)','Both matmuls on tensor cores, with S, P and O staged in shared memory.','5× fewer instructions, but the tensor pipe was only 21% busy: huge shared-memory bank conflicts.'],
+ ['A6_mma_regs','A6','Registers (FlashAttention-2)','mma.sync with Q, S, P and O kept in registers; V loaded with ldmatrix.trans.','98% of bank conflicts gone, tensor pipe 21% → 66%.'],
+ ['A7_cp_async','A7','cp.async prefetch','Double-buffered asynchronous copies of the next K/V tile.','Worse: double shared memory halves occupancy (33% → 17%) and L2 traffic rises 1.5×.'],
+ ['A9_exp2_sync','A9','exp2, no async','A6 plus the scale folded into one FFMA and ex2.approx instead of expf.','32% fewer warp instructions. The SFU instruction count did not change at all.'],
+ ['A10d_br128_x4','A10d','128-row tiles','8 warps and 128 query rows per block, so each K/V tile serves twice the rows.','Half the L2 traffic, lower power per cycle, higher clock under the cap. See the next section.'],
+];
+const UP = new Set(['A3_fused_row', 'A7_cp_async']);
+let rung = R.length - 1;
+$('sx').textContent = Math.round(D.ladder.A0_naive_unfused.J / D.ladder.A10d_br128_x4.J) + '×';
+$('rungs').innerHTML = R.map((r, i) => `<button data-i="${i}">${r[1]}</button>`).join('');
+function drawLadder() {
+  const s = $('ladderSvg'), W = s.clientWidth, H = s.clientHeight, L = 46, B = 30, T = 10, Rm = W < 520 ? 8 : 92;
+  const lo = Math.log10(0.8), hi = Math.log10(150), y = v => T + (H - T - B) * (1 - (Math.log10(v) - lo) / (hi - lo));
+  const bw = (W - L - Rm) / R.length;
+  let g = '';
+  [1, 10, 100].forEach(v => g += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--line')}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v} J</text>`);
+  R.forEach((r, i) => {
+    const v = D.ladder[r[0]].J, x = L + i * bw + bw * .14, w = bw * .72, on = i === rung, up = UP.has(r[0]);
+    const col = on ? css('--hot') : css('--ink');
+    g += `<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0.8) - y(v)}" rx="2" fill="${up && !on ? 'none' : col}" stroke="${col}" stroke-width="1.5" opacity="${on ? 1 : up ? .8 : .82}" data-i="${i}" style="cursor:pointer"/>`;
+    g += `<text x="${x + w / 2}" y="${H - B + 18}" text-anchor="middle" class="lab">${r[1]}</text>`;
+    if (on || W >= 640) g += `<text x="${x + w / 2}" y="${y(v) - 6}" text-anchor="middle" ${on ? 'class="lab"' : ''}>${v >= 10 ? v.toFixed(0) : v.toFixed(2)}</text>`;
+  });
+  [['flash', D.ladder.torch_flash_fp16.J, '6 4', -5], ['cuDNN', D.ladder.torch_cudnn_fp16.J, '2 3', 13]].forEach(([n, v, d, dy]) => {
+    g += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--soft')}" stroke-dasharray="${d}"/>`;
+    if (Rm > 20) g += `<text x="${W - Rm + 6}" y="${y(v) + dy}">${n} ${v.toFixed(2)}</text>`;
+  });
+  s.innerHTML = g;
+}
+function showRung() {
+  const r = R[rung], v = D.ladder[r[0]].J, prev = rung ? D.ladder[R[rung - 1][0]].J : null;
+  const ch = prev ? (v / prev - 1) * 100 : null;
+  $('rungCard').innerHTML = `<div class="note">${esc(r[1])}</div><h3 style="margin:2px 0 10px;font-size:24px">${esc(r[2])}</h3>
+   <div class="big ${UP.has(r[0]) ? 'hot' : ''}">${fmtJ(v)}</div>
+   <p class="note" style="margin:4px 0 14px">${ch === null ? 'per call' : (ch > 0 ? '+' : '') + ch.toFixed(0) + '% vs the rung before · ' + D.ladder[r[0]].ms.toFixed(1) + ' ms per call'}</p>
+   <p><b>What changed.</b> ${esc(r[3])}</p><p style="margin:0"><b>What the profiler said.</b> ${esc(r[4])}</p>`;
+  [...$('rungs').children].forEach((b, i) => b.classList.toggle('on', i === rung));
+  drawLadder();
+}
+$('rungs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { rung = +b.dataset.i; showRung(); } });
+$('ladderSvg').addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) { rung = +i; showRung(); } });
+document.addEventListener('keydown', e => {
+  const sec = $('ladder').getBoundingClientRect(); if (sec.top > innerHeight * .6 || sec.bottom < innerHeight * .3) return;
+  if (e.key === 'ArrowRight' && rung < R.length - 1) { rung++; showRung(); }
+  if (e.key === 'ArrowLeft' && rung > 0) { rung--; showRung(); }
+});
+observe($('ladderSvg'), drawLadder); showRung();
+
+/* ---------- power cap ---------- */
+const PC = D.powercap, pcKeys = ['A9', 'A10c', 'A10e', 'flash'];
+const pcName = {A9: 'A9 (64-row tiles)', A10c: 'A10c (128-row tiles)', A10e: 'A10e (128 rows + extras)', flash: 'PyTorch flash'};
+let pcSel = 'A10c';
+$('pcPick').innerHTML = pcKeys.map(k => `<button data-k="${k}">${k}</button>`).join('');
+function drawPC() {
+  const s = $('pcSvg'), W = s.clientWidth, H = s.clientHeight, L = 50, B = 42, T = 12, Rm = W < 520 ? 10 : 70;
+  const x0 = 4.5, x1 = 5.6, y0 = 205, y1 = 310;
+  const X = v => L + (W - L - Rm) * (v - x0) / (x1 - x0), Y = v => T + (H - T - B) * (1 - (v - y0) / (y1 - y0));
+  let g = '';
+  [4.6, 4.8, 5.0, 5.2, 5.4].forEach(v => g += `<text x="${X(v)}" y="${H - B + 18}" text-anchor="middle">${v.toFixed(1)}</text>`);
+  [220, 260, 300].forEach(v => g += `<text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`);
+  g += `<text x="${(L + W - Rm) / 2}" y="${H - 6}" text-anchor="middle">cycles the kernel needs (millions)</text>`;
+  g += `<text transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">energy per cycle (nJ)</text>`;
+  [1200, 1300, 1400, 1500].forEach(E => {
+    let d = ''; for (let i = 0; i <= 40; i++) { const c = x0 + (x1 - x0) * i / 40, e = E / c; if (e < y0 || e > y1) continue; d += (d ? 'L' : 'M') + X(c).toFixed(1) + ' ' + Y(e).toFixed(1); }
+    g += `<path d="${d}" fill="none" stroke="${css('--line')}" stroke-width="1.5"/>`;
+    if (Rm > 20) g += `<text x="${X(x1) + 4}" y="${Y(E / x1) + 4}">${E} mJ</text>`;
+  });
+  pcKeys.forEach(k => {
+    const p = PC[k], ep = p.mJ / p.cycles_M, on = k === pcSel, col = k === 'flash' ? css('--soft') : css('--ink');
+    g += `<circle cx="${X(p.cycles_M)}" cy="${Y(ep)}" r="${on ? 10 : 7}" fill="${on ? css('--hot') : col}" data-k="${k}" style="cursor:pointer"/>`;
+    g += `<text x="${X(p.cycles_M) + 13}" y="${Y(ep) + 4}" class="lab">${k}</text>`;
+  });
+  s.innerHTML = g;
+}
+function showPC() {
+  const p = PC[pcSel], ep = p.mJ / p.cycles_M;
+  $('pcCard').innerHTML = `<div class="note">${esc(pcName[pcSel])}</div>
+   <div class="big" style="margin:6px 0">${p.mJ.toFixed(0)} mJ</div>
+   <p style="font-size:19px">${p.cycles_M.toFixed(2)} M cycles × ${ep.toFixed(0)} nJ per cycle</p>
+   <div class="rows"><div class="row"><span>clock under the cap</span><span></span><span class="v">${p.MHz}</span></div>
+   <div class="row"><span>board power</span><span></span><span class="v">${p.W.toFixed(0)} W</span></div>
+   <div class="row"><span>time per call</span><span></span><span class="v">${(p.us / 1000).toFixed(2)} ms</span></div>
+   ${p.l2_GB ? `<div class="row"><span>L2 → SM traffic</span><span></span><span class="v">${p.l2_GB} GB</span></div>` : ''}</div>`;
+  [...$('pcPick').children].forEach(b => b.classList.toggle('on', b.dataset.k === pcSel));
+  drawPC();
+}
+$('pcPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pcSel = b.dataset.k; showPC(); } });
+$('pcSvg').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k) { pcSel = k; showPC(); } });
+observe($('pcSvg'), drawPC); showPC();
+
+/* ---------- tiles ---------- */
+let tile = 128;
+$('tilePick').innerHTML = '<button data-t="64">64-row blocks (A9)</button><button data-t="128">128-row blocks (A10)</button>';
+function drawTiles() {
+  const s = $('tileSvg'), W = s.clientWidth, H = s.clientHeight, n = tile === 64 ? 8 : 4;
+  const kx = 10, kw = Math.min(90, W * .16), qx = W * .62, qw = Math.min(170, W * .32), top = 34, h = H - top - 10;
+  let g = `<text x="${kx + kw / 2}" y="20" text-anchor="middle" class="lab">K, V in L2</text><text x="${qx + qw / 2}" y="20" text-anchor="middle" class="lab">query rows (one 512-row slice)</text>`;
+  for (let j = 0; j < 8; j++) g += `<rect x="${kx}" y="${top + j * h / 8}" width="${kw}" height="${h / 8 - 2}" fill="${css('--panel')}" stroke="${css('--soft')}" stroke-width=".8"/>`;
+  for (let b = 0; b < n; b++) {
+    const y = top + b * h / n, yc = y + h / n / 2 - 1;
+    g += `<rect x="${qx}" y="${y}" width="${qw}" height="${h / n - 4}" rx="3" fill="${tile === 128 ? css('--ink') : css('--soft')}"/>`;
+    g += `<path d="M${kx + kw + 4} ${top + h / 2} C ${(kx + kw + qx) / 2} ${top + h / 2}, ${(kx + kw + qx) / 2} ${yc}, ${qx - 6} ${yc}" fill="none" stroke="${css('--hot')}" stroke-width="1.6"/>`;
+    g += `<path d="M${qx - 6} ${yc - 4} l6 4 l-6 4z" fill="${css('--hot')}"/>`;
+  }
+  s.innerHTML = g;
+}
+function showTiles() {
+  const a = PC.A9, c = PC.A10c, rows = [
+    ['cycles needed', c.cycles_M / a.cycles_M], ['L2 → SM bytes', c.l2_GB / a.l2_GB], ['board power', c.W / a.W],
+    ['clock under the cap', c.MHz / a.MHz], ['time per call', c.us / a.us], ['energy per call', c.mJ / a.mJ]];
+  $('tileRows').innerHTML = `<p style="margin:0 0 6px"><b>${tile === 64 ? '64' : '32'} blocks</b> per head read all of K and V at S=4096.</p>` +
+    rows.map(([n, r]) => { const d = (r - 1) * 100, w = Math.min(Math.abs(d), 50);
+      return `<div class="row"><span>${n}</span><span class="track"><span class="mid"></span><span class="fill" style="${d < 0 ? 'right:50%' : 'left:50%'};width:${w}%;background:${n.startsWith('clock') ? 'var(--hot)' : d < 0 ? 'var(--cold)' : 'var(--soft)'}"></span></span><span class="v">${d > 0 ? '+' : ''}${d.toFixed(0)}%</span></div>`; }).join('');
+  [...$('tilePick').children].forEach(b => b.classList.toggle('on', +b.dataset.t === tile));
+  drawTiles();
+}
+$('tilePick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tile = +b.dataset.t; showTiles(); } });
+observe($('tileSvg'), drawTiles); showTiles();
+
+/* ---------- clocks ---------- */
+const CK = ['0', '2100', '1800', '1500', '1200', '900', '750', '600', '450', '300', '210'];
+const CS = [['softmax', 'Softmax S8', '--c3'], ['decode', 'Decode D4', '--dec'], ['prefill', 'Prefill attention A10d', '--hot']];
+function drawClk() {
+  const s = $('clkSvg'), W = s.clientWidth, H = s.clientHeight, L = 46, B = 34, T = 12, Rm = 14, k = +$('clk').value;
+  const X = i => L + (W - L - Rm) * i / (CK.length - 1), Y = v => T + (H - T - B) * (1 - (v - .6) / (1.45 - .6));
+  let g = '';
+  [.7, .8, .9, 1, 1.1, 1.2, 1.3, 1.4].forEach(v => g += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 1 ? css('--soft') : css('--line')}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v === 1 ? '1.0' : v.toFixed(1)}</text>`);
+  CK.forEach((c, i) => { if (W >= 520 || i % 2 === 0) g += `<text x="${X(i)}" y="${H - B + 18}" text-anchor="middle">${c === '0' ? 'default' : c}</text>`; });
+  g += `<line x1="${X(k)}" x2="${X(k)}" y1="${T}" y2="${H - B}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  CS.forEach(([key, , col], j) => {
+    const pts = CK.map((c, i) => D.clocks[key][c] ? [X(i), Y(Math.min(1.45, D.clocks[key][c][0]))] : null).filter(Boolean);
+    g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${css(col)}" stroke-width="3.5" stroke-linejoin="round" />`;
+    pts.forEach(p => g += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${css(col)}" stroke="${css('--paper')}" stroke-width="2"/>`);
+  });
+  s.innerHTML = g;
+}
+function showClk() {
+  const k = CK[+$('clk').value];
+  $('clkRead').innerHTML = CS.map(([key, name, col]) => {
+    const v = D.clocks[key][k];
+    if (!v) return `<div style="--c:var(${col})">${name}<b>not run</b>below 1200 MHz</div>`;
+    const r0 = x => Math.abs(x) < .5 ? 0 : x; const e = r0((v[0] - 1) * 100), t = r0((v[1] - 1) * 100);
+    return `<div style="--c:var(${col})">${name} at ${k === '0' ? 'default' : k + ' MHz'}<b>${e > 0 ? '+' : ''}${e.toFixed(0)}% energy</b>${t > 0 ? '+' : ''}${t.toFixed(0)}% time</div>`;
+  }).join('');
+  drawClk();
+}
+$('clk').addEventListener('input', showClk);
+observe($('clkSvg'), drawClk); showClk();
+function drawFC() {
+  const s = $('fcSvg'); if (!s) return;
+  const W = s.clientWidth, H = s.clientHeight, L = 62, B = 46, T = 14, Rm = 18;
+  const x0 = .97, x1 = 1.5, y0 = .68, y1 = 1.14;
+  const X = v => L + (W - L - Rm) * (v - x0) / (x1 - x0), Y = v => T + (H - T - B) * (1 - (v - y0) / (y1 - y0));
+  const pct = v => { const q = Math.round((v - 1) * 100); return q === 0 ? 'same' : (q > 0 ? '+' : '−') + Math.abs(q) + '%'; };
+  let g = '';
+  [.7, .8, .9, 1, 1.1].forEach(v => g += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css(v === 1 ? '--soft' : '--line')}" ${v === 1 ? 'stroke-dasharray="4 4"' : ''}/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${pct(v)}</text>`);
+  [1, 1.1, 1.2, 1.3, 1.4, 1.5].forEach((v, i) => { if (W >= 480 || i % 2 === 0) g += `<text x="${X(v)}" y="${H - B + 18}" text-anchor="middle">${pct(v)}</text>`; });
+  g += `<line x1="${X(1)}" x2="${X(1)}" y1="${T}" y2="${H - B}" stroke="${css('--soft')}" stroke-dasharray="4 4"/>`;
+  g += `<text x="${(L + W - Rm) / 2}" y="${H - 6}" text-anchor="middle">run time vs default clock</text>`;
+  g += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">energy vs default clock</text>`;
+  [['softmax', '--c3'], ['decode', '--dec'], ['prefill', '--hot']].forEach(([k, col]) => {
+    const pts = CK.map(c => D.clocks[k][c]).filter(v => v && v[1] <= x1).map(v => [X(v[1]), Y(v[0]), v[0]]);
+    g += `<polyline points="${pts.map(q => q[0] + ',' + q[1]).join(' ')}" fill="none" stroke="${css(col)}" stroke-width="3" stroke-linejoin="round"/>`;
+    pts.forEach(q => g += `<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${css(col)}" stroke="#fff" stroke-width="1.5"/>`);
+    const best = pts.reduce((a, b) => b[2] < a[2] ? b : a);
+    if (best !== pts[0]) g += `<circle cx="${best[0]}" cy="${best[1]}" r="10" fill="none" stroke="${css(col)}" stroke-width="2.5"/>`;
+  });
+  g += `<circle cx="${X(1)}" cy="${Y(1)}" r="10" fill="none" stroke="${css('--ink')}" stroke-width="2.5"/>`;
+  g += `<text x="${X(1) + 16}" y="${Y(1) + 22}" style="fill:${css('--ink')};font-weight:600">default clock (fastest)</text>`;
+  s.innerHTML = g;
+}
+observe($('fcSvg'), drawFC);
+
+document.querySelectorAll('.nf-drop').forEach(d => {
+  const b = d.querySelector('.nf-dbtn');
+  const set = o => { d.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+  b.addEventListener('click', e => { e.stopPropagation(); set(!d.classList.contains('open')); });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') { set(false); b.focus(); } });
+  document.addEventListener('click', e => { if (!d.contains(e.target)) set(false); });
+});
+
+
+/* ---------- decode ---------- */
+const DR = [['D0_unfused', 'D0 three kernels'], ['D1_fused_warp', 'D1 fused'], ['D2_fused_vec', 'D2 16-byte loads'], ['D3_split_kv', 'D3 split-KV'], ['D4_gqa', 'D4 GQA, read once'], ['torch_sdpa_fp16', 'PyTorch SDPA'], ['D5_fp8_kv', 'D5 fp8 cache'], ['D7_fp8_unroll2', 'D7 fp8 + 2 loads']];
+const dmax = D.decode.D0_unfused;
+$('decRows').innerHTML = DR.map(([k, n]) => `<div class="row"><span>${n}</span><span class="track"><span class="fill" style="left:0;width:${D.decode[k] / dmax * 100}%;background:${k.startsWith('torch') ? 'var(--soft)' : k.includes('fp8') ? 'var(--hot)' : 'var(--cold)'}"></span></span><span class="v">${D.decode[k].toFixed(0)} mJ</span></div>`).join('');
+
+/* ---------- fewer SMs ---------- */
+$('fewP').innerHTML = D.fewer_sms.prefill.map(([k, v, mhz]) => `<div class="row"><span>${k} SMs · ${mhz} MHz</span><span class="track"><span class="fill" style="left:0;width:${v}%;background:var(--hot);opacity:${k === 142 ? .45 : 1}"></span></span><span class="v">${v.toFixed(0)}%</span></div>`).join('');
+$('fewD').innerHTML = D.fewer_sms.decode.map(([k, v]) => `<div class="row"><span>${k} SMs</span><span class="track"><span class="fill" style="left:0;width:${v}%;background:var(--dec);opacity:${k === 142 ? .5 : 1}"></span></span><span class="v">${v.toFixed(0)}%</span></div>`).join('');
+
+
+/* ---------- shared: log-scale rows ---------- */
+const fmtmJ = v => v >= 100 ? v.toFixed(0) + ' mJ' : v >= 10 ? v.toFixed(1) + ' mJ' : v.toFixed(2) + ' mJ';
+function logRows(el, rows, lin) {
+  const vs = rows.map(r => r[1]), lo = Math.min(...vs) / 1.6, hi = Math.max(...vs);
+  const w = v => lin ? v / hi * 100 : 4 + 96 * Math.log(v / lo) / Math.log(hi / lo);
+  el.innerHTML = rows.map(([n, v, c, sub]) => `<div class="row wide"><span>${n}${sub ? `<br><small class="soft">${sub}</small>` : ''}</span><span class="track"><span class="fill" style="left:0;width:${w(v)}%;background:${c}"></span></span><span class="v">${fmtmJ(v)}</span></div>`).join('');
+}
+const pick = (el, keys, lab, cur, fn) => {
+  el.innerHTML = keys.map(k => `<button data-k="${k}">${lab(k)}</button>`).join('');
+  const set = k => { [...el.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); fn(k); };
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.k); });
+  set(cur);
+};
+const TM = D.team;
+
+/* ---------- MoE ---------- */
+const MR = [['R0_naive', 'R0 softmax, then top-k'], ['R1_logit_topk', 'R1 top-k on logits'], ['R2_reg_topk', 'R2 top-k in registers'], ['R3_warp_row', 'R3 a warp per token'], ['R4_group_row', 'R4 lanes sized to E'], ['R5_group_vec4', 'R5 float4 loads'], ['R6_fp16_io', 'R6 fp16 in and out']];
+pick($('moePick'), ['8', '16', '64', '256'], k => k + ' experts', '8', E => {
+  const m = TM.moe.dram[E];
+  const best = MR.slice(0, 6).reduce((a, b) => m[b[0]] < m[a[0]] ? b : a);
+  logRows($('moeRows'), [...MR.map(([k, n]) => [n, m[k], k === best[0] ? 'var(--hot)' : 'var(--cold)']),
+    ['PyTorch fp32', m.torch, 'var(--soft)'], ['PyTorch, best variant', m.torch_logit_topk_fp16, 'var(--soft)', 'top-k first, fp16']]);
+  let big = null;
+  for (let i = 1; i < 6; i++) { const d = (m[MR[i][0]] / m[MR[i - 1][0]] - 1) * 100; if (!big || Math.abs(d) > Math.abs(big[1])) big = [MR[i][1], d]; }
+  $('moeCard').innerHTML = `<div class="note">${E} experts · best fp32 rung</div><h3 style="margin:2px 0 8px;font-size:22px">${esc(best[1])}</h3>
+   <div class="big">${(m.torch / m[best[0]]).toFixed(1)}×</div><p class="note" style="margin:4px 0 14px">less energy than PyTorch's fp32 routing (${fmtmJ(m[best[0]])} vs ${fmtmJ(m.torch)})</p>
+   <p><b>Biggest single step here:</b> ${esc(big[0])}, ${big[1] > 0 ? '+' : ''}${big[1].toFixed(0)}%.</p>
+   <p style="margin:0">${E === '8' ? 'With only 8 values per token, a whole warp per token is mostly idle lanes: R3 runs 11× the instructions of R2.' : E === '256' ? 'With 256 values per token, one thread per token reads memory uncoalesced; a warp per token fixes it, and R4 picks the same layout.' : 'In between, R4 sizes the group of lanes per token to E, which is why it wins at every size.'}</p>`;
+});
+
+/* ---------- energy model ---------- */
+const EMN = {softmax: 'Softmax', moe: 'MoE routing', layernorm: 'LayerNorm', decode: 'Decode', conv: 'Convolution', layer: 'Transformer layer', attention: 'Attention prefill'};
+const em = Object.entries(TM.model.by).sort((a, b) => a[1][0] - b[1][0]);
+$('emRows').innerHTML = em.map(([k, [v, n]]) => `<div class="row wide"><span>${EMN[k] || k}</span><span class="track"><span class="fill" style="left:0;width:${v / 14 * 100}%;background:${v > 10 ? 'var(--hot)' : 'var(--cold)'}"></span></span><span class="v">${v.toFixed(1)}% <small class="soft">(${n})</small></span></div>`).join('');
+$('emAll').textContent = TM.model.all[0].toFixed(1) + '%';
+
+
+
+/* ---------- site shell: scrollspy, progress, drawer ---------- */
+const links = [...document.querySelectorAll('.side nav a')], byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+const who = id => { const ids = links.map(a => a.getAttribute('href').slice(1)); const i = ids.indexOf(id); let g = links[i]; let p = g; while (p && p.tagName !== 'P') p = p.previousElementSibling; return p ? p.childNodes[0].textContent.trim() : ''; };
+const secs = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+let curSec = null;
+function spy() {
+  const y = innerHeight * .3; let c = secs[0];
+  for (const s of secs) if (s.getBoundingClientRect().top <= y) c = s;
+  if (c !== curSec) { curSec = c; links.forEach(a => a.classList.toggle('on', a === byId.get(c.id)));
+    const a = byId.get(c.id); if (a && $('nowSec')) { $('nowSec').firstChild.textContent = a.textContent; $('nowWho').textContent = who(c.id); }
+    if (a && matchMedia('(min-width:1061px)').matches) { const sb = $('side'), r = a.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 120) sb.scrollTop += r.top - innerHeight / 2; } }
+  const h = document.documentElement; $('prog').style.width = (h.scrollTop / (h.scrollHeight - innerHeight) * 100) + '%';
+}
+addEventListener('scroll', spy, {passive: true}); spy();
+const drawer = open => { $('side').classList.toggle('open', open); $('scrim').classList.toggle('on', open); $('menuBtn').setAttribute('aria-expanded', open); };
+$('menuBtn').addEventListener('click', () => drawer(!$('side').classList.contains('open')));
+const navOff = off => { document.documentElement.classList.toggle('navoff', off); try { localStorage.setItem('navoff', off ? '1' : ''); } catch (e) {} };
+try { if (localStorage.getItem('navoff')) navOff(true); } catch (e) {}
+$('sideHide').addEventListener('click', () => navOff(true));
+$('sideOpen').addEventListener('click', () => navOff(false));
+$('scrim').addEventListener('click', () => drawer(false));
+links.forEach(a => a.addEventListener('click', () => drawer(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+
+
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawLadder(); drawPC(); drawTiles(); drawClk(); drawFC(); });
+new MutationObserver(() => { drawLadder(); drawPC(); drawTiles(); drawClk(); drawFC(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+}
+</script>
+
+</body>
+</html>
