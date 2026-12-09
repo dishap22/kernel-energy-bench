@@ -1,6 +1,6 @@
 # kernel-energy-bench
 
-**Project page:** [dishap22.github.io/kernel-energy-bench](https://dishap22.github.io/kernel-energy-bench/), a short write-up of the study with figures· 
+**Project page:** [dishap22.github.io/kernel-energy-bench](https://dishap22.github.io/kernel-energy-bench/)· 
 
 Measures the **energy and time** of GPU kernels, to study whether the fastest
 kernel is also the most energy-efficient. Currently: softmax (PyTorch baselines
